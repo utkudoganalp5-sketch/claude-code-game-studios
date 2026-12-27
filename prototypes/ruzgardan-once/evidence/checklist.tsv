@@ -1,0 +1,23 @@
+L1	pass	evidence/ipad.png	altın kum, uzun gölgeler, siluetler; wind.png'de kızıllaşıyor
+L2	pass	evidence/play.png	oluk ve kenarında biriken kum
+L3	pass	index.html:96	kanıttan yorum, sonda çözüm; nazik süpürme
+L4	pass	evidence/ipad.png	2D sabit sahne; ize gelince yakınlaşan yama; figürler çizili
+F1	pass	evidence/trace3.png	beş iz çizildi: play, trace1, trace3, trace4, trace5
+F2	pass	evidence/wind.png	uzaktakiler silindi; ses kodda var, dinlenmedi: index.html:561
+F3	pass	evidence/trace4.png	üç yorum düğmesi
+F4	pass	index.html:616	defter düğmesi oyunda hep açık
+F5	pass	evidence/solve.png	iki soru ve yön seçimi; boşluklar üçer seçenekle dolar
+F6	pass	evidence/ending.png	iki son; ending-lost.png; baştan oynama koşuda çalıştı
+F7	pass	index.html:354	göz düğmesi; yalnızca yeri gösterir
+M1	pass	evidence/ipad.png	kamp, sönmüş ateş, devrik küp
+M2	pass	index.html:455	başta yalnız ilk iz açık
+M3	pass	index.html:385	dokununca siluet yürür
+M4	pass	evidence/memory.png	süpürme, seçim, canlanan an
+M5	pass	evidence/ipad.png	dört iz halkası
+M6	pass	evidence/wind.png	en uzaktaki önce silindi
+M7	not_assessed	-	madde değil, tahmin işareti
+C1	pass	index.html:325	rüzgâr ilk izden sonra başlar
+C2	not_assessed	-	kaç ize yetişildiğini ancak bir insan oynayınca görürüz
+C3	pass	index.html:318	seçimde doğru ya da yanlış denmez
+C4	pass	evidence/wind.png	silinen iz kapalı, oyun sürüyor
+C5	not_assessed	-	madde değil, tahmin işareti

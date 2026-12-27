@@ -1,0 +1,661 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Silinen izler arasından seçip ne olduğunu çözmek, tek bölüm boyunca ilgi çekici mi? -->
+<!-- Date: 2026-12-27 -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rüzgârdan Önce</title>
+<meta name="claude:search" content="Tarayıcıda oynanan kısa bir Türkçe hikâye oyunu. Oyuncu çölde ayak izlerini kumu süpürerek ortaya çıkarır, ne anlattıklarını seçer ve rüzgâr hepsini silmeden kardeşine ne olduğunu çözer. Altın sarısı kum, uzun gölgeler, sade siluetler. Dedektiflik, iz sürme, dokunmatik oyun.">
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1f3d; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { position: fixed; inset: 0; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// The one-shot's starter: only what the checks read. Keep the fixed step, the clock hook,
+// window.game and the play and figures scenes. Everything else is the game's own: replace
+// what is marked "the game", and draw every figure in the brief's look, in 2D or with three.js.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+let H = 1200, X0 = 0, X1 = 900, VK = 1; // the middle 900 units hold the game; H and X0..X1 grow to fill any window
+const FONT = '"Avenir Next", "Trebuchet MS", "DejaVu Sans", sans-serif';
+const TITLE = 'Rüzgârdan Önce';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = []; // window.game.events: anything the game wants a run to see
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() { // fills the window at any size, upright or on its side
+  const r = CHEAP ? 1 : Math.min(2, devicePixelRatio || 1); VK = Math.min(innerWidth / 900, innerHeight / 1200);
+  H = innerHeight / VK; const w = innerWidth / VK; X0 = (900 - w) / 2; X1 = X0 + w;
+  canvas.width = Math.round(innerWidth * r); canvas.height = Math.round(innerHeight * r);
+  canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(VK * r, 0, 0, VK * r, -X0 * VK * r, 0);
+}
+addEventListener('resize', fit); fit();
+function text(s, x, y, size, c, align = 'center') {
+  ctx.fillStyle = c; ctx.font = `${size >= 42 ? 700 : 500} ${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+
+// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code); // true for one step after the key goes down
+addEventListener('keydown', e => {
+  startAudio(); state.keyed = true;
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('pointerdown', () => startAudio());
+addEventListener('blur', () => down.clear());
+
+// ---- Audio: started on first input, mute on M --------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); // a check may inject one
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted)); // the tweak panel (an add-on), when added, moved a value: the volume follows
+function tone(freq, dur, type = 'square', vol = 0.3) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+
+// ---- The story: five traces. The first option's index of truth is `ok`; the game never says so
+// until the ending. feat: the marks to uncover, in patch units (PW x PH).
+const PW = 820, PH = 600;
+const TRACES = [
+  { x: 330, y: .845, name: 'Yatağının yanı',
+    feat: [[250,250],[270,400],[420,330],[530,270],[640,215],[740,150]],
+    opts: [['Koşarak kaçmış','run','Kaçar gibi koşmuş.'],['Başımda durmuş, sonra yavaşça gitmiş','stand','Uzun süre başımda durmuş.'],['Biri onu götürmüş','taken','Yanında biri varmış.']],
+    ok: 1, truth: 'Gitmeden önce uzun süre başında bekledi.' },
+  { x: 655, y: .735, name: 'Kıvrılan çizgi', gone: 'gone_2',
+    feat: [[120,430],[250,370],[410,245],[420,400],[560,240],[690,170]],
+    opts: [['Yanında bir köpek varmış','dog','Bir köpekle yürümüş.'],['Ağır bir yük taşıyormuş','heavy','Ağır bir yükü varmış.'],['Boş su tulumunu sürüklemiş','drag','Yanında boş su tulumu varmış.']],
+    ok: 2, truth: 'Boş su tulumunu yanına almıştı.' },
+  { x: 235, y: .615, name: 'Deve izleri', gone: 'gone_3',
+    feat: [[110,320],[250,300],[405,150],[410,300],[560,285],[710,270]],
+    opts: [['Kervanı görüp geçmiş, yoluna devam etmiş','cross','Kervanın izini geçip gitmiş.'],['Bir deveye binmiş','ride','Bir deveye binmiş.'],['Kervandan saklanmış','hide','Kervandan saklanmış.']],
+    ok: 0, truth: 'Kervanın izini gördü ama peşinden gitmedi.' },
+  { x: 640, y: .495, name: 'Bozulmuş kum', gone: 'gone_4',
+    feat: [[150,390],[270,260],[290,430],[450,310],[580,250],[710,190]],
+    opts: [['Biriyle boğuşmuş','fight','Biriyle boğuşmuş.'],['Oturup dinlenmiş','sit','Burada dinlenmiş.'],['Düşmüş, bir ayağını sürüyerek yürümüş','limp','Düşmüş. Ayağını sürüyormuş.']],
+    ok: 2, truth: 'Düştü ve ayağını incitti. Yine de durmadı.' },
+  { x: 330, y: .39, name: 'Dizilmiş taşlar', gone: 'gone_5',
+    feat: [[330,190],[250,300],[330,410],[480,300],[620,350],[110,300]],
+    opts: [['Taşlarla oyalanmış, beklemiş','play','Burada oyalanmış.'],['Bana yol göstermek için ok yapmış','kneel','Taşlarla sola bakan bir ok yapmış.'],['Kaybolmuş, dönüp durmuş','lost','Yolunu kaybetmiş.']],
+    ok: 1, truth: 'Arkasından geleceğini biliyordu. Kuyuyu gösterdi.' },
+];
+const WHY = { q: 'Kerem neden gitti?', o: ['Benden kaçtı', 'Bana su bulmak için', 'Kervana katılmak için'], ok: 1 };
+const HOW = { q: 'Şimdi ne durumda?', o: ['Sağlam, hızla uzaklaşıyor', 'Biriyle birlikte', 'Yaralı, yavaş gidiyor'], ok: 2 };
+const INTRO = ['Üç gündür ateşin vardı. Bu sabah düştü.', 'Kardeşin Kerem\'in yatağı boş. Su küpü de öyle.', 'Kumda bir iz var. Ona dokun.'];
+
+// ---- Colour: gold at dawn, red as the storm nears; shadows stay blue-violet --------------------
+const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t))})`; };
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const INK = '#2a1f3d', CREAM = '#fff1d6', TEAL = '#1f7f86', RED = '#c23b2e', SHADOW = '#4b3b78';
+const noise = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }; // fixed look, not gameplay
+const mood = () => state.mood;
+
+// ---- Figures: silhouettes, origin at the feet, about 100 units tall -----------------------------
+function limb(c, x0, y0, x1, y1, x2, y2, w) { c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+function person(c, o) { // o: ph walk phase, stride, lean, child, col, scarf, pose, limp, load
+  const { ph = 0, stride = 0, lean = 0, child = false, col = INK, scarf = null, pose = '', limp = 0, load = '' } = o;
+  const s = child ? .74 : 1, sc = scarf || col;
+  c.save(); c.scale(s, s); c.fillStyle = c.strokeStyle = col;
+  if (pose === 'lie') { c.rotate(Math.PI / 2); c.translate(0, -6); }
+  const low = pose === 'kneel' ? 24 : pose === 'sit' ? 32 : 0;
+  c.translate(0, low); const hip = -46, bob = Math.abs(Math.sin(ph)) * 3 * Math.min(1, stride);
+  if (low) { // folded legs
+    limb(c, 0, hip, 17, hip + 14, -8, -low - 1, 9); limb(c, -3, hip, 12, hip + 17, -18, -low - 1, 9);
+  } else for (const [k, f] of [[0, 1], [Math.PI, limp ? .25 : 1]]) {
+    const a = Math.sin(ph + k) * .55 * stride * f, up = Math.max(0, Math.cos(ph + k)) * 10 * stride * f;
+    const fx = Math.sin(a) * 46, fy = -up; limb(c, 0, hip - bob, fx * .5 + 5 * stride, hip / 2 - up * .6, fx, fy, 9);
+    limb(c, fx, fy, fx + 4, fy, fx + 8, fy, 6);
+  }
+  c.translate(0, -bob); c.translate(0, hip); c.rotate(lean); c.translate(0, -hip);
+  c.beginPath(); c.moveTo(-9, -88); c.quadraticCurveTo(-15, -60, -17, -30 - low * .3); c.quadraticCurveTo(0, -24 - low * .3, 17, -31 - low * .3); c.quadraticCurveTo(13, -62, 9, -88); c.closePath(); c.fill(); // robe
+  const sw = Math.sin(ph) * 13 * stride;
+  if (pose === 'reach' || pose === 'kneel') { limb(c, 4, -82, 20, -68, 34, -60 + low * .6, 7); limb(c, -4, -82, 14, -64, 30, -52 + low * .6, 7); }
+  else { limb(c, -5, -82, -11 - sw * .4, -66, -8 - sw, -50, 7); limb(c, 5, -82, 11 + sw * .4, -66, 10 + sw, -50, 7); }
+  c.beginPath(); c.moveTo(-10, -98); c.bezierCurveTo(-13, -116, 8, -120, 11, -104); c.lineTo(14, -99); c.lineTo(10, -96); c.quadraticCurveTo(6, -86, -5, -88); c.closePath(); c.fill(); // wrapped head with a nose
+  c.fillStyle = sc; const fl = Math.sin(ph * .8 + 1) * 4;
+  c.beginPath(); c.moveTo(-9, -93); c.lineTo(9, -91); c.lineTo(8, -84); c.lineTo(-8, -85); c.quadraticCurveTo(-24, -86 + fl, -36, -78 + fl * 2); c.quadraticCurveTo(-26, -92 + fl, -9, -93); c.fill(); // scarf in the wind
+  c.fillStyle = c.strokeStyle = col;
+  if (load === 'sack') { c.beginPath(); c.moveTo(-6, -92); c.bezierCurveTo(-46, -100, -48, -46, -14, -48); c.closePath(); c.fill(); }
+  if (load === 'skin') { c.lineWidth = 2; c.beginPath(); c.moveTo(-9 - sw, -50); c.lineTo(-40, -8); c.stroke(); c.save(); c.translate(-46, -5); skinShape(c, .22); c.fill(); c.restore(); }
+  c.restore();
+}
+function skinShape(c, k) { c.beginPath(); c.moveTo(12 * k, -70 * k); c.lineTo(-12 * k, -70 * k); c.bezierCurveTo(-14 * k, -40 * k, -62 * k, -30 * k, -52 * k, 22 * k); c.bezierCurveTo(-42 * k, 66 * k, 40 * k, 68 * k, 52 * k, 24 * k); c.bezierCurveTo(62 * k, -24 * k, 14 * k, -40 * k, 12 * k, -70 * k); c.closePath(); }
+function camel(c, ph, col, rider) {
+  c.save(); c.fillStyle = c.strokeStyle = col;
+  for (const [x, k] of [[-44, 0], [-34, Math.PI], [30, Math.PI * .5], [40, Math.PI * 1.5]]) { const f = Math.sin(ph + k) * 12; limb(c, x, -76, x + f * .3 + 3, -40, x + f, 0, 8); limb(c, x + f, 0, x + f + 4, 0, x + f + 8, 0, 7); }
+  c.beginPath(); c.moveTo(-60, -84); c.bezierCurveTo(-58, -112, -34, -112, -24, -118); c.bezierCurveTo(-10, -156, 8, -152, 18, -116); c.bezierCurveTo(34, -108, 52, -98, 62, -86);
+  c.bezierCurveTo(78, -78, 80, -120, 86, -142); c.bezierCurveTo(90, -160, 110, -156, 124, -146); c.lineTo(122, -136); c.lineTo(104, -134); c.bezierCurveTo(100, -100, 92, -58, 58, -64); c.bezierCurveTo(20, -50, -30, -52, -56, -66); c.closePath(); c.fill();
+  limb(c, -58, -90, -68, -74, -66, -58, 4); limb(c, 92, -150, 90, -160, 95, -162, 4);
+  if (rider) { c.translate(-2, -112); person(c, { child: true, col, pose: 'sit' }); }
+  c.restore();
+}
+function dog(c, ph, col) {
+  c.save(); c.fillStyle = c.strokeStyle = col;
+  for (const [x, k] of [[-16, 0], [-12, Math.PI], [14, Math.PI], [18, 0]]) { const f = Math.sin(ph + k) * 8; limb(c, x, -20, x + f * .3 + 2, -10, x + f, 0, 4); }
+  c.beginPath(); c.moveTo(-22, -30); c.quadraticCurveTo(0, -34, 18, -34); c.lineTo(26, -46); c.lineTo(28, -53); c.lineTo(33, -46); c.lineTo(46, -40); c.lineTo(44, -35); c.lineTo(32, -33); c.quadraticCurveTo(26, -18, 14, -18); c.quadraticCurveTo(0, -24, -18, -17); c.closePath(); c.fill();
+  limb(c, -20, -28, -32, -36, -34, -48, 4); c.restore();
+}
+function withShadow(c, x, y, k, draw, a = .5) { // the low sun is on the left: long shadows to the right
+  c.save(); c.translate(x, y); c.scale(k, k);
+  c.save(); c.globalAlpha *= a; c.transform(1, 0, -1.7, -.42, 0, 0); draw(SHADOW, true); c.restore();
+  draw(null, false); c.restore();
+}
+
+// ---- Prints pressed into the sand: dark in the hollow, lit on the far wall -----------------------
+function press(c, path, depth) {
+  c.save(); c.translate(3.5 * depth, 2.5 * depth); path(); c.fillStyle = `rgba(255,232,180,${.75 * depth})`; c.fill(); c.restore();
+  path(); c.fillStyle = mix('#c88a4a', '#7a4a52', depth); c.fill();
+  c.save(); path(); c.clip(); c.translate(6 * depth, 4 * depth); path(); c.fillStyle = mix('#cf9553', '#9b6351', depth); c.fill(); c.restore();
+}
+function foot(c, x, y, ang, side, k = 1, depth = .8) { // ang: the way the toes point
+  c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 2); c.scale(side * k, k);
+  press(c, () => { c.beginPath(); c.moveTo(-9, 34); c.bezierCurveTo(-13, 14, -4, 4, -14, -14); c.bezierCurveTo(-16, -32, 14, -34, 15, -14); c.bezierCurveTo(16, 2, 12, 18, 10, 34); c.bezierCurveTo(6, 44, -5, 44, -9, 34); c.closePath(); }, depth);
+  [[-11, -33, 6], [-1, -37, 4.6], [7, -35, 4], [13, -30, 3.5], [18, -23, 3]].forEach(([a, b, r]) => press(c, () => { c.beginPath(); c.ellipse(a, b, r, r * 1.35, 0, 0, 7); }, depth));
+  c.restore();
+}
+function hand(c, x, y, ang, side) {
+  c.save(); c.translate(x, y); c.rotate(ang + Math.PI / 2); c.scale(side, 1);
+  press(c, () => { c.beginPath(); c.moveTo(-15, 14); c.bezierCurveTo(-22, -10, -14, -18, 0, -18); c.bezierCurveTo(16, -18, 20, -4, 14, 14); c.bezierCurveTo(8, 24, -8, 24, -15, 14); c.closePath(); }, .9);
+  [[-24, -6, -.9], [-13, -32, -.25], [-3, -37, 0], [8, -34, .2], [17, -26, .45]].forEach(([a, b, r]) => press(c, () => { c.beginPath(); c.ellipse(a, b, 4.4, 14, r, 0, 7); }, .9));
+  c.restore();
+}
+function hoof(c, x, y, k = 1) {
+  for (const s of [-1, 1]) press(c, () => { c.beginPath(); c.moveTo(x + s * 3 * k, y + 32 * k); c.bezierCurveTo(x + s * 40 * k, y + 34 * k, x + s * 36 * k, y - 24 * k, x + s * 10 * k, y - 40 * k); c.bezierCurveTo(x + s * 2 * k, y - 20 * k, x + s * 3 * k, y, x + s * 3 * k, y + 32 * k); c.closePath(); }, .7);
+}
+function hollow(c, x, y, rx, ry, r = 0, d = .6) { press(c, () => { c.beginPath(); for (let i = 0; i <= 22; i++) { const a = i / 22 * Math.PI * 2, w = 1 + .09 * Math.sin(a * 3 + x), px = Math.cos(a) * rx * w, py = Math.sin(a) * ry * w; c.lineTo(x + px * Math.cos(r) - py * Math.sin(r), y + px * Math.sin(r) + py * Math.cos(r)); } c.closePath(); }, d); }
+function groove(c, pts, w, d) {
+  const go = (dx, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + dx, y + dx * .7)); c.stroke(); };
+  go(3, `rgba(255,232,180,${d})`, w); go(0, mix('#c88a4a', '#7a4a52', d), w);
+}
+function stone(c, x, y, r, n) {
+  const pts = [...Array(8)].map((_, i) => { const a = i / 8 * 6.283, q = r * (.78 + .34 * noise(n * 9 + i)); return [x + Math.cos(a) * q, y + Math.sin(a) * q * .82]; });
+  const p = (dx, dy) => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a + dx, b + dy)); c.closePath(); };
+  p(r * .7, r * .3); c.fillStyle = 'rgba(75,59,120,.55)'; c.fill(); p(0, 0); c.fillStyle = '#6d5a72'; c.fill();
+  c.save(); p(0, 0); c.clip(); p(-r * .35, -r * .3); c.fillStyle = '#b79a92'; c.fill(); c.restore();
+}
+function steps(c, x0, y0, x1, y1, n, o = {}) { // a line of alternating prints
+  const a = Math.atan2(y1 - y0, x1 - x0), w = o.wide || 20;
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), s = i % 2 ? 1 : -1; foot(c, lerp(x0, x1, t) - Math.sin(a) * w * s, lerp(y0, y1, t) + Math.cos(a) * w * s, a + s * .08, s, o.k || 1, o.d || .8); }
+}
+const DRAW = [
+  c => { // the bedroll, prints facing it, one over another; then calm, close steps away
+    c.save(); c.translate(95, 320); c.rotate(-.06); c.fillStyle = '#3c3560'; c.fillRect(-120, -190, 210, 390); c.fillStyle = RED; for (const y of [-150, -40, 70, 170]) c.fillRect(-120, y, 210, 16); c.fillStyle = '#e8c58a'; for (let y = -188; y < 198; y += 14) c.fillRect(90, y, 16, 5); c.restore();
+    for (const [x, y, a] of [[272, 238, 3.3], [262, 262, 3.0], [280, 385, 3.2], [264, 408, 3.05], [250, 250, 3.15], [255, 398, 3.1]]) foot(c, x, y, a, y > 300 ? -1 : 1, 1.05, .85);
+    hollow(c, 340, 320, 24, 30, 0, .25); steps(c, 400, 345, 750, 150, 6, { k: 1.05 });
+  },
+  c => { // shallow steps, a wavering thin line, and where the flat, empty skin lay
+    steps(c, 90, 420, 720, 130, 8, { d: .42 });
+    const l = []; for (let i = 0; i <= 60; i++) { const t = i / 60; l.push([110 + t * 620, 520 - t * 270 + Math.sin(t * 19) * 20]); } groove(c, l, 7, .55);
+    c.save(); c.translate(420, 400); c.rotate(.5); press(c, () => skinShape(c, 1.05), .5); c.strokeStyle = 'rgba(110,66,70,.75)'; c.lineWidth = 4; c.lineCap = 'round';
+    for (const [a, b, e, f, g, h] of [[-30, -10, 0, 8, 30, -4], [-36, 22, -4, 34, 32, 18], [-14, 46, 6, 40, 22, 48]]) { c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(e, f, g, h); c.stroke(); } c.restore();
+  },
+  c => { // big two-lobed prints up the patch; a child's steps cross ON them and go on
+    [[380, 540], [440, 440], [378, 340], [440, 240], [378, 140], [440, 50]].forEach(([x, y]) => hoof(c, x, y, 1.05));
+    steps(c, 70, 325, 760, 265, 10, { d: .9 });
+  },
+  c => { // steps, a long skid, two hands and knees; then one whole foot and one dragged
+    steps(c, 60, 440, 170, 380, 3);
+    groove(c, [[185, 375], [215, 362], [250, 352]], 30, .7); hollow(c, 262, 350, 30, 22, -.3, .8); hollow(c, 300, 372, 26, 20, -.3, .8);
+    hand(c, 285, 262, -.35, 1); hand(c, 345, 425, -.1, -1);
+    for (let i = 0; i < 4; i++) { const x = 440 + i * 88, y = 318 - i * 44; foot(c, x, y - 18, -.45, -1, 1, .95); groove(c, [[x - 8, y + 44], [x + 28, y + 27], [x + 56, y + 12]], 15, .6); }
+  },
+  c => { // an arrow of stones pointing left, where he knelt, and steps leaving along it
+    [[420, 125], [372, 158], [325, 194], [280, 236], [240, 280], [234, 322], [280, 364], [325, 404], [372, 440], [420, 472], [300, 301], [365, 300], [430, 303], [495, 299], [556, 302]].forEach(([x, y], i) => stone(c, x, y, 21 + noise(i) * 7, i));
+    hollow(c, 612, 385, 32, 24, .2, .8); hollow(c, 655, 330, 32, 24, .2, .8); foot(c, 718, 392, 3.3, 1, 1, .5); foot(c, 742, 330, 3.3, -1, 1, .5);
+    steps(c, 175, 300, 30, 296, 3);
+  },
+];
+
+// ---- The patch of sand you sweep: the trace under it, and a cover you cut grooves in ------------
+const mk = () => { const c = document.createElement('canvas'); c.width = PW * 1.5; c.height = PH * 1.5; const x = c.getContext('2d'); x.scale(1.5, 1.5); return [c, x]; };
+let under, underX, cover, coverX, fresh, freshX; // made on the first reading
+function grain(c, base, dark, light, n, k) {
+  c.fillStyle = base; c.fillRect(0, 0, PW, PH);
+  for (let j = 0; j < 16; j++) { c.strokeStyle = j % 2 ? dark : light; c.globalAlpha = .2; c.lineWidth = 5; c.beginPath(); for (let x = -10; x <= PW + 10; x += 20) c.lineTo(x, j * 40 + Math.sin(x / 90 + j * 1.3 + k) * 12 + Math.sin(x / 37 + k) * 4); c.stroke(); }
+  for (let i = 0; i < n; i++) { c.globalAlpha = .28; c.fillStyle = noise(i + k) > .5 ? dark : light; c.fillRect(noise(i * 1.7 + k) * PW, noise(i * 2.3 + k) * PH, 2, 2); }
+  c.globalAlpha = 1;
+}
+function openPatch(i) {
+  if (!under) { [under, underX] = mk(); [cover, coverX] = mk(); [fresh, freshX] = mk(); }
+  grain(underX, '#dba35c', '#b97b45', '#f0c98a', 1400, i); DRAW[i](underX);
+  grain(freshX, '#efc07a', '#cf9553', '#ffe2ab', 2200, i + 50);
+  freshX.globalAlpha = .13; freshX.drawImage(under, 0, 0, PW, PH); freshX.globalAlpha = 1; // a hint of hollows
+  coverX.globalCompositeOperation = 'source-over'; coverX.drawImage(fresh, 0, 0, PW, PH);
+}
+const CELL = 20, GX = PW / CELL, GY = PH / CELL;
+function sweep(x0, y0, x1, y1) { // cut a groove; sand piles up along its edges
+  const r = tune.brush, R = state.read, c = coverX, d = Math.hypot(x1 - x0, y1 - y0);
+  const line = (dx, dy, w, col) => { c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x0 + dx, y0 + dy); c.lineTo(x1 + dx + .01, y1 + dy); c.stroke(); };
+  c.globalCompositeOperation = 'source-atop'; line(5, 5, r * 2 + 12, 'rgba(120,74,84,.5)'); line(-3, -3, r * 2 + 10, 'rgba(255,240,200,.75)');
+  c.globalCompositeOperation = 'destination-out'; line(0, 0, r * 2, '#000'); c.globalCompositeOperation = 'source-over';
+  for (let s = 0, n = Math.ceil(d / CELL) + 1; s <= n; s++) {
+    const x = lerp(x0, x1, s / n), y = lerp(y0, y1, s / n);
+    for (let gy = Math.max(0, Math.floor((y - r) / CELL)); gy <= Math.min(GY - 1, (y + r) / CELL); gy++) for (let gx = Math.max(0, Math.floor((x - r) / CELL)); gx <= Math.min(GX - 1, (x + r) / CELL); gx++)
+      if (Math.hypot((gx + .5) * CELL - x, (gy + .5) * CELL - y) < r) R.grid[gy * GX + gx] = 1;
+  }
+  R.swept = .25;
+}
+function blowBack(x, y, r) { // the wind lays sand back over a patch
+  const c = coverX; c.save(); c.beginPath(); for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.283, q = r * (.8 + .3 * noise(x + i)); c.lineTo(x + Math.cos(a) * q * 1.7, y + Math.sin(a) * q * .7); } c.clip(); c.drawImage(fresh, 0, 0, PW, PH); c.restore();
+  for (let gy = 0; gy < GY; gy++) for (let gx = 0; gx < GX; gx++) if (Math.hypot(((gx + .5) * CELL - x) / 1.5, ((gy + .5) * CELL - y) / .62) < r) state.read.grid[gy * GX + gx] = 0;
+}
+const isBare = ([x, y]) => state.read.grid[Math.floor(y / CELL) * GX + Math.floor(x / CELL)] === 1;
+
+// ---- Layout: the middle 900 units hold the game; the desert fills whatever window there is -------
+const horizon = () => H * .27;
+const depth = y => lerp(.42, 1, clamp((y * H - horizon()) / (H * .6)));
+const spot = i => ({ x: TRACES[i].x, y: TRACES[i].y * H, k: depth(TRACES[i].y) });
+const patch = () => ({ x: 40, y: Math.max(150, (H - 1080) / 2 + 130) });
+const life = i => i === 0 ? 1 : clamp(1 - state.wind / tune[TRACES[i].gone]);
+
+// Every button on the screen now: the taps, the keys and the drawing all read this one list.
+function buttons() {
+  const b = [], S = state, icon = [
+    { id: 'notes', x: 800, y: 24, w: 76, h: 76, key: 'KeyN' }, { id: 'pause', x: 712, y: 24, w: 76, h: 76, key: 'KeyP' },
+    { id: 'mute', x: 24, y: 24, w: 76, h: 76, key: '' }];
+  if (scene === 'title') return [{ id: 'start', x: 270, y: H * .8, w: 360, h: 100, t: 'Başla', key: 'Enter', main: 1 }];
+  if (scene === 'pause' || scene === 'notes') return [{ id: 'back', x: 270, y: H - 170, w: 360, h: 96, t: 'Devam et', key: 'Enter', main: 1 }, ...(scene === 'pause' ? [{ id: 'again', x: 270, y: H - 300, w: 360, h: 96, t: 'Baştan başla', key: 'KeyR' }] : [])];
+  if (scene === 'results') return [{ id: 'next', x: 220, y: H - 140, w: 460, h: 96, t: S.page ? 'Baştan oyna' : 'Gerçekte ne oldu?', key: 'Enter', main: 1 }];
+  if (scene !== 'play') return b;
+  if (S.mode === 'solve') {
+    [WHY, HOW].forEach((g, k) => g.o.forEach((t, i) => b.push({ id: 'pick', g: k, i, x: 30 + i * 285, y: solveY(k), w: 270, h: 112, t, on: S.pick[k] === i, small: 1 })));
+    if (S.pick[0] >= 0 && S.pick[1] >= 0) b.push({ id: 'go', dir: 0, x: 30, y: solveY(2), w: 410, h: 112, t: 'Eski kuyuya git', arrow: -1, main: 1 }, { id: 'go', dir: 1, x: 460, y: solveY(2), w: 410, h: 112, t: 'Kervan yoluna git', arrow: 1, main: 1 });
+    return b.concat(icon);
+  }
+  b.push(...icon);
+  if (S.mode === 'read' && S.read.known) { const p = patch(); TRACES[S.read.i].opts.forEach((o, i) => b.push({ id: 'opt', i, x: 40, y: p.y + PH + 78 + i * 98, w: 820, h: 86, t: o[0], key: 'Digit' + (i + 1) })); }
+  if (S.mode === 'read' && !S.read.known || S.mode === 'map' && S.done > 0) b.push({ id: 'hint', x: 112, y: 24, w: 76, h: 76, key: 'KeyH' });
+  if (S.mode === 'map' && S.done >= 2 && !S.closing) b.push({ id: 'solve', x: 250, y: 24, w: 400, h: 76, t: 'Kararımı verdim', key: 'KeyE' });
+  return b;
+}
+const solveY = k => [H / 2 - 105, H / 2 + 105, H / 2 + 330][k];
+
+// ---- Rules -----------------------------------------------------------------------------------
+function say(t, hold) { state.lines = [{ t, left: hold || tune.caption_time }]; }
+function visit(i) { if (state.mode === 'map' && !state.closing && state.got[i] == null && life(i) > 0 && (i === 0 || state.done > 0)) { state.target = i; state.sel = i; tone(330, .15, 'sine', .12); } }
+function startRead(i) {
+  openPatch(i); state.mode = 'read'; state.zoom = 0; state.target = -1;
+  state.read = { i, grid: new Uint8Array(GX * GY), known: false, px: -1, py: 0, auto: 0, swept: 0, blow: 0, hint: 0, memory: false };
+}
+function lose(i) { state.got[i] = -1; tone(150, 1.4, 'sine', .35); tone(142, 1.6, 'sine', .25); events.push('lost ' + (i + 1)); }
+function choose(o) {
+  const i = state.read.i; state.got[i] = o; state.done++; state.mode = 'ghost'; state.ghost = 0;
+  [392, 466, 587].forEach((f, k) => later(k * .14, () => tone(f, .9, 'sine', .22))); events.push('read ' + (i + 1));
+}
+const later = (s, f) => state.queue.push({ at: state.t + s, f });
+function endGhost() {
+  const first = state.read.i === 0; state.mode = 'map'; state.zoom = 1;
+  if (first) { state.windy = true; say('Dört iz daha var. Ama rüzgâr geliyor.', 4.5); gustSound(); } else say('Deftere yazdın.', 2);
+}
+function toSolve() { state.mode = 'solve'; state.lines = []; }
+function finish(dir) {
+  state.dir = dir; state.win = dir === 0 && state.pick[1] === HOW.ok; state.page = 0; state.et = 0;
+  state.gained = state.win ? 'Kerem\'e yetiştin' : 'Kerem\'e yetişemedin'; scene = 'results';
+  (state.win ? [294, 370, 440, 587] : [294, 277, 220, 147]).forEach((f, k) => later(k * .35, () => tone(f, 2, 'sine', .25)));
+}
+function tap(x, y) {
+  const b = buttons().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+  if (b) return act(b);
+  if (scene !== 'play') return;
+  if (state.mode === 'ghost') { if (state.ghost > .6) endGhost(); return; }
+  if (state.mode !== 'map') return;
+  if (state.lines.length > 1) { state.lines.shift(); }
+  let best = -1, bd = 105; TRACES.forEach((_, i) => { const s = spot(i), d = Math.hypot(s.x - x, (s.y - y) * 1.2); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) visit(best);
+}
+function act(b) {
+  if (b.id !== 'mute') tone(440, .08, 'sine', .1);
+  if (b.id === 'start' || b.id === 'again') { reset(); scene = 'play'; }
+  else if (b.id === 'back') scene = 'play';
+  else if (b.id === 'notes' || b.id === 'pause') scene = b.id;
+  else if (b.id === 'mute') setMuted(!muted);
+  else if (b.id === 'opt') choose(b.i);
+  else if (b.id === 'pick') state.pick[b.g] = b.i;
+  else if (b.id === 'go') finish(b.dir);
+  else if (b.id === 'solve') toSolve();
+  else if (b.id === 'next') { if (state.page) { reset(); scene = 'play'; } else { state.page = 1; state.et = 0; } }
+  else if (b.id === 'hint') {
+    if (state.mode === 'read') { state.read.hint = 2.5; say('Parlayan yere bak.', 2.5); }
+    else { let n = -1; TRACES.forEach((_, i) => { if (state.got[i] == null && life(i) > 0 && (n < 0 || life(i) < life(n))) n = i; }); if (n >= 0) { state.sel = n; state.hint = 3; say('Önce bu iz silinecek.', 3); } }
+  }
+}
+function keys() { // a keyboard plays it too
+  for (const b of buttons()) if (b.key && pressed(b.key)) { act(b); return; }
+  if (scene === 'play' && pressed('Escape')) { scene = 'pause'; return; }
+  if (scene !== 'play') return;
+  const S = state;
+  if (S.mode === 'map') {
+    const live = TRACES.map((_, i) => i).filter(i => S.got[i] == null && life(i) > 0 && (i === 0 || S.done > 0));
+    const d = pressed('ArrowRight') || pressed('ArrowUp') ? 1 : pressed('ArrowLeft') || pressed('ArrowDown') ? -1 : 0;
+    if (d && live.length) S.sel = live[(live.indexOf(S.sel) + d + live.length) % live.length];
+    if ((pressed('Enter') || pressed('Space')) && live.length) visit(live.includes(S.sel) ? S.sel : live[0]);
+  } else if (S.mode === 'ghost' && (pressed('Enter') || pressed('Space')) && S.ghost > .6) endGhost();
+  else if (S.mode === 'solve') {
+    [0, 1].forEach(g => [0, 1, 2].forEach(i => { if (pressed('Digit' + (g * 3 + i + 1))) S.pick[g] = i; }));
+    if (S.pick[0] >= 0 && S.pick[1] >= 0) { if (pressed('ArrowLeft')) finish(0); else if (pressed('ArrowRight')) finish(1); }
+  }
+}
+function updatePlay(dt) {
+  const S = state; S.t += dt; keys(); if (scene !== 'play') return;
+  if (S.lines.length) { S.lines[0].left -= dt; if (S.lines[0].left <= 0 && S.lines.length > (S.done ? 0 : 1)) S.lines.shift(); }
+  S.hint = Math.max(0, S.hint - dt);
+  if (S.windy && (S.mode === 'map' || S.mode === 'read') && !S.closing) S.wind += dt * tune.wind_pace;
+  S.mood = lerp(S.mood, clamp(S.wind / tune.gone_2), dt * 2);
+  if (S.mode === 'map') {
+    S.zoom = Math.max(0, S.zoom - dt * 3);
+    for (let i = 1; i < 5; i++) if (S.got[i] == null && life(i) <= 0) { lose(i); if (S.target === i) S.target = -1; say(S.got.some((g, j) => g == null && j) ? 'Bir iz silindi. Artık bilemeyeceksin.' : 'Son iz de silindi.', 3); }
+    S.moving = false;
+    if (S.target >= 0) {
+      const t = TRACES[S.target], tx = t.x - 45 * depth(t.y), dx = (tx - S.px) / 900, dy = (t.y - S.py) * 1.5, d = Math.hypot(dx, dy), go = tune.walk_speed * dt;
+      S.moving = true; if (Math.abs(dx) > .01) S.face = Math.sign(dx);
+      if (d <= go) { S.px = tx; S.py = t.y; startRead(S.target); } else { S.px += dx / d * go * 900; S.py += dy / d * go / 1.5; S.walk += dt * 10; }
+    } else if (S.done && !S.closing && !S.got.some(g => g == null)) S.closing = 2.6;
+    if (S.closing) { S.closing -= dt; if (S.closing <= 0) { S.closing = 0; toSolve(); } }
+  } else if (S.mode === 'read') {
+    const R = S.read, i = R.i, L = life(i); S.zoom = Math.min(1, S.zoom + dt * 3); R.swept = Math.max(0, R.swept - dt); R.hint = Math.max(0, R.hint - dt);
+    if (down.has('Space')) { const p = a => { const row = Math.floor(a), f = a - row; return [lerp(40, PW - 40, row % 2 ? 1 - f : f), 90 + (row % 6) * 84]; }, a = p(R.auto); R.auto += dt * 1.6; const b = p(R.auto); if (Math.abs(a[1] - b[1]) < 1) sweep(...a, ...b); }
+    if (S.windy) { R.blow += dt * tune.refill * (1 - L) * tune.wind_pace; while (R.blow >= 1) { R.blow--; blowBack(rng() * PW, rng() * PH, 30 + rng() * 34); } }
+    if (!R.known && TRACES[i].feat.filter(isBare).length / 6 >= tune.reveal_need) { R.known = true; tone(523, .5, 'sine', .2); }
+    if (L <= 0 && !R.memory) {
+      R.memory = true; R.grid.fill(0); coverX.drawImage(fresh, 0, 0, PW, PH);
+      if (!R.known) { lose(i); S.mode = 'map'; say('Geç kaldın. Rüzgâr izi aldı.', 3); } else say('İz silindi. Hafızandan söyle.', 4);
+    }
+  } else if (S.mode === 'ghost') { S.ghost += dt; if (S.ghost > tune.ghost_time) endGhost(); }
+}
+function runQueue() { const due = state.queue.filter(q => q.at <= state.t); state.queue = state.queue.filter(q => q.at > state.t); due.forEach(q => q.f()); }
+
+// ---- Drawing: the valley ----------------------------------------------------------------------
+function ridge(y, amp, k, col, foot2, shade) {
+  const f = x => y - amp * (.5 + .5 * Math.sin(x / (330 + k * 40) + k * 2.1)) - amp * .35 * Math.sin(x / 140 + k * 5);
+  const path = () => { ctx.beginPath(); ctx.moveTo(X0, foot2); for (let x = X0; x <= X1 + 24; x += 24) ctx.lineTo(x, f(x)); ctx.lineTo(X1 + 24, foot2); ctx.closePath(); };
+  path(); ctx.fillStyle = col; ctx.fill(); ctx.save(); path(); ctx.clip(); ctx.fillStyle = shade; ctx.globalAlpha = .38;
+  for (let i = -3; i < 5; i++) { const x = i * 430 + k * 130, y0 = f(x); ctx.beginPath(); ctx.moveTo(x, y0 - 4); ctx.quadraticCurveTo(x + 90, y0 + amp * .5, x + 330, foot2); ctx.lineTo(x - 70, foot2); ctx.quadraticCurveTo(x + 24, y0 + amp * .6, x, y0 - 4); ctx.fill(); } // faces turned from the sun
+  ctx.restore();
+}
+function sky() {
+  const m = mood(), h = horizon(), g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, mix('#7f79b8', '#5a2a48', m)); g.addColorStop(.6, mix('#f3b98a', '#b4473c', m)); g.addColorStop(1, mix('#ffe3a3', '#e8824a', m));
+  ctx.fillStyle = g; ctx.fillRect(X0, 0, X1 - X0, h + 60);
+  const sx = 70, sy = h - 75, rg = ctx.createRadialGradient(sx, sy, 10, sx, sy, 380); rg.addColorStop(0, 'rgba(255,250,220,.95)'); rg.addColorStop(.12, 'rgba(255,236,180,.75)'); rg.addColorStop(1, 'rgba(255,220,150,0)');
+  ctx.fillStyle = rg; ctx.fillRect(X0, 0, X1 - X0, h + 60);
+  for (let j = 0; j < 3; j++) { // the storm wall, rising behind the dunes
+    const top = h + 30 - m * (190 - j * 45); ctx.fillStyle = mix('#c98a62', ['#6b2f3f', '#8a3d3d', '#a9503f'][j], .4 + m * .6); ctx.globalAlpha = clamp(m * 2.2) * .8; ctx.beginPath(); ctx.moveTo(X0, h + 60);
+    for (let x = X0; x <= X1 + 30; x += 30) ctx.lineTo(x, top - 26 * Math.abs(Math.sin(x / 95 + j * 2 + state.t * .12)) - 14 * Math.abs(Math.sin(x / 41 - state.t * .2 + j))); ctx.lineTo(X1 + 30, h + 60); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function landmarks() {
+  const h = horizon(), c = ctx; c.fillStyle = c.strokeStyle = mix('#5a4a78', '#3a1f38', mood());
+  c.save(); c.translate(150, h + 34); c.fillRect(-22, -20, 44, 20); limb(c, -18, -20, -18, -40, -18, -56, 4); limb(c, 18, -20, 18, -40, 18, -56, 4); limb(c, -24, -56, 0, -62, 24, -56, 4); // the old well and its palm
+  c.lineWidth = 6; c.beginPath(); c.moveTo(52, 0); c.quadraticCurveTo(64, -40, 58, -84); c.stroke();
+  for (const a of [-2.9, -2.3, -1.4, -.7, -.1]) { c.lineWidth = 5; c.beginPath(); c.moveTo(58, -84); c.quadraticCurveTo(58 + Math.cos(a) * 24, -84 + Math.sin(a) * 26 - 6, 58 + Math.cos(a) * 42, -78 + Math.sin(a) * 18); c.stroke(); } c.restore();
+  for (let i = 0; i < 4; i++) { c.save(); c.translate(690 + i * 52, h + 40 - i * 3); c.scale(.3, .3); camel(c, state.t * 1.5 + i, c.fillStyle); c.restore(); }
+  label('Eski kuyu', 175, h + 66); label('Kervan yolu', 760, h + 66);
+}
+function label(s, x, y) { ctx.font = `600 30px ${FONT}`; const w = ctx.measureText(s).width + 28; box(x - w / 2, y - 21, w, 42, 'rgba(42,31,61,.72)', 14); text(s, x, y + 1, 30, CREAM); }
+function box(x, y, w, h, c, r = 20) { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
+function valley() {
+  const m = mood(), h = horizon(); sky();
+  ridge(h + 18, 46, 1, mix('#e7a868', '#a4503f', m), h + 90, SHADOW); ridge(h + 48, 34, 2.6, mix('#eeb571', '#b65b43', m), h + 120, SHADOW);
+  const g = ctx.createLinearGradient(0, h + 40, 0, H); g.addColorStop(0, mix('#efb873', '#bd6146', m)); g.addColorStop(1, mix('#f7cf8b', '#d98a56', m)); ctx.fillStyle = g; ctx.fillRect(X0, h + 44, X1 - X0, H);
+  [[.36, 600], [.47, 90], [.585, 640], [.70, 140], [.83, 760], [.95, 120]].forEach(([y, x], i) => { // dune backs on the valley floor, each throwing a long shadow
+    const k = depth(y), Y = y * H; for (let o = -2; o <= 2; o++) { const cx = x + o * 900 + (o ? noise(i * 7 + o) * 300 : 0); if (cx + 560 < X0 || cx - 500 > X1) continue;
+      ctx.beginPath(); ctx.moveTo(cx - 330 * k, Y); ctx.quadraticCurveTo(cx - 90 * k, Y - 62 * k, cx + 20 * k, Y - 58 * k); ctx.quadraticCurveTo(cx + 60 * k, Y - 10 * k, cx + 420 * k, Y + 10 * k); ctx.quadraticCurveTo(cx, Y + 22 * k, cx - 330 * k, Y); ctx.fillStyle = mix('#ffdf9e', '#e09a62', m); ctx.globalAlpha = .75; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + 20 * k, Y - 58 * k); ctx.quadraticCurveTo(cx + 60 * k, Y - 10 * k, cx + 420 * k, Y + 10 * k); ctx.quadraticCurveTo(cx + 60 * k, Y + 14 * k, cx - 40 * k, Y + 6 * k); ctx.quadraticCurveTo(cx + 8 * k, Y - 22 * k, cx + 20 * k, Y - 58 * k); ctx.fillStyle = SHADOW; ctx.globalAlpha = .38; ctx.fill(); ctx.globalAlpha = 1; }
+  });
+  landmarks();
+}
+function camp() {
+  const c = ctx, y = H * .85; withShadow(c, 120, y, 1.15, (s) => { c.fillStyle = s || '#3c3560'; c.beginPath(); c.moveTo(-100, 0); c.lineTo(-8, -128); c.lineTo(96, 0); c.closePath(); c.fill(); if (!s) { c.fillStyle = RED; c.beginPath(); c.moveTo(-8, -128); c.lineTo(10, -106); c.lineTo(-70, 0); c.lineTo(-100, 0); c.fill(); c.fillStyle = '#1b1430'; c.beginPath(); c.moveTo(2, -92); c.lineTo(46, 0); c.lineTo(-14, 0); c.fill(); limb(c, -8, -128, -12, -140, -16, -150, 4); } }, .4);
+  c.save(); c.translate(205, y + 62); c.fillStyle = 'rgba(75,59,120,.4)'; c.beginPath(); c.ellipse(30, 6, 62, 12, 0, 0, 7); c.fill(); for (let i = 0; i < 7; i++) stone(c, Math.cos(i * .9) * 34, Math.sin(i * .9) * 13, 10, i + 30); c.strokeStyle = '#2a1f3d'; limb(c, -18, 4, 0, -6, 20, 2, 6); limb(c, -12, -8, 2, 0, 16, 6, 6); c.restore(); // a cold fire
+  c.save(); c.translate(62, y + 58); c.fillStyle = 'rgba(75,59,120,.45)'; c.beginPath(); c.ellipse(26, 4, 44, 9, 0, 0, 7); c.fill(); c.rotate(1.35); c.fillStyle = '#b4573f'; c.beginPath(); c.moveTo(-9, -34); c.lineTo(9, -34); c.bezierCurveTo(8, -24, 26, -16, 22, 6); c.bezierCurveTo(18, 20, -18, 20, -22, 6); c.bezierCurveTo(-26, -16, -8, -24, -9, -34); c.fill(); c.restore(); // the water jar on its side, empty
+}
+function trailMarks(i) { // a few prints and a glint; the arc round it is what the wind has left
+  const s = spot(i), g = state.got[i], L = life(i), c = ctx, t = state.t;
+  if (g === -1) { c.strokeStyle = mix('#c98a52', '#8a4a40', mood()); c.globalAlpha = .7; c.lineWidth = 3; for (let j = -1; j < 2; j++) { c.beginPath(); for (let x = -46; x <= 46; x += 8) c.lineTo(s.x + x * s.k, s.y + j * 11 * s.k + Math.sin(x / 11 + j) * 3); c.stroke(); } c.globalAlpha = 1; return; }
+  c.save(); c.translate(s.x, s.y); c.scale(s.k, s.k); c.save(); c.scale(1, .5); c.globalAlpha = g == null ? clamp(L * 1.6 + .15) : .55; for (let j = 0; j < 4; j++) foot(c, -45 + j * 30 + (j % 2 ? 9 : -9), 28 - j * 19 + (j % 2 ? 17 : -17), -.55, j % 2 ? 1 : -1, .46, 1); c.restore();
+  if (g != null) { c.strokeStyle = INK; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -52); c.lineTo(-3, -40); c.lineTo(17, -66); c.stroke(); c.restore(); return; }
+  const open = i === 0 || state.done > 0; if (!open) { c.restore(); return; }
+  const pulse = .5 + .5 * Math.sin(t * 3 + i), hot = state.hint && state.sel === i;
+  c.lineCap = 'round'; c.lineWidth = 13; c.strokeStyle = 'rgba(42,31,61,.6)'; c.beginPath(); c.ellipse(0, 0, 76, 36, 0, 0, 7); c.stroke();
+  c.lineWidth = 8 + (hot ? 6 * pulse : 0); c.strokeStyle = L < .3 ? '#ff8a5c' : CREAM; c.beginPath(); c.ellipse(0, 0, 76, 36, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * L); c.stroke();
+  const gy = -66 - pulse * 10; c.fillStyle = CREAM; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(0, gy + 18); c.lineTo(-13, gy); c.lineTo(0, gy - 18); c.lineTo(13, gy); c.closePath(); c.stroke(); c.fill(); // a glint above it
+  if (state.sel === i && state.keyed) { c.lineWidth = 4; c.strokeStyle = TEAL; c.beginPath(); c.ellipse(0, 0, 92, 46, 0, 0, 7); c.stroke(); }
+  c.restore();
+}
+function windStreaks(power) {
+  if (power <= 0) return; const n = Math.round(14 + power * 70), w = X1 - X0 + 300; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const sp = 500 + noise(i) * 700, x = X1 + 150 - ((noise(i + 9) * w + state.t * sp * (.6 + power * .7)) % w), y = H * (.24 + .76 * noise(i * 3 + 1)) + Math.sin(state.t * 2 + i) * 14, l = 40 + 130 * noise(i + 4) * (.5 + power); ctx.strokeStyle = i % 3 ? 'rgba(255,238,200,.5)' : 'rgba(150,80,70,.35)'; ctx.lineWidth = 2 + 2 * noise(i + 2); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l / 2, y - 8, x + l, y); ctx.stroke(); }
+}
+const windPower = () => !state.windy ? 0 : clamp(.12 + mood() * .75 + .18 * Math.sin(state.t * .9) * Math.sin(state.t * .37));
+
+// ---- Drawing: the memory a reading wakes. It plays what YOU chose, true or not --------------------
+function memory(act, p) {
+  const c = ctx, col = 'rgba(36,28,74,.93)', ph = state.t * 9, x = lerp(110, PW - 110, ease(p)), y = 440, K = 2.3;
+  const at = (x, fn, k = K, flip = 1) => withShadow(c, x, y, k, s => { c.save(); if (flip < 0) c.scale(-1, 1); fn(s || col); c.restore(); }, .35);
+  const kid = o => s => person(c, { child: true, col: s, scarf: s === col ? RED : s, ...o });
+  if (act === 'run') at(x, kid({ ph: ph * 1.6, stride: 1.5, lean: .3 }));
+  else if (act === 'stand') { at(-30, s => { c.translate(0, -2); person(c, { col: s, pose: 'lie' }); }); const q = clamp((p - .45) / .55); at(lerp(330, 700, ease(q)), kid({ ph, stride: q > 0 && q < 1 ? .7 : 0, lean: q ? .04 : .16 }), K, q ? 1 : -1); }
+  else if (act === 'taken') { at(x + 95, s => person(c, { ph, stride: .9, col: s })); at(x - 35, kid({ ph: ph + 1, stride: .8, lean: .2, pose: 'reach' })); }
+  else if (act === 'dog') { at(x, kid({ ph, stride: .9 })); at(x - 150, s => dog(c, ph * 1.3, s)); }
+  else if (act === 'heavy') at(x, kid({ ph: ph * .6, stride: .6, lean: .45, load: 'sack' }));
+  else if (act === 'drag') at(x, kid({ ph, stride: .8, lean: .08, load: 'skin' }));
+  else if (act === 'ride') at(x, s => camel(c, ph * .6, s, true), 2);
+  else if (act === 'cross') { at(lerp(430, 1100, p), s => camel(c, ph * .5, s), 1.7); at(lerp(110, 560, ease(p)), kid({ ph, stride: .9, lean: .06 })); }
+  else if (act === 'hide') { at(lerp(330, 1100, p), s => camel(c, ph * .5, s), 1.7); at(150, kid({ pose: 'kneel', lean: .3 })); }
+  else if (act === 'fight') { const w = Math.sin(ph * 1.5) * 14; at(360 + w, kid({ ph: ph * 1.4, stride: .8, lean: .25, pose: 'reach' })); at(500 + w, s => person(c, { ph, stride: .7, lean: .25, col: s, pose: 'reach' }), K, -1); }
+  else if (act === 'sit') at(400, kid({ pose: 'sit', ph: state.t }));
+  else if (act === 'limp') { if (p < .22) at(lerp(110, 260, p / .22), kid({ ph, stride: 1 })); else if (p < .45) at(270, kid({ pose: 'lie' })); else at(lerp(290, 660, (p - .45) / .55), kid({ ph: ph * .6, stride: .7, lean: .2 + .08 * Math.sin(ph * .6), limp: 1 })); }
+  else if (act === 'kneel') { [0, 1, 2, 3].forEach(i => { if (p > i * .13) { stone(c, 330 + i * 30, 445, 13, i); if (i === 1 || i === 2) stone(c, 330 + i * 24, 445 + (i === 1 ? -20 : 20), 11, i + 8); } }); const q = clamp((p - .6) / .4); if (!q) at(560, kid({ pose: 'kneel', ph: state.t }), K, -1); else at(lerp(520, 60, q), kid({ ph, stride: .8 }), K, -1); }
+  else if (act === 'play') { for (let i = 0; i < 4; i++) stone(c, 480 + i * 32, 446 - (i % 2) * Math.abs(Math.sin(ph * .4)) * 30, 13, i); at(400, kid({ pose: 'sit' })); }
+  else if (act === 'lost') { const a = p * 11; c.save(); c.translate(0, Math.sin(a) * 45); at(410 + Math.cos(a) * 210, kid({ ph, stride: .9 }), 2.1, Math.sin(a) > 0 ? -1 : 1); c.restore(); }
+}
+
+// ---- Drawing: interface -------------------------------------------------------------------------
+function wrap(s, w, size, weight = 500) { ctx.font = `${weight} ${size}px ${FONT}`; const out = []; let l = ''; for (const q of s.split(' ')) { if (l && ctx.measureText(l + ' ' + q).width > w) { out.push(l); l = q; } else l = l ? l + ' ' + q : q; } out.push(l); return out; }
+function para(s, x, y, w, size, col, align = 'center', gap = 1.28) { const L = wrap(s, w, size); L.forEach((l, i) => text(l, x, y + i * size * gap, size, col, align)); return L.length * size * gap; }
+function drawButtons() {
+  for (const b of buttons()) {
+    const dark = b.main || b.on; box(b.x, b.y, b.w, b.h, b.t ? (b.on ? TEAL : b.main ? RED : 'rgba(255,241,214,.96)') : 'rgba(42,31,61,.8)', 22);
+    if (b.t) { const size = b.small ? 30 : 34, L = wrap(b.t, b.w - (b.arrow ? 100 : 36), size), cx = b.x + b.w / 2 - (b.arrow || 0) * 22; L.forEach((l, i) => text(l, cx, b.y + b.h / 2 + (i - (L.length - 1) / 2) * size * 1.15 + 2, size, dark ? '#fff' : INK));
+      if (b.arrow) { const ax = b.arrow < 0 ? b.x + 40 : b.x + b.w - 40, ay = b.y + b.h / 2; ctx.strokeStyle = '#fff'; limb(ctx, ax - b.arrow * 10, ay - 16, ax + b.arrow * 8, ay, ax - b.arrow * 10, ay + 16, 7); } continue; }
+    const c = ctx, x = b.x + b.w / 2, y = b.y + b.h / 2; c.fillStyle = c.strokeStyle = CREAM; c.lineWidth = 5; c.lineCap = c.lineJoin = 'round';
+    if (b.id === 'pause') { c.fillRect(x - 13, y - 17, 9, 34); c.fillRect(x + 4, y - 17, 9, 34); }
+    if (b.id === 'notes') { c.beginPath(); c.moveTo(x, y - 14); c.quadraticCurveTo(x - 14, y - 24, x - 26, y - 16); c.lineTo(x - 26, y + 16); c.quadraticCurveTo(x - 14, y + 8, x, y + 18); c.quadraticCurveTo(x + 14, y + 8, x + 26, y + 16); c.lineTo(x + 26, y - 16); c.quadraticCurveTo(x + 14, y - 24, x, y - 14); c.lineTo(x, y + 18); c.stroke(); }
+    if (b.id === 'mute') { c.beginPath(); c.moveTo(x - 24, y - 7); c.lineTo(x - 13, y - 7); c.lineTo(x, y - 18); c.lineTo(x, y + 18); c.lineTo(x - 13, y + 7); c.lineTo(x - 24, y + 7); c.closePath(); c.fill(); c.beginPath(); if (muted) { c.moveTo(x + 10, y - 9); c.lineTo(x + 26, y + 9); c.moveTo(x + 26, y - 9); c.lineTo(x + 10, y + 9); } else { c.arc(x + 2, y, 13, -.8, .8); c.moveTo(x + 18, y - 17); c.arc(x + 2, y, 23, -.8, .8); } c.stroke(); }
+    if (b.id === 'hint') { c.beginPath(); c.moveTo(x - 27, y); c.quadraticCurveTo(x, y - 27, x + 27, y); c.quadraticCurveTo(x, y + 27, x - 27, y); c.stroke(); c.beginPath(); c.ellipse(x, y, 7, 10, 0, 0, 7); c.fill(); }
+  }
+}
+function caption() { const l = state.lines[0]; if (!l) return; const L = wrap(l.t, 760, 36), h = L.length * 46 + 34, y = H - h - 26; ctx.globalAlpha = clamp(Math.max(l.left, state.done ? 0 : .4) * 3); box(50, y, 800, h, 'rgba(42,31,61,.88)'); L.forEach((s, i) => text(s, 450, y + 41 + i * 46, 36, CREAM)); ctx.globalAlpha = 1; }
+function mark(x, y, kind) { // right, wrong, gone: three shapes, never colour alone
+  const c = ctx; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+  if (kind > 0) { c.strokeStyle = '#8fe0c4'; c.moveTo(x - 14, y); c.lineTo(x - 3, y + 12); c.lineTo(x + 16, y - 13); } else if (kind === 0) { c.strokeStyle = '#ffab8a'; c.moveTo(x - 12, y - 12); c.lineTo(x + 12, y + 12); c.moveTo(x + 12, y - 12); c.lineTo(x - 12, y + 12); } else { c.strokeStyle = '#c9bce0'; for (let i = -16; i <= 16; i += 4) c.lineTo(x + i, y + Math.sin(i / 4) * 5); } c.stroke();
+}
+function notes(y, gap, size = 32) { TRACES.forEach((t, i) => { const g = state.got[i], yy = y + i * gap, col = g >= 0 ? CREAM : '#c9bce0'; text(`${i + 1}.`, 60, yy, size, '#ffcf8a', 'left'); text(g == null ? 'Henüz okunmadı.' : g < 0 ? 'Rüzgâr sildi.' : t.opts[g][2], 110, yy, size, col, 'left'); }); }
+function night() { ctx.fillStyle = 'rgba(30,21,50,.93)'; ctx.fillRect(X0, 0, X1 - X0, H); }
+
+function drawMap() {
+  valley(); camp(); for (let i = 4; i >= 0; i--) trailMarks(i);
+  const k = depth(state.py) * 1.05; withShadow(ctx, state.px, state.py * H, k, s => { ctx.save(); ctx.scale(state.face, 1); person(ctx, { ph: state.moving ? state.walk : state.t * 1.5, stride: state.moving ? .9 : 0, lean: windPower() * .14, col: s || INK, scarf: s || TEAL }); ctx.restore(); });
+  windStreaks(windPower());
+}
+function drawRead() {
+  const R = state.read, i = R.i, p = patch(), z = ease(state.zoom), s = spot(i); drawMap();
+  ctx.fillStyle = `rgba(42,31,61,${.62 * z})`; ctx.fillRect(X0, 0, X1 - X0, H);
+  ctx.save(); const cx = lerp(s.x, p.x + PW / 2, z), cy = lerp(s.y, p.y + PH / 2, z), k = lerp(.1, 1, z); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-PW / 2, -PH / 2); // the camera eases in
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, PW, PH, 26); ctx.clip(); ctx.drawImage(under, 0, 0, PW, PH);
+  if (state.mode === 'ghost') { ctx.fillStyle = 'rgba(255,214,150,.45)'; ctx.fillRect(0, 0, PW, PH); memory(TRACES[i].opts[state.got[i]][1], clamp(state.ghost / (tune.ghost_time - .4))); }
+  else {
+    ctx.drawImage(cover, 0, 0, PW, PH);
+    if (R.hint > 0) { const f = TRACES[i].feat.find(f => !isBare(f)); if (f) { const q = .5 + .5 * Math.sin(state.t * 6), g = ctx.createRadialGradient(f[0], f[1], 5, f[0], f[1], 95); g.addColorStop(0, `rgba(255,255,235,${.5 + .4 * q})`); g.addColorStop(1, 'rgba(255,255,235,0)'); ctx.fillStyle = g; ctx.fillRect(f[0] - 100, f[1] - 100, 200, 200); } }
+    const w = windPower(); for (let j = 0; j < w * 26; j++) { const x = PW + 100 - ((noise(j) * 1000 + state.t * (600 + 500 * noise(j + 3))) % 1000); ctx.strokeStyle = 'rgba(255,240,205,.65)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, noise(j + 6) * PH); ctx.lineTo(x + 70, noise(j + 6) * PH - 4); ctx.stroke(); }
+  }
+  ctx.restore(); ctx.strokeStyle = CREAM; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(0, 0, PW, PH, 26); ctx.stroke();
+  ctx.restore(); if (z < .95) return;
+  if (state.mode === 'ghost') { para(TRACES[i].opts[state.got[i]][2], 450, p.y + PH + 90, 780, 42, CREAM); text('Devam için dokun', 450, p.y + PH + 180, 32, '#c9bce0'); return; }
+  if (state.windy) { const L = life(i); box(40, p.y - 24, 820, 12, 'rgba(255,241,214,.25)', 6); if (L > .01) box(40, p.y - 24, 820 * L, 12, L < .3 ? '#ff8a5c' : CREAM, 6); }
+  text(R.known ? 'Burada ne olmuş?' : 'Kumu parmağınla süpür', 450, p.y + PH + 40, 38, CREAM);
+}
+function drawSolve() {
+  valley(); night(); text('Kerem\'e ne oldu?', 450, 62, 44, CREAM); const top = Math.max(150, solveY(0) - 370); notes(top, 54);
+  [WHY, HOW].forEach((g, k) => text(g.q, 450, solveY(k) - 34, 36, '#ffcf8a'));
+  text(state.pick[0] >= 0 && state.pick[1] >= 0 ? 'Hangi yöne gideceksin?' : 'Önce iki soruyu cevapla', 450, solveY(2) - 38, 36, '#ffcf8a');
+}
+function drawEnd() {
+  const S = state; S.mood = S.win ? .25 : .9; const c = ctx, t = S.et; S.t += 0;
+  if (!S.page) {
+    sky(); const h = horizon(), base = H * .56, g = c.createLinearGradient(0, h, 0, H); g.addColorStop(0, S.win ? '#efb873' : '#7a3f4c'); g.addColorStop(1, S.win ? '#d58f58' : '#38234a'); c.fillStyle = g; c.fillRect(X0, h + 20, X1 - X0, H); ridge(h + 50, 46, 1.7, S.win ? '#e7a868' : '#8c4a4c', h + 130, SHADOW);
+    const well = s => { c.fillStyle = c.strokeStyle = s || '#4a3a5e'; c.beginPath(); c.moveTo(-80, -62); c.lineTo(80, -62); c.lineTo(70, 0); c.lineTo(-70, 0); c.fill(); limb(c, -62, -60, -62, -120, -62, -190, 11); limb(c, 62, -60, 62, -120, 62, -190, 11); limb(c, -84, -188, 0, -212, 84, -188, 13); limb(c, 0, -205, 0, -150, 0, -110, 4); };
+    if (S.dir === 0) withShadow(c, 240, base, 1.1, well);
+    if (S.win) { withShadow(c, 560, base + 40, 2.5, s => person(c, { child: true, col: s || INK, scarf: s || RED, pose: 'sit', ph: S.t }), .4); withShadow(c, 710, base + 46, 2.5, s => { c.save(); c.scale(-1, 1); person(c, { col: s || INK, scarf: s || TEAL, pose: 'kneel', ph: S.t }); c.restore(); }, .4); c.save(); c.translate(630, base - 38); c.fillStyle = '#7a4a3a'; skinShape(c, .4); c.fill(); c.restore(); }
+    else { withShadow(c, 560, base + 40, 2.5, s => person(c, { col: s || INK, scarf: s || TEAL, ph: S.t * 2, lean: .06 }), .4); if (S.dir === 0) { c.save(); c.translate(395, base + 10); c.rotate(.3); c.fillStyle = '#7a4a3a'; skinShape(c, .5); c.fill(); c.restore(); } windStreaks(.8); }
+    const L = S.win ? ['Kuyunun başında oturuyordu. Ayağı şişmişti, tulum doluydu.', S.pick[0] === WHY.ok ? '"Uyanınca susarsın diye," dedi.' : '"Seni bırakmadım," dedi. "Uyanınca susarsın diye geldim."'] : S.dir === 0 ? ['Kuyunun başında dolu bir tulum buldun. Kerem yoktu.', 'Yaralı olduğunu bilmiyordun. Yolda, bir gölgenin yanından geçip gitmişsin.'] : ['Kervan yolu bomboştu. Kumda tek bir çocuk izi yoktu.', 'Dönmek istedin. Kendi izlerin de silinmişti.'];
+    c.fillStyle = 'rgba(30,21,50,.84)'; c.fillRect(X0, H * .67, X1 - X0, H); text(S.gained, 450, H * .67 + 48, 44, '#ffcf8a'); let y = H * .67 + 108; L.forEach((l, i) => { c.globalAlpha = clamp(t * 1.2 - .5 - i * 1.4); y += para(l, 450, y, 790, 34, CREAM) + 8; }); c.globalAlpha = 1;
+  } else {
+    valley(); night(); text('Gerçekte ne oldu?', 450, 70, 46, CREAM); let y = Math.max(150, H / 2 - 460); const step1 = Math.min(168, (H - 330) / 5);
+    TRACES.forEach((q, i) => { const g = S.got[i]; c.globalAlpha = clamp(t * 2 - i * .7); const good = g === q.ok; mark(70, y + 4, g == null || g < 0 ? -1 : good ? 1 : 0);
+      if (g == null || g < 0) { para(g == null ? 'Burada bir iz vardı. Hiç bakmadın.' : 'Burada bir iz vardı. Rüzgâr aldı.', 120, y, 740, 34, '#c9bce0', 'left'); } else { const h = para(q.truth, 120, y, 740, 34, CREAM, 'left'); if (!good) para('Sen böyle okudun: ' + q.opts[g][2], 120, y + h, 740, 30, '#ffab8a', 'left'); } y += step1; }); c.globalAlpha = 1;
+    text(`Doğru okunan iz: ${TRACES.filter((q, i) => S.got[i] === q.ok).length} / 5`, 450, H - 190, 34, '#ffcf8a');
+  }
+}
+
+// ---- Sound of the wind and of sand under a finger: filtered noise, level set every step ----------
+let air = null;
+function makeAir() {
+  const ac = audio.ac, b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < d.length; i++) { v = v * .6 + (noise(i) * 2 - 1) * .4; d[i] = v; }
+  const lane = (type, f, q) => { const s = ac.createBufferSource(), k = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; k.type = type; k.frequency.value = f; k.Q.value = q; g.gain.value = 0; s.connect(k).connect(g).connect(audio.out); s.start(); return { k, g }; };
+  air = { wind: lane('bandpass', 380, 1.4), sand: lane('highpass', 2400, .5) };
+}
+function gustSound() { state.gust = 1; }
+function airLevels(dt) {
+  if (!audio) return; if (!air) makeAir(); state.gust = Math.max(0, (state.gust || 0) - dt * .4);
+  const on = scene === 'play' && state.mode !== 'solve', w = on ? windPower() + state.gust * .5 : .06, t = audio.ac.currentTime;
+  air.wind.g.gain.setTargetAtTime(.05 + w * 1.1, t, .2); air.wind.k.frequency.setTargetAtTime(260 + w * 620 + 90 * Math.sin(state.t * .7), t, .2);
+  air.sand.g.gain.setTargetAtTime(on && state.mode === 'read' && state.read.swept > .12 ? .4 : 0, t, .04);
+}
+
+// ---- Fingers: one at a time; strokes are queued and cut on the step -------------------------------
+const strokes = []; let finger = null, lastPt = null;
+const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / VK + X0, (e.clientY - r.top) / VK]; };
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (finger !== null) return; finger = e.pointerId; lastPt = at(e); state.keyed = false; strokes.push({ tap: lastPt }); if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+canvas.addEventListener('pointermove', e => { if (e.pointerId !== finger) return; for (const q of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const p = at(q); strokes.push({ from: lastPt, to: p }); lastPt = p; } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === finger) finger = null; startAudio(); });
+for (const n of ['touchstart', 'touchmove', 'gesturestart']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+function fingers() {
+  for (const s of strokes.splice(0)) {
+    const reading = scene === 'play' && state.mode === 'read' && state.zoom > .9, p = patch(), inside = q => q[0] >= p.x - 30 && q[0] <= p.x + PW + 30 && q[1] >= p.y - 30 && q[1] <= p.y + PH + 30;
+    if (s.tap) { if (reading && inside(s.tap) && s.tap[1] > 110) sweep(s.tap[0] - p.x, s.tap[1] - p.y, s.tap[0] - p.x, s.tap[1] - p.y); else tap(...s.tap); }
+    else if (reading && inside(s.to)) sweep(s.from[0] - p.x, s.from[1] - p.y, s.to[0] - p.x, s.to[1] - p.y);
+  }
+}
+
+// ---- Scenes -------------------------------------------------------------------------------------
+let scene, state;
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  // got: per trace, null unread, -1 taken by the wind, else the reading chosen. gained: the ending's high.
+  state = { t: 0, mode: 'map', got: [null, null, null, null, null], done: 0, wind: 0, windy: false, mood: 0, px: 215, py: .9, face: 1, walk: 0, moving: false, target: -1, sel: 0, keyed: false, zoom: 0, read: null, ghost: 0, hint: 0, closing: 0, pick: [-1, -1], dir: 0, win: false, page: 0, et: 0, gust: 0, queue: [], lines: INTRO.map(t => ({ t, left: tune.caption_time })), gained: '' };
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      ctx.fillStyle = '#f3c27e'; ctx.fillRect(X0, 0, X1 - X0, H); const ph = 1;
+      [[150, 420, 'Sen', s => person(ctx, { ph, stride: .8, col: s || INK, scarf: s || TEAL })], [430, 420, 'Kerem', s => person(ctx, { child: true, ph, stride: .8, col: s || INK, scarf: s || RED })], [700, 420, 'Yabancı', s => person(ctx, { ph, stride: .5, lean: .1, col: s || INK, load: 'sack' })], [220, 900, 'Deve', s => camel(ctx, ph, s || INK)], [640, 900, 'Köpek', s => dog(ctx, ph, s || INK)]].forEach(([x, y, n, f]) => { withShadow(ctx, x, y, 2, f, .35); text(n, x, y + 60, 38, INK); });
+    },
+  },
+  title: {
+    update(dt) { state.t += dt; keys(); },
+    draw() {
+      valley(); withShadow(ctx, 330, H * .72, 2.3, s => person(ctx, { ph: state.t * 1.5, lean: .05, col: s || INK, scarf: s || TEAL })); ctx.save(); ctx.translate(560, H * .69); ctx.scale(1, .5); for (let i = 0; i < 5; i++) foot(ctx, i * 58, -i * 62, -.8, i % 2 ? 1 : -1, 1.1 - i * .12, 1); ctx.restore();
+      windStreaks(.15); box(60, H * .03, 780, 190, 'rgba(42,31,61,.8)', 28); text(TITLE, 450, H * .03 + 72, 78, CREAM); text('Rüzgâr silmeden kardeşinin izlerini oku', 450, H * .03 + 146, 34, '#ffcf8a');
+      box(110, H * .8 + 112, 680, 58, 'rgba(42,31,61,.8)', 18); text('İze dokun · Kumu süpür · Anlamını seç', 450, H * .8 + 142, 32, CREAM); drawButtons();
+    },
+  },
+  play: {
+    update(dt) { updatePlay(dt); },
+    draw() { if (state.mode === 'solve') drawSolve(); else if (state.mode === 'map' && state.zoom <= 0) drawMap(); else if (state.read) drawRead(); drawButtons(); if (state.mode === 'map' || state.mode === 'read' && state.done || state.mode === 'read' && state.read.hint) if (state.mode === 'map' || state.lines.length && !(state.mode === 'read' && state.read.known && !state.read.memory)) caption(); },
+  },
+  notes: { update() { keys(); }, draw() { valley(); night(); text('Defter', 450, 90, 52, CREAM); notes(230, 84, 36); drawButtons(); } },
+  pause: { update() { keys(); }, draw() { valley(); night(); text('Durdu', 450, H * .3, 60, CREAM); text('Rüzgâr da bekliyor.', 450, H * .3 + 70, 36, '#ffcf8a'); drawButtons(); } },
+  results: { update(dt) { state.t += dt; state.et += dt; keys(); }, draw() { drawEnd(); drawButtons(); } },
+};
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  fingers(); scenes[scene].update(STEP); runQueue(); airLevels(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1; // ALPHA: how far the frame is between the last two steps
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now; // a stall never fast-forwards the game
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP; // draw between steps, so the view never judders
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+// A headless browser on a time budget runs timers but almost no animation frames: a timer
+// ticks when no frame has come for 100 ms on a visible page; a hidden tab stays paused.
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; }, // the loop steps; a check empties it
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

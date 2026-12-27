@@ -1,0 +1,37 @@
+time	2026-12-27 12:07:23
+keep	lines	0	pinned	0
+checklist	L1	pass	evidence/ipad.png	Look: Alçak güneşte altın sarısı kum tepeleri, uzun mavi-mor gölgeler, sade siluetler. Rüzgâr yaklaştıkça renk kızıla döner. En net şey her zaman izdir. *(provisional)*	altın kum, uzun gölgeler, siluetler; wind.png'de kızıllaşıyor
+checklist	L2	pass	evidence/play.png	Signature: Parmağın kumda gerçek bir oluk açar, kenarında kum birikir. *(guessed)*	oluk ve kenarında biriken kum
+checklist	L3	pass	index.html:96	References: Return of the Obra Dinn (kanıttan sonuç çıkarma), A Little to the Left (nazik dokunma) *(guessed)*	kanıttan yorum, sonda çözüm; nazik süpürme
+checklist	L4	pass	evidence/ipad.png	View: 2D · Camera: sabit, hafif yukarıdan tek sahne; ize gelince yaklaşır *(provisional)*. Her figür çizilir: emoji ve düz daire yok.	2D sabit sahne; ize gelince yakınlaşan yama; figürler çizili
+checklist	F1	pass	evidence/trace3.png	Parmakla kum süpürme ve ortaya çıkan 5 farklı iz	beş iz çizildi: play, trace1, trace3, trace4, trace5
+checklist	F2	pass	evidence/wind.png	İzleri sırayla silen, görülen ve duyulan rüzgâr	uzaktakiler silindi; ses kodda var, dinlenmedi: index.html:561
+checklist	F3	pass	evidence/trace4.png	Her iz için üç yorumdan birini seçme	üç yorum düğmesi
+checklist	F4	pass	index.html:616	Her an açılabilen defter	defter düğmesi oyunda hep açık
+checklist	F5	pass	evidence/solve.png	Boşluk doldurarak son çözüm ve yön seçimi	iki soru ve yön seçimi; boşluklar üçer seçenekle dolar
+checklist	F6	pass	evidence/ending.png	İki son, gerçekte olanın yeniden anlatımı ve baştan oynama	iki son; ending-lost.png; baştan oynama koşuda çalıştı
+checklist	F7	pass	index.html:354	İstersen nereye bakacağını gösteren ipucu; cevabı söylemez	göz düğmesi; yalnızca yeri gösterir
+checklist	M1	pass	evidence/ipad.png	Şafak, boş kamp, soğumuş ateş.	kamp, sönmüş ateş, devrik küp
+checklist	M2	pass	index.html:455	Tek bir iz parlıyor.	başta yalnız ilk iz açık
+checklist	M3	pass	index.html:385	Dokunursun, siluetin oraya yürür.	dokununca siluet yürür
+checklist	M4	pass	evidence/memory.png	Kumu süpürdükçe ayak izleri çıkar, ne anlattıklarını seçersin ve bir hayalet siluet o anı canlandırır.	süpürme, seçim, canlanan an
+checklist	M5	pass	evidence/ipad.png	Başını kaldırınca dört iz daha görürsün.	dört iz halkası
+checklist	M6	pass	evidence/wind.png	İlk rüzgâr eser ve en uzaktaki silinmeye başlar.	en uzaktaki önce silindi
+checklist	M7	not_assessed	-	*(guessed)*	madde değil, tahmin işareti
+checklist	C1	pass	index.html:325	İlk iz rüzgârsızdır.	rüzgâr ilk izden sonra başlar
+checklist	C2	not_assessed	-	Baskı yaklaşık birinci dakikada başlar; 5 izden 3 kadarına yetişirsin.	kaç ize yetişildiğini ancak bir insan oynayınca görürüz
+checklist	C3	pass	index.html:318	Yanlış okuma hemen söylenmez, sonda ortaya çıkar.	seçimde doğru ya da yanlış denmez
+checklist	C4	pass	evidence/wind.png	Kaçan iz geri gelmez, ama oyun durmaz.	silinen iz kapalı, oyun sürüyor
+checklist	C5	not_assessed	-	*(provisional)*	madde değil, tahmin işareti
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	play
+measure	step-time	play	0.062	28.500	1164
+lane	play	stop	19.4	682
+uncaught	play	0
+text	play	canvas	434,225,516,243	26.1	7.55	inside	Eski kuyu
+text	play	canvas	774,225,878,243	26.1	7.55	inside	Kervan yolu
+text	play	canvas	505,486,777,509	32.4	5.56	inside	Kumu parmağınla süpür
+screen	play	drawn
+shot	play	prototypes/ruzgardan-once/evidence/play.png
+responds	changed	64

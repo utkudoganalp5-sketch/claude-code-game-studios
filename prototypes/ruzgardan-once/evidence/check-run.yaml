@@ -1,0 +1,134 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-27 12:07:23"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/ipad.png"
+    item: "Look: Alçak güneşte altın sarısı kum tepeleri, uzun mavi-mor gölgeler, sade siluetler. Rüzgâr yaklaştıkça renk kızıla döner. En net şey her zaman izdir. *(provisional)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Signature: Parmağın kumda gerçek bir oluk açar, kenarında kum birikir. *(guessed)*"
+  - id: L3
+    result: pass
+    evidence: "index.html:96"
+    item: "References: Return of the Obra Dinn (kanıttan sonuç çıkarma), A Little to the Left (nazik dokunma) *(guessed)*"
+  - id: L4
+    result: pass
+    evidence: "evidence/ipad.png"
+    item: "View: 2D · Camera: sabit, hafif yukarıdan tek sahne; ize gelince yaklaşır *(provisional)*. Her figür çizilir: emoji ve düz daire yok."
+  - id: F1
+    result: pass
+    evidence: "evidence/trace3.png"
+    item: "Parmakla kum süpürme ve ortaya çıkan 5 farklı iz"
+  - id: F2
+    result: pass
+    evidence: "evidence/wind.png"
+    item: "İzleri sırayla silen, görülen ve duyulan rüzgâr"
+  - id: F3
+    result: pass
+    evidence: "evidence/trace4.png"
+    item: "Her iz için üç yorumdan birini seçme"
+  - id: F4
+    result: pass
+    evidence: "index.html:616"
+    item: "Her an açılabilen defter"
+  - id: F5
+    result: pass
+    evidence: "evidence/solve.png"
+    item: "Boşluk doldurarak son çözüm ve yön seçimi"
+  - id: F6
+    result: pass
+    evidence: "evidence/ending.png"
+    item: "İki son, gerçekte olanın yeniden anlatımı ve baştan oynama"
+  - id: F7
+    result: pass
+    evidence: "index.html:354"
+    item: "İstersen nereye bakacağını gösteren ipucu; cevabı söylemez"
+  - id: M1
+    result: pass
+    evidence: "evidence/ipad.png"
+    item: "Şafak, boş kamp, soğumuş ateş."
+  - id: M2
+    result: pass
+    evidence: "index.html:455"
+    item: "Tek bir iz parlıyor."
+  - id: M3
+    result: pass
+    evidence: "index.html:385"
+    item: "Dokunursun, siluetin oraya yürür."
+  - id: M4
+    result: pass
+    evidence: "evidence/memory.png"
+    item: "Kumu süpürdükçe ayak izleri çıkar, ne anlattıklarını seçersin ve bir hayalet siluet o anı canlandırır."
+  - id: M5
+    result: pass
+    evidence: "evidence/ipad.png"
+    item: "Başını kaldırınca dört iz daha görürsün."
+  - id: M6
+    result: pass
+    evidence: "evidence/wind.png"
+    item: "İlk rüzgâr eser ve en uzaktaki silinmeye başlar."
+  - id: M7
+    result: not_run
+    mark: not assessed
+    why: "madde değil, tahmin işareti"
+    item: "*(guessed)*"
+  - id: C1
+    result: pass
+    evidence: "index.html:325"
+    item: "İlk iz rüzgârsızdır."
+  - id: C2
+    result: not_run
+    mark: not assessed
+    why: "kaç ize yetişildiğini ancak bir insan oynayınca görürüz"
+    item: "Baskı yaklaşık birinci dakikada başlar; 5 izden 3 kadarına yetişirsin."
+  - id: C3
+    result: pass
+    evidence: "index.html:318"
+    item: "Yanlış okuma hemen söylenmez, sonda ortaya çıkar."
+  - id: C4
+    result: pass
+    evidence: "evidence/wind.png"
+    item: "Kaçan iz geri gelmez, ama oyun durmaz."
+  - id: C5
+    result: not_run
+    mark: not assessed
+    why: "madde değil, tahmin işareti"
+    item: "*(provisional)*"
+measures:
+  - id: step-time
+    value: 28.500
+    unit: ms
+    by: browser
+    detail: "mean 0.062 ms, slowest 28.500 ms, 1164 steps"
