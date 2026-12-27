@@ -10,7 +10,32 @@ const BAR := 78.0
 @onready var _hint: Label = %Hint
 @onready var _fade: ColorRect = %Fade
 @onready var _wound: ColorRect = %Wound
+@onready var _haze: ColorRect = %Haze
+@onready var _memory: ColorRect = %MemoryGlow
 var _hint_tween: Tween
+var _clock: float = 0.0
+var _wind_way: float = 0.0
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _memory.modulate.a > 0.0:
+		(_memory.material as ShaderMaterial).set_shader_parameter(&"clock", _clock)
+
+
+## A memory warms the edges of the picture.
+func memory(on: bool) -> void:
+	create_tween().tween_property(_memory, "modulate:a", 1.0 if on else 0.0, 1.0)
+
+
+## The blown sand before the play: 0 none, 1 a storm. x is the camera's place.
+func haze(strength: float, x: float, tint: Color, delta: float) -> void:
+	_wind_way += delta * (0.5 + strength * 2.2)
+	var sheet := _haze.material as ShaderMaterial
+	sheet.set_shader_parameter(&"strength", strength)
+	sheet.set_shader_parameter(&"clock", _wind_way)
+	sheet.set_shader_parameter(&"shift", x / size.x)
+	sheet.set_shader_parameter(&"tint", tint)
 
 
 func bars(on: bool) -> void:

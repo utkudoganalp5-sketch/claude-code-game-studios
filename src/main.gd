@@ -1,8 +1,10 @@
 class_name Main
 extends Node
-## The game's root: title, chapter, trace reader, pause and the end card.
+## The game's root: title, chapters, trace reader, pause and the end card.
 
-const CHAPTER := preload("res://src/chapters/chapter_1.tscn")
+const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn")]
+const NAMES: Array[String] = ["Birinci", "İkinci"]
+const SOUND_LINE := "Üç gündür ateşin vardı."
 const MEMORY: Array[String] = [
 	"Kerem seni görse tanımayacak.", "Kerem bir ses hatırlıyor. Kimin, bilmiyor.",
 	"Kerem yüzünü hatırlıyor. Adını değil.", "Kerem seni hatırlıyor. Şimdilik.",
@@ -33,6 +35,9 @@ func _ready() -> void:
 	%Continue.visible = save.has_progress()
 	%Continue.pressed.connect(start.bind(false))
 	%NewGame.pressed.connect(start.bind(true))
+	%Chapter2.pressed.connect(start_chapter.bind(2))
+	%NextChapter.pressed.connect(_to_next)
+	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
 	%ToTitle.pressed.connect(_to_title)
 	%Again.pressed.connect(_to_title)
@@ -41,7 +46,7 @@ func _ready() -> void:
 	_skip.pressed.connect(func() -> void: chapter.cutscenes.skip())
 	_reader.answered.connect(func(trace: TraceData, choice: int) -> void: chapter.answer(trace, choice))
 	_reader.closed.connect(_show_play_ui.bind(true))
-	_reader.sweeping.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -14.0 if on else -80.0))
+	_reader.sweeping.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -13.0 if on else SoundBank.SILENT))
 	_show_title()
 
 
@@ -55,6 +60,9 @@ func _show_title() -> void:
 	_hud.fade(0.0, 0.0)
 	_hud.bars(false)
 	_backdrop.mood = 0.0
+	_backdrop.night = 0.0
+	_sounds.set_loop(&"wind", -12.0)
+	_sounds.set_loop(&"music_calm", -12.0)
 
 
 ## Begins the chapter, from the start or from the last checkpoint.
@@ -62,9 +70,10 @@ func start(fresh: bool) -> void:
 	if fresh:
 		save.clear()
 		save.store()
+	_sounds.hush()
 	_title.visible = false
 	_hud.fade(1.0, 0.0)
-	chapter = CHAPTER.instantiate()
+	chapter = CHAPTERS[clampi(save.chapter, 1, CHAPTERS.size()) - 1].instantiate()
 	chapter.setup(save, _sounds, _backdrop)
 	_world.add_child(chapter)
 	chapter.trace_near.connect(func(on: bool) -> void: _touch.trace_near = on)
@@ -76,18 +85,54 @@ func start(fresh: bool) -> void:
 	chapter.cutscenes.bars_wanted.connect(_on_bars)
 	chapter.cutscenes.line_wanted.connect(_hud.say)
 	chapter.cutscenes.fade_wanted.connect(_hud.fade)
+	chapter.cutscenes.memory_wanted.connect(_hud.memory)
 	_pause_button.visible = true
 	_touch.visible = true
-	_sounds.set_loop(&"wind", -18.0)
-	_sounds.set_loop(&"drone", -26.0)
 	if save.checkpoint > 0:
 		_hud.fade(0.0, 1.2)
 	chapter.begin()
 
 
-func _process(_delta: float) -> void:
-	if chapter:
-		_sounds.set_loop(&"wind", lerpf(lerpf(-19.0, -12.0, _backdrop.mood), -3.0, chapter.gust()))
+## Starts one chapter from its beginning. What was read in the others is kept.
+func start_chapter(number: int) -> void:
+	save.begin_chapter(number)
+	save.store()
+	start(false)
+
+
+func _to_next() -> void:
+	_end.visible = false
+	_clear_chapter()
+	start(false)
+
+
+func _clear_chapter() -> void:
+	chapter.queue_free()
+	_world.remove_child(chapter)
+	chapter = null
+
+
+func _test_sound() -> void:
+	_sounds.play(&"chime")
+	_sounds.speak(SOUND_LINE)
+	(%Sub as Label).text = "Duymuyorsan: sesi aç, iPad'in sessiz modunu kapat."
+
+
+func _process(delta: float) -> void:
+	if chapter == null:
+		_hud.haze(0.12, 0.0, Color(1.0, 0.78, 0.5), delta)
+		return
+	var gust := chapter.gust()
+	var mood := _backdrop.mood
+	_sounds.set_loop(&"wind", lerpf(-10.0, -7.0, mood) if chapter.night < 0.5 else -16.0)
+	_sounds.set_loop(&"night", -8.0 if chapter.night > 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"storm", maxf(lerpf(-34.0, -15.0, mood), lerpf(-34.0, -1.0, gust)) if maxf(mood, gust) > 0.05 and chapter.night < 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"fire", chapter.fire_db())
+	var hunted := chapter.is_hunted()
+	_sounds.set_loop(&"music_danger", -8.0 if hunted else SoundBank.SILENT)
+	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 else SoundBank.SILENT)
+	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95), chapter.night), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -145,8 +190,11 @@ func _on_finished(right: int, total: int) -> void:
 	_pause_button.visible = false
 	_sounds.play(&"heart")
 	(%Memory as Label).text = MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]
+	(%EndName as Label).text = "%s bölümün sonu" % NAMES[save.chapter - 1]
 	_end.visible = true
-	save.clear()
+	var next := save.chapter < CHAPTERS.size()
+	(%NextChapter as Button).visible = next
+	save.begin_chapter(save.chapter + 1 if next else save.chapter)
 	save.store()
 
 

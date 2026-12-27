@@ -17,6 +17,11 @@ func _draw() -> void:
 		"well": _well()
 		"caravan": _caravan()
 		"plate": _plate()
+		"trail": _trail()
+		"ledge": _ledge()
+		"scales": _scales()
+		"decoy": _decoy()
+		"mouth": _mouth()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -141,3 +146,79 @@ func _plate() -> void:
 	for turn: float in [-0.09, 0.0, 0.08]: # stood there long, shifting from foot to foot
 		_foot(Vector2(512, 182), turn, -1.0, 0.95, 0.95)
 		_foot(Vector2(512, 230), turn, 1.0, 0.95, 0.95)
+
+
+func _trail() -> void:
+	for y: float in [118.0, 300.0]: # two wheels, one behind the other's rut
+		var rut := PackedVector2Array()
+		for i: int in 40:
+			rut.append(Vector2(i * 20.0 - 10.0, y - i * 0.5 + sin(i * 0.4) * 3.0))
+		_groove(rut, 15.0, 0.8)
+	_steps(Vector2(60, 268), Vector2(330, 236), 4, 13.0, 0.95, 0.6)
+	for side: float in [-1.0, 1.0]: # knees, then big feet that came for him, and nothing after
+		_press(_oval(Vector2(395, 230 + side * 19), Vector2(34, 17), 0.05), 0.9)
+		_press(_oval(Vector2(486, 206 + side * 27), Vector2(46, 18), 0.4 * side + 2.9), 0.85)
+
+
+func _ledge() -> void:
+	draw_colored_polygon([Vector2(690, 0), Vector2(760, 0), Vector2(760, 400), Vector2(676, 400), Vector2(700, 300), Vector2(672, 190), Vector2(702, 90)], Color("241a30"))
+	for y: float in [70.0, 334.0]:
+		var rope := PackedVector2Array()
+		for i: int in 55:
+			rope.append(Vector2(i * 13.0 - 10.0, y + sin(i * 0.3) * 5.0))
+		_groove(rope, 9.0, 0.8)
+	for i: int in 3: # knees drawn after hands, right up to the edge
+		var x := 110.0 + i * 205.0
+		for side: float in [-1.0, 1.0]:
+			_press(_oval(Vector2(x + side * 8.0, 205 + side * 40), Vector2(38, 18), 0.03), 0.8)
+			_hand(Vector2(x + 82.0 - side * 9.0, 205 + side * 82), side)
+
+
+func _hand(at: Vector2, side: float) -> void:
+	_press(_oval(at, Vector2(15, 14)), 0.75)
+	for i: int in 4:
+		_press(_oval(at + Vector2.from_angle(-0.5 + i * 0.33) * 27.0, Vector2(9, 4), -0.5 + i * 0.33), 0.7)
+	_press(_oval(at + Vector2(4, -20 * side), Vector2(9, 4.5), -side), 0.7)
+
+
+func _scales() -> void:
+	for x: float in [215.0, 545.0]: # where two great pans rested: the left one far deeper
+		var deep := 0.95 if x < 300.0 else 0.3
+		_press(_oval(Vector2(x, 205), Vector2(118, 112)), deep * 0.55)
+		draw_arc(Vector2(x, 205), 104, 0, TAU, 48, GROUND.lerp(Color("6b3c44"), deep), 5.0)
+	_press(PackedVector2Array([Vector2(352, 90), Vector2(408, 90), Vector2(408, 330), Vector2(352, 330)]), 0.8)
+	for side: float in [-1.0, 1.0]:
+		_foot(Vector2(212, 205 + side * 19), 0.0, side, 0.95, 1.0)
+	for i: int in 3: # beside the empty pan, the merchant came close to read it
+		_press(_oval(Vector2(520 + i * 18, 60 + i * 5), Vector2(38, 14), 0.3), 0.5)
+
+
+func _decoy() -> void:
+	draw_circle(Vector2(385, 205), 118.0, Color(1.0, 0.86, 0.58, 0.35)) # sand the light has bleached
+	for turn: float in [-0.12, 0.0, 0.1]:
+		_foot(Vector2(385, 181), PI + turn, -1.0, 0.95, 0.95)
+		_foot(Vector2(385, 229), PI + turn, 1.0, 0.95, 0.95)
+	for i: int in 9: # a long robe swept round him, and never came nearer
+		var angle := -2.7 + i * 0.68
+		var at := Vector2(385, 205) + Vector2.from_angle(angle) * Vector2(255, 150)
+		_press(_oval(at, Vector2(40, 12), angle + PI * 0.5), 0.55)
+
+
+func _mouth() -> void:
+	for i: int in 11:
+		var angle := PI - 1.25 + i * 0.25
+		draw_set_transform(Vector2(820, 200) + Vector2.from_angle(angle) * 215.0, angle)
+		draw_rect(Rect2(-22, -24, 44, 47), Color("5b4a55"))
+		draw_rect(Rect2(-22, -24, 5, 47), Color("8d7a7c"))
+	draw_set_transform(Vector2.ZERO)
+	_steps(Vector2(60, 230), Vector2(420, 205), 5, 16.0, 0.95, 0.7) # calm, even, to the rim
+	for y: float in [170.0, 236.0]:
+		_press(_oval(Vector2(500, y), Vector2(36, 19), 0.05), 0.8)
+	var rope := PackedVector2Array()
+	for i: int in 24:
+		rope.append(Vector2(470 + i * 9.0, 290.0 - i * 2.4 + sin(i * 0.7) * 5.0))
+	_groove(rope, 8.0, 0.9)
+	var thread := PackedVector2Array() # a red thread, tied and left
+	for i: int in 14:
+		thread.append(Vector2(560 + i * 3.4, 120.0 + sin(i * 0.8) * 8.0))
+	draw_polyline(thread, Color("e0483a"), 6.0, true)

@@ -14,6 +14,25 @@ canvas{position:fixed;inset:0;display:block;outline:0;touch-action:none}
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="wait"><h1>Rüzgârdan Önce</h1><div id="bar"><i></i></div><div id="say">Yükleniyor</div></div>
 <div id="turn">Oynamak için cihazını yan çevir.</div>
+<script>{
+// An iPad on silent mutes web audio unless the page says it plays media. Older ones learn it
+// from a silent media element. Safari also wants a finished tap before it lets sound start.
+try { navigator.audioSession.type = 'playback'; } catch (e) {}
+const made = [], Real = window.AudioContext || window.webkitAudioContext;
+if (Real) window.AudioContext = window.webkitAudioContext = class extends Real { constructor(...a) { super(...a); made.push(this); } };
+const quiet = document.createElement('audio');
+quiet.loop = true; quiet.setAttribute('playsinline', '');
+const wav = new Uint8Array(44 + 8000), view = new DataView(wav.buffer), put = (at, s) => [...s].forEach((c, i) => wav[at + i] = c.charCodeAt(0));
+put(0, 'RIFF'); view.setUint32(4, 8036, true); put(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); put(36, 'data'); view.setUint32(40, 8000, true); wav.fill(128, 44);
+quiet.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+const wake = () => {
+  for (const c of made) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
+  if (!navigator.audioSession && quiet.paused) quiet.play().catch(() => {});
+};
+for (const on of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(on, wake, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => document.hidden ? quiet.pause() : wake());
+}</script>
 <script src="index.js"></script>
 <script>{
 const sizes = __SIZES__, got = {}, bar = document.querySelector('#bar i'), say = document.getElementById('say');

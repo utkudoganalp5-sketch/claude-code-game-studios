@@ -1,0 +1,14 @@
+Reviewed-Content-Hash: src/chapters/chapter.gd 91ca800604c98dba749b609b9fb9619ac45a7bf8
+Reviewed-Content-Hash: src/chapters/chapter_1.gd 65b2b32e7acd01d5843b758a5e9042651c2d9112
+Reviewed-Content-Hash: src/chapters/chapter_2.gd 486d334dce228b1dd6396049b5806356c9b8849e
+Reviewed-Content-Hash: src/chapters/chapter_2.tscn 66886033e109891eab926377b8ab828e870e1ddb
+Reviewed-Content-Hash: assets/data/chapter_1.json 674cc7d69546c8d6f02c0f1bcdb733221388747e
+Reviewed-Content-Hash: assets/data/chapter_2.json 8964ee4a761d94f863e659311d1c23fa043d3000
+Reviewed-Content-Hash: assets/data/weigher_tuning.tres 2ab65cf52c56a43883d039816d66d19ea6087328
+Reviewed-Content-Hash: src/audio/sound_bank.gd feb97611355bdbd9c0f91f32dc9b3eefef611c55
+Reviewed-Content-Hash: src/gameplay/enemies/collector.gd 580d2dd0213651cdcfbc7aba1d432453e7df6abd
+Reviewed-Content-Hash: src/gameplay/light/light_mirror.gd 43eb8395ec114656759c5ef3e06c73c61e084a99
+Reviewed-Content-Hash: src/gameplay/world/light_lock.gd b993e0a5a0d563de068e5e414fa657a19937b70c
+Reviewed-Content-Hash: src/gameplay/story/cutscene_player.gd b7d627f51405187241681547563a2c4d2cd9315f
+Reviewed-Content-Hash: src/main.gd a07b04fa95728b800773df5a796b9cdf2d3bfcca
+Reviewed-Content-Hash: src/ui/hud.gd 69a5f8db27c4aa20b3a7e34d49bd15fbcbdbb552

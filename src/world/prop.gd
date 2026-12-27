@@ -3,7 +3,7 @@ class_name WorldProp
 extends Node2D
 ## One piece of scenery, drawn as a silhouette. It never collides.
 
-enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS }
+enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN }
 
 @export var kind: Kind = Kind.TENT:
 	set(value):
@@ -15,7 +15,7 @@ var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
-	if kind in [Kind.TENT, Kind.PALM, Kind.GRASS, Kind.BANNER] and OnScreen.near(self):
+	if kind in [Kind.TENT, Kind.PALM, Kind.GRASS, Kind.BANNER, Kind.SHELF, Kind.LANTERN] and OnScreen.near(self):
 		_clock += delta
 		queue_redraw()
 
@@ -111,3 +111,55 @@ func _draw() -> void:
 				var tall := 170.0 + 70.0 * sin(0.5 + i * 0.5)
 				draw_arc(Vector2(-190 + i * 80, 14), tall, -PI * 0.93, -PI * 0.52, 20, ink, 15.0)
 			_bar(Vector2(-330, 0), Vector2(230, -10), 22, 12)
+		Kind.STALL:
+			for x: float in [-120.0, 118.0]:
+				_bar(Vector2(x, 6), Vector2(x + 3, -178), 9, 7)
+			var awning := PackedVector2Array([Vector2(-150, -168), Vector2(-96, -214), Vector2(100, -208), Vector2(152, -164)])
+			for i: int in 7:
+				awning.append(Vector2(152 - i * 50, -164.0 + (22.0 if i % 2 else 4.0) + sway))
+			draw_colored_polygon(awning, Color("4a2c54"))
+			draw_colored_polygon([Vector2(-128, 4), Vector2(-120, -58), Vector2(118, -58), Vector2(126, 4)], ink)
+		Kind.SHELF:
+			for y: float in [-52.0, -112.0, -172.0]:
+				draw_rect(Rect2(-116, y, 232, 7), ink)
+				for i: int in 4:
+					_shadow_jar(Vector2(-84 + i * 56, y), i + int(y) + int(position.x))
+			for x: float in [-114.0, 108.0]:
+				draw_rect(Rect2(x, -196, 7, 202), ink)
+		Kind.SCALES:
+			_bar(Vector2(0, 6), Vector2(0, -236), 18, 9)
+			_bar(Vector2(-46, 4), Vector2(46, 4), 12, 12)
+			_bar(Vector2(-132, -206), Vector2(132, -250), 9, 9)
+			for side: float in [-1.0, 1.0]:
+				var end := Vector2(130.0 * side, -228.0 - 21.0 * side)
+				var pan := end + Vector2(0, 176.0 if side < 0.0 else 150.0)
+				draw_line(end, pan + Vector2(-44, 0), ink, 2.5)
+				draw_line(end, pan + Vector2(44, 0), ink, 2.5)
+				draw_colored_polygon([pan + Vector2(-54, 0), pan + Vector2(54, 0), pan + Vector2(34, 15), pan + Vector2(-34, 15)], ink)
+		Kind.LANTERN:
+			_bar(Vector2(0, 6), Vector2(3, -190), 8, 6)
+			_bar(Vector2(3, -186), Vector2(40, -196), 5, 4)
+			var at := Vector2(38 + sway * 0.6, -160)
+			draw_line(Vector2(38, -195), at + Vector2(0, -16), ink, 2.0)
+			var flick := 0.85 + 0.15 * sin(_clock * 9.0 + position.x) * sin(_clock * 5.3)
+			for ring: float in [74.0, 46.0, 24.0]:
+				draw_circle(at, ring, Color(1.0, 0.66, 0.32, 0.09 * flick))
+			draw_colored_polygon([at + Vector2(-11, -14), at + Vector2(11, -14), at + Vector2(14, 14), at + Vector2(-14, 14)], ink)
+			draw_rect(Rect2(at + Vector2(-7, -9), Vector2(14, 18)), Color(1.0, 0.76, 0.4, flick))
+
+
+## A jar with somebody's shadow in it, still moving as its owner did.
+func _shadow_jar(at: Vector2, seed_by: int) -> void:
+	var glass := PackedVector2Array([at + Vector2(-9, -44), at + Vector2(9, -44), at + Vector2(9, -38), at + Vector2(17, -29), at + Vector2(17, -3), at + Vector2(12, 0), at + Vector2(-12, 0), at + Vector2(-17, -3), at + Vector2(-17, -29), at + Vector2(-9, -38)])
+	draw_colored_polygon(glass, Color(0.45, 0.33, 0.85, 0.34))
+	glass.append(glass[0])
+	draw_polyline(glass, Color(0.75, 0.66, 1.0, 0.65), 1.6)
+	var step := sin(_clock * (1.5 + (seed_by & 3) * 0.6) + seed_by)
+	var hip := at + Vector2(step * 1.6, -15)
+	var dark := Color(0.09, 0.04, 0.2)
+	draw_line(hip, at + Vector2(-5 - step * 3.0, -3), dark, 2.4)
+	draw_line(hip, at + Vector2(5 + step * 3.0, -3), dark, 2.4)
+	draw_line(hip, hip + Vector2(0, -11), dark, 3.6)
+	draw_line(hip + Vector2(0, -9), hip + Vector2(8, -9.0 - 7.0 * step), dark, 1.8)
+	draw_line(hip + Vector2(0, -9), hip + Vector2(-8, -9.0 + 6.0 * step), dark, 1.8)
+	draw_circle(hip + Vector2(0, -15), 3.4, dark)

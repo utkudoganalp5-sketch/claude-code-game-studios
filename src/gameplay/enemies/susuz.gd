@@ -30,6 +30,7 @@ func _ready() -> void:
 	rig.pose = SilhouetteRig.Pose.KNEEL
 	rig.crouch = 1.0
 	rig.facing = facing
+	rig.kind = tuning.look
 	rig.scale = Vector2.ONE * tuning.size
 	if tuning.size != 1.0:
 		var shape := $Shape as CollisionShape2D

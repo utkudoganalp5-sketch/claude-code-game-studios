@@ -24,3 +24,20 @@ func test_negative_checkpoint_is_the_start() -> void:
 	var save := SaveStore.new()
 	save.from_dict({"version": SaveStore.VERSION, "checkpoint": -4})
 	assert_int(save.checkpoint).is_equal(0)
+
+
+func test_a_save_from_before_chapters_is_chapter_one() -> void:
+	var save := SaveStore.new()
+	save.from_dict({"version": 2, "checkpoint": 7, "readings": {"well": true}})
+	assert_int(save.chapter).is_equal(1)
+	assert_int(save.checkpoint).is_equal(7)
+
+
+func test_the_next_chapter_starts_fresh_and_remembers_readings() -> void:
+	var save := SaveStore.new()
+	save.checkpoint = 7
+	save.readings = {"well": true}
+	save.begin_chapter(2)
+	assert_int(save.checkpoint).is_equal(0)
+	assert_bool(save.has_progress()).is_true()
+	assert_dict(save.readings).is_equal({"well": true})

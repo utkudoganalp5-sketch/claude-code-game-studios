@@ -1,22 +1,23 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/chapters/chapter.gd" id="e1"]
-[ext_resource type="Script" path="res://src/world/prop.gd" id="e2"]
-[ext_resource type="Script" path="res://src/gameplay/light/light_shaft.gd" id="e3"]
-[ext_resource type="Script" path="res://src/world/ground.gd" id="e4"]
-[ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e5"]
-[ext_resource type="Script" path="res://src/gameplay/world/push_stone.gd" id="e6"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e7"]
-[ext_resource type="Script" path="res://src/gameplay/world/weight_gate.gd" id="e8"]
-[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e9"]
-[ext_resource type="Script" path="res://src/world/caravan.gd" id="e10"]
-[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e11"]
-[ext_resource type="PackedScene" path="res://src/gameplay/shadows/sand_lure.tscn" id="e12"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e13"]
-[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e14"]
-[ext_resource type="Script" path="res://src/gameplay/world/gust_zone.gd" id="e15"]
-[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e16"]
-[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e17"]
+[ext_resource type="Resource" path="res://assets/data/giant_tuning.tres" id="e1"]
+[ext_resource type="Script" path="res://src/chapters/chapter_1.gd" id="e2"]
+[ext_resource type="Script" path="res://src/world/prop.gd" id="e3"]
+[ext_resource type="Script" path="res://src/gameplay/light/light_shaft.gd" id="e4"]
+[ext_resource type="Script" path="res://src/world/ground.gd" id="e5"]
+[ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e6"]
+[ext_resource type="Script" path="res://src/gameplay/world/push_stone.gd" id="e7"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e8"]
+[ext_resource type="Script" path="res://src/gameplay/world/weight_gate.gd" id="e9"]
+[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e10"]
+[ext_resource type="Script" path="res://src/world/caravan.gd" id="e11"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e12"]
+[ext_resource type="PackedScene" path="res://src/gameplay/shadows/sand_lure.tscn" id="e13"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e14"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e15"]
+[ext_resource type="Script" path="res://src/gameplay/world/gust_zone.gd" id="e16"]
+[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e17"]
+[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e18"]
 
 [sub_resource type="RectangleShape2D" id="s1"]
 size = Vector2(40, 900)
@@ -25,524 +26,525 @@ size = Vector2(40, 900)
 size = Vector2(92, 92)
 
 [node name="Chapter1" type="Node2D"]
-script = ExtResource("e1")
+script = ExtResource("e2")
+boss_tuning = ExtResource("e1")
 
 [node name="Scenery" type="Node2D" parent="."]
 z_index = -2
 
 [node name="Tent0" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(120, 460)
 kind = 0
 
 [node name="Fire1" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(560, 460)
 kind = 1
 
 [node name="Jar2" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(-75, 460)
 kind = 2
 
 [node name="Jar3" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(-108, 462)
 kind = 2
 
 [node name="Palm4" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(-240, 460)
 kind = 4
 
 [node name="Palm5" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(760, 462)
 kind = 4
 
 [node name="Grass6" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(650, 460)
 kind = 8
 
 [node name="Grass7" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(900, 460)
 kind = 8
 
 [node name="Bones8" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(1430, 400)
 kind = 9
 
 [node name="Grass9" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(1330, 400)
 kind = 8
 
 [node name="Palm10" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(1660, 460)
 kind = 4
 
 [node name="Rock11" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(1880, 462)
 kind = 13
 
 [node name="Grass12" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(2330, 430)
 kind = 8
 
 [node name="Rock13" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(2650, 462)
 kind = 13
 
 [node name="Grass14" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(2760, 460)
 kind = 8
 
 [node name="Well15" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(2930, 460)
 kind = 11
 
 [node name="Jar16" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(3020, 460)
 kind = 2
 
 [node name="Grass17" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(3200, 460)
 kind = 8
 
 [node name="BrokenPillar18" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(3480, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass19" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(3820, 262)
 kind = 8
 
 [node name="Banner20" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(4010, 262)
 kind = 14
 
 [node name="Bones21" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(4180, 262)
 kind = 9
 
 [node name="Rock22" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(4400, 364)
 kind = 13
 
 [node name="Grass23" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(4590, 460)
 kind = 8
 
 [node name="Palm24" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(5210, 460)
 kind = 4
 
 [node name="Post25" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(5485, 462)
 kind = 3
 
 [node name="Post26" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(6035, 462)
 kind = 3
 
 [node name="Grass27" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(6220, 460)
 kind = 8
 
 [node name="BrokenPillar28" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(6440, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Bones29" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(6660, 460)
 kind = 9
 
 [node name="Arch30" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(6860, 460)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Pillar31" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(7200, 460)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="BrokenPillar32" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(7560, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass33" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(7700, 460)
 kind = 8
 
 [node name="Grass34" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(7900, 390)
 kind = 8
 
 [node name="Banner35" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(8130, 460)
 kind = 14
 
 [node name="Tent36" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(8330, 460)
 kind = 0
 
 [node name="Cart37" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(8820, 460)
 kind = 12
 
 [node name="Jar38" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(8700, 460)
 kind = 2
 
 [node name="Jar39" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(8655, 462)
 kind = 2
 
 [node name="Fire40" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(9010, 460)
 kind = 1
 
 [node name="Banner41" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(9180, 460)
 kind = 14
 
 [node name="Bones42" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(9290, 460)
 kind = 9
 
 [node name="Pillar43" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(9420, 460)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Arch44" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(9760, 460)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Rock45" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(10300, 460)
 kind = 13
 
 [node name="Grass46" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(10410, 460)
 kind = 8
 
 [node name="Banner47" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(10550, 380)
 kind = 14
 
 [node name="Ribs48" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(11150, 470)
 kind = 15
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass49" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(10830, 460)
 kind = 8
 
 [node name="Rock50" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(11450, 460)
 kind = 13
 
 [node name="Grass51" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(11600, 460)
 kind = 8
 
 [node name="Ribs52" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(11950, 470)
 kind = 15
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Bones53" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(11830, 460)
 kind = 9
 
 [node name="BrokenPillar54" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(12330, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass55" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(12600, 385)
 kind = 8
 
 [node name="BrokenPillar56" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(12960, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass57" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(13150, 460)
 kind = 8
 
 [node name="Pillar58" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(13420, 460)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Arch59" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(13700, 460)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Pillar60" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(14010, 460)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Arch61" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(14290, 460)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="BrokenPillar62" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(14520, 460)
 kind = 6
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Banner63" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(14860, 370)
 kind = 14
 
 [node name="Bones64" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(14990, 370)
 kind = 9
 
 [node name="Pillar65" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(15230, 560)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Arch66" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(15560, 560)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Ribs67" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(15900, 570)
 kind = 15
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Pillar68" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(16100, 560)
 kind = 5
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Arch69" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(16340, 560)
 kind = 7
 ink = Color(0.27, 0.16, 0.29, 1)
 z_index = -1
 
 [node name="Grass70" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(16700, 370)
 kind = 8
 
 [node name="Bones71" type="Node2D" parent="Scenery"]
-script = ExtResource("e2")
+script = ExtResource("e3")
 position = Vector2(16860, 370)
 kind = 9
 
 [node name="Shafts" type="Node2D" parent="."]
 
 [node name="Camp" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(430, 460)
 width = 260.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Well" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(2990, 460)
 width = 300.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Ledge" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(4090, 262)
 width = 240.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Bridge" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(5550, 460)
 width = 210.0
 sweep = 430.0
 sweep_period = 15.0
 
 [node name="First" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(7400, 460)
 width = 300.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Rest" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(8600, 460)
 width = 280.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Plate" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(9560, 460)
 width = 230.0
 sweep = 420.0
 sweep_period = 12.0
 
 [node name="Refuge" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(11530, 460)
 width = 260.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Hall" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(13860, 460)
 width = 340.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="Last" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(14330, 460)
 width = 220.0
 sweep = 0.0
 sweep_period = 9.0
 
 [node name="CourtA" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(15420, 560)
 width = 250.0
 sweep = 260.0
 sweep_period = 11.0
 
 [node name="CourtB" type="Node2D" parent="Shafts"]
-script = ExtResource("e3")
+script = ExtResource("e4")
 position = Vector2(16180, 560)
 width = 250.0
 sweep = -260.0
 sweep_period = 13.0
 
 [node name="Ramp" type="StaticBody2D" parent="."]
-script = ExtResource("e4")
+script = ExtResource("e5")
 position = Vector2(0, 0)
 surface = PackedVector2Array(16100, 560, 16480, 372, 16520, 370)
 
 [node name="Ground" type="Node2D" parent="."]
 
 [node name="Ground1" type="StaticBody2D" parent="Ground"]
-script = ExtResource("e4")
+script = ExtResource("e5")
 surface = PackedVector2Array(-900, 460, -420, 452, -300, 460, 1020, 460, 1060, 462, 1062, 400, 1500, 400, 1502, 462, 2100, 460)
 
 [node name="Ground2" type="StaticBody2D" parent="Ground"]
-script = ExtResource("e4")
+script = ExtResource("e5")
 surface = PackedVector2Array(2230, 430, 2420, 430)
 
 [node name="Ground3" type="StaticBody2D" parent="Ground"]
-script = ExtResource("e4")
+script = ExtResource("e5")
 surface = PackedVector2Array(2550, 460, 3698, 462, 3700, 262, 4300, 262, 4302, 362, 4480, 362, 4482, 460, 4700, 460)
 
 [node name="Ground4" type="StaticBody2D" parent="Ground"]
-script = ExtResource("e4")
+script = ExtResource("e5")
 surface = PackedVector2Array(5130, 460, 5500, 460)
 
 [node name="Ground5" type="StaticBody2D" parent="Ground"]
-script = ExtResource("e4")
+script = ExtResource("e5")
 surface = PackedVector2Array(6020, 460, 6600, 460, 6800, 464, 7800, 460, 7802, 390, 8000, 390, 8002, 460, 10480, 460, 10482, 380, 10620, 380, 10622, 460, 12500, 460, 12502, 385, 12700, 385, 12702, 460, 14590, 460, 14592, 370, 15100, 370, 15102, 560, 16500, 560, 16502, 370, 17150, 372, 17300, 350, 17600, 336, 19100, 336)
 
 [node name="Edge" type="StaticBody2D" parent="."]
@@ -554,21 +556,21 @@ shape = SubResource("s1")
 [node name="Slabs" type="Node2D" parent="."]
 
 [node name="Slab1" type="StaticBody2D" parent="Slabs"]
-script = ExtResource("e5")
+script = ExtResource("e6")
 position = Vector2(4775, 460)
 
 [node name="Slab2" type="StaticBody2D" parent="Slabs"]
-script = ExtResource("e5")
+script = ExtResource("e6")
 position = Vector2(4920, 460)
 
 [node name="Slab3" type="StaticBody2D" parent="Slabs"]
-script = ExtResource("e5")
+script = ExtResource("e6")
 position = Vector2(5065, 460)
 
 [node name="Stones" type="Node2D" parent="."]
 
 [node name="Stone1" type="CharacterBody2D" parent="Stones"]
-script = ExtResource("e6")
+script = ExtResource("e7")
 position = Vector2(3330, 459)
 reach = Vector2(240, 321)
 
@@ -577,38 +579,38 @@ position = Vector2(0, -46)
 shape = SubResource("s2")
 
 [node name="Bridge" type="Node2D" parent="."]
-script = ExtResource("e7")
+script = ExtResource("e8")
 position = Vector2(5500, 460)
 length = 520.0
 sag = 12.0
 
 [node name="Gate" type="Node2D" parent="."]
-script = ExtResource("e8")
+script = ExtResource("e9")
 position = Vector2(9700, 460)
 
 [node name="Traces" type="Node2D" parent="."]
 
-[node name="Bedside" parent="Traces" instance=ExtResource("e9")]
+[node name="Bedside" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(400, 460)
 trace_id = "bedside"
 
-[node name="Well" parent="Traces" instance=ExtResource("e9")]
+[node name="Well" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(3040, 460)
 trace_id = "well"
 
-[node name="Bridge" parent="Traces" instance=ExtResource("e9")]
+[node name="Bridge" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(5390, 460)
 trace_id = "bridge"
 
-[node name="Caravan" parent="Traces" instance=ExtResource("e9")]
+[node name="Caravan" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(8560, 460)
 trace_id = "caravan"
 
-[node name="Plate" parent="Traces" instance=ExtResource("e9")]
+[node name="Plate" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(9480, 460)
 trace_id = "plate"
 
-[node name="Lure" parent="Traces" instance=ExtResource("e9")]
+[node name="Lure" parent="Traces" instance=ExtResource("e10")]
 position = Vector2(13330, 460)
 trace_id = "lure"
 
@@ -635,7 +637,7 @@ position = Vector2(13640, 456)
 [node name="HallB" type="Marker2D" parent="Spawns"]
 position = Vector2(14080, 456)
 
-[node name="Giant" type="Marker2D" parent="Spawns"]
+[node name="Boss" type="Marker2D" parent="Spawns"]
 position = Vector2(15950, 552)
 
 [node name="Checkpoints" type="Node2D" parent="."]
@@ -712,11 +714,11 @@ position = Vector2(6640, 460)
 position = Vector2(15240, 560)
 
 [node name="Caravan" type="Node2D" parent="."]
-script = ExtResource("e10")
+script = ExtResource("e11")
 position = Vector2(17520, 336)
 
 [node name="Kerem" type="Node2D" parent="Caravan"]
-script = ExtResource("e11")
+script = ExtResource("e12")
 position = Vector2(215, 2)
 kind = 1
 
@@ -724,31 +726,36 @@ kind = 1
 
 [node name="Waves" type="Node2D" parent="."]
 
-[node name="Lure" parent="." instance=ExtResource("e12")]
+[node name="Lure" parent="." instance=ExtResource("e13")]
 
 [node name="Holder" type="Node2D" parent="."]
-script = ExtResource("e13")
+script = ExtResource("e14")
 
 [node name="Rig" type="Node2D" parent="Holder"]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 3
 
 [node name="Ghost" type="Node2D" parent="."]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 3
 visible = false
 
-[node name="Player" parent="." instance=ExtResource("e14")]
+[node name="Other" type="Node2D" parent="."]
+script = ExtResource("e12")
+kind = 4
+visible = false
+
+[node name="Player" parent="." instance=ExtResource("e15")]
 position = Vector2(330, 458)
 
 [node name="Gusts" type="Node2D" parent="."]
-script = ExtResource("e15")
+script = ExtResource("e16")
 position = Vector2(10640, 460)
 length = 1860.0
 
 [node name="Camera" type="Camera2D" parent="."]
-script = ExtResource("e16")
+script = ExtResource("e17")
 process_callback = 0
 
 [node name="Cutscenes" type="Node" parent="."]
-script = ExtResource("e17")
+script = ExtResource("e18")

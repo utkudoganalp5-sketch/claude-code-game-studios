@@ -8,6 +8,8 @@ signal health_changed(now: int, full: int)
 signal died
 signal struck(target: Susuz, hurt: bool)
 signal sounded(cue: StringName)
+## Feet raised dust: at a landing, a roll or a running step.
+signal dusted(at: Vector2, amount: int)
 
 enum State { FREE, ROLL, ATTACK, HURT, SCRIPTED, DEAD }
 
@@ -28,6 +30,8 @@ var facing: float = 1.0
 var health: int = 2
 ## In a cutscene: -1..1, the way it walks.
 var script_direction: float = 0.0
+## 1 moves freely; less while something holds the shadow. Set by a Collector each step.
+var drag: float = 1.0
 
 var _time_in_state: float = 0.0
 var _coyote: float = 0.0
@@ -113,7 +117,7 @@ func _physics_process(delta: float) -> void:
 		_read_actions(delta)
 	match state:
 		State.ROLL:
-			velocity.x = facing * tuning.roll_speed * (1.0 - 0.45 * _time_in_state / tuning.roll_time)
+			velocity.x = facing * tuning.roll_speed * drag * (1.0 - 0.45 * _time_in_state / tuning.roll_time)
 			if _time_in_state >= tuning.roll_time:
 				go(State.FREE)
 		State.ATTACK:
@@ -172,6 +176,7 @@ func _roll() -> void:
 			facing = signf(axis)
 		_cooldown = tuning.roll_time + tuning.roll_cooldown
 		sounded.emit(&"roll")
+		dusted.emit(global_position, 9)
 
 
 func _walk(axis: float, delta: float) -> void:
@@ -183,6 +188,7 @@ func _walk(axis: float, delta: float) -> void:
 	if amount > 0.08:
 		facing = signf(axis)
 		top = tuning.sneak_speed if amount < 0.62 else tuning.run_speed
+	top *= drag
 	var grip := 1.0 if is_on_floor() else tuning.air_control
 	var rate := tuning.acceleration if top > 0.0 else tuning.friction
 	velocity.x = move_toward(velocity.x, signf(axis) * top, rate * grip * delta)
@@ -210,6 +216,7 @@ func _shove(axis: float) -> void:
 func _land() -> void:
 	if is_on_floor() and not _was_on_floor:
 		sounded.emit(&"land")
+		dusted.emit(global_position, 12)
 		noise_made.emit(global_position, tuning.noise_land)
 	_was_on_floor = is_on_floor()
 
@@ -223,6 +230,14 @@ func _strike() -> void:
 		if foe.can_be_hit() and absf(gap.y) < 90.0 and gap.x * facing > -22.0 and absf(gap.x) < tuning.attack_reach:
 			_hit_done = true
 			struck.emit(foe, foe.take_hit(global_position))
+	if _hit_done:
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"struck_by_staff"):
+		var gap := (node as Node2D).global_position - global_position
+		if absf(gap.y) < 90.0 and gap.x * facing > -34.0 and absf(gap.x) < tuning.attack_reach:
+			_hit_done = true
+			node.call(&"strike", global_position)
+			return
 
 
 func _pose(delta: float) -> void:
@@ -248,3 +263,4 @@ func _pose(delta: float) -> void:
 			sounded.emit(&"step" if running else &"soft_step")
 			if running:
 				noise_made.emit(global_position, tuning.noise_run)
+				dusted.emit(global_position, 3)

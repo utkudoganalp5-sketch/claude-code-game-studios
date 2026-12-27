@@ -55,6 +55,11 @@ silen rüzgâr değildir: Kerem unutuluyor.
 ilk Susuz · kervanın konak yeri (iz, Kerem'in pazarlığı) · ağırlık kapısı (iz, bekleyen kum figür) · uyuyanlar
 (rüzgâr sesi gizler) · salon (iz, yem) · çukur avlu (bölüm sonu devi) · sırt (Gölge Kervanı).
 
+**2. bölümün durakları:** gece kumulları (iz) · kervanın geçtiği uçurum (iz, ilk ayna, ışık köprüsü) · ilk Toplayıcı
+(arkasından geç) · Gölge Pazarı (iz, Kerem'in tartılışı) · ayna zinciri ve güneş mühürlü kapı · bekçi Toplayıcı
+(iz, ışıkta duran kum figür onu oyalar) · çöken kabuk ve iki Susuz · tartı avlusu (bölüm sonu: Tartıcı) ·
+kuyu ağzı (iz) · Kerem sese döner.
+
 **Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
 
 ## Player Experience Analysis (MDA Framework)
@@ -90,7 +95,9 @@ NOT enerji veya bekleme (4)
 
 Asa, yuvarlanma ve ışık. Oyuncu iki darbede ölür, birkaç saniye geriden başlar. Susuz karanlıkta darbeden
 yılmaz; **ışıkta sersemler ve dağılır.** Koşmak ses çıkarır, yavaş yürümek çıkarmaz.
-Düşmanlar: Susuz (sese gelir) · Toplayıcı (gölgeni çeker) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
+**Ayna:** asayla vurunca ışığı başka yere çevirir; ışık aynadan aynaya sıçrar.
+Düşmanlar: Susuz (sese gelir) · Toplayıcı (ölmez; yalnızca önündeki, ışıkta duranı görür ve gölgesini çeker) · Tartıcı
+(aynaları geri çevirir) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
 
 ## Visual Identity Anchor
 
@@ -99,6 +106,14 @@ zaman okunur. Oyuncunun turkuaz, Kerem'in kırmızı atkısı ekrandaki tek canl
 
 **Örnekten uzak durulanlar:** LIMBO'nun siyah beyaz sisli ormanı, beyaz gözlü çocuğu, örümceği ve sahneleri.
 Kayıp kardeş teması ortaktır; fark çöl, renk, iz okuma, kum gölgeler, savaş ve gölge ticaretidir.
+
+## Audio
+
+- **Dublaj:** her ara sahne repliği seslendirilir; anlatıcı, kahraman, Kerem, Kervancı ve Tartıcı ayrı tınıdadır.
+  Şimdilik sentetik ses; yayından önce gerçek oyuncularla değiştirilebilir.
+- **Ortam:** gündüz rüzgâr ve fırtına, gece kum ve cırcır; ateş yaklaştıkça duyulur. Konuşma sürerken hepsi geri çekilir.
+- **Müzik:** sakin, gece ve tehlike parçaları; tehlike bir düşman peşindeyken yükselir.
+- Kaynaklar ve lisanslar: `assets/audio/CREDITS.md`.
 
 ## Technical Considerations
 
@@ -113,7 +128,7 @@ Kayıp kardeş teması ortaktır; fark çöl, renk, iz okuma, kum gölgeler, sav
 ## Risks and Open Questions
 
 - Dokunmatik savaş iyi hissettirmeyebilir: 1. bölümde ilk bu sınanır.
-- 6 bölümlük içerik tek kişi için büyük: 2. bölüme, 1. bölüm beğenilmeden başlanmaz.
+- 6 bölümlük içerik tek kişi için büyük: her bölüm oynanıp düzeltilmeden bir sonrakine geçilmez.
 - LIMBO benzerliği: yukarıdaki farklar her bölümde korunur.
 - iOS derlemesi bulut Mac gerektirir; henüz denenmedi.
 

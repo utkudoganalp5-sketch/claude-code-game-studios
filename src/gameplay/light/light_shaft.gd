@@ -35,7 +35,7 @@ func _ready() -> void:
 	dust.initial_velocity_max = 9.0
 	dust.scale_amount_min = 1.2
 	dust.scale_amount_max = 2.8
-	dust.color = Color(1.0, 0.9, 0.65, 0.5)
+	dust.color = Color(color.lerp(Color.WHITE, 0.6), 0.5)
 	dust.local_coords = true
 	add_child(dust)
 
@@ -82,7 +82,7 @@ func _draw() -> void:
 		(get_child(0) as Node2D).position.x = x - 30.0
 	var clear := Color(color, 0.0)
 	draw_set_transform(Vector2(x, 3.0), 0.0, Vector2(1.0, 0.045))
-	draw_circle(Vector2.ZERO, width * 0.62, Color(1.0, 0.8, 0.5, 0.5)) # the pool where it lands
+	draw_circle(Vector2.ZERO, width * 0.62, Color(color.lerp(Color.WHITE, 0.4), 0.5)) # the pool where it lands
 	draw_set_transform(Vector2.ZERO)
 	for layer: float in [1.0, 0.72, 0.4]:
 		var half := width * 0.5 * layer

@@ -4,7 +4,7 @@ extends Node2D
 ## A figure drawn in code from a few pose values: the hero, Kerem, a Susuz or a sand shadow.
 ## The origin is between the feet; it looks right. Its owner sets the pose, it only draws.
 
-enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM }
+enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER }
 enum Pose { STAND, KNEEL, LIE }
 
 const INK := Color("120d1c")
@@ -12,6 +12,8 @@ const TEAL := Color("2fb3b0")
 const RED := Color("e0483a")
 const SAND := Color("ffd58a")
 const SCARF_POINTS := 8
+## The figures that wear a scarf.
+const SCARVED: Array[Kind] = [Kind.HERO, Kind.KEREM, Kind.SAND_KEREM]
 
 @export var kind: Kind = Kind.HERO
 @export var facing: float = 1.0
@@ -45,7 +47,7 @@ func _process(delta: float) -> void:
 
 # With the body's steps, so the cloth and the figure are interpolated as one.
 func _physics_process(delta: float) -> void:
-	if kind != Kind.SUSUZ and is_visible_in_tree():
+	if kind in SCARVED and is_visible_in_tree():
 		_move_scarf(minf(delta, 0.033))
 
 
@@ -101,10 +103,10 @@ func _draw() -> void:
 		Kind.SAND_KEREM:
 			ink = Color(SAND, 0.9 * fade)
 			accent = Color("ff9d5c", fade)
-		Kind.SUSUZ:
+		Kind.SUSUZ, Kind.WEIGHER:
 			ink = INK.lerp(Color("6b3a2c"), glow * 0.7)
 	ink.a *= fade
-	if kind != Kind.SUSUZ:
+	if kind in SCARVED:
 		_draw_scarf(Color(accent, fade))
 	var size := Vector2(signf(facing), 1.0) * height_scale()
 	if kind == Kind.SAND_KEREM: # a dark edge, so sand reads against a golden sky
@@ -113,10 +115,16 @@ func _draw() -> void:
 			draw_set_transform_matrix(Transform2D(0.0, Vector2.from_angle(i * TAU / 6.0) * 2.4) * Transform2D(0.0, Vector2.ZERO).scaled(size))
 			_draw_person(edge, edge)
 	draw_set_transform_matrix(Transform2D(0.0, Vector2.ZERO).scaled(size) * _body_transform())
-	if kind == Kind.SUSUZ:
-		_draw_susuz(ink)
-	else:
-		_draw_person(ink, Color(accent, fade))
+	match kind:
+		Kind.SUSUZ:
+			_draw_susuz(ink)
+		Kind.MERCHANT, Kind.COLLECTOR:
+			_draw_robed(ink)
+		Kind.WEIGHER:
+			_draw_susuz(ink)
+			_draw_scales(ink)
+		_:
+			_draw_person(ink, Color(accent, fade))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -255,3 +263,60 @@ func _draw_susuz(ink: Color) -> void:
 		draw_polyline([chest + Vector2(-5, -3), chest + Vector2(3, 5), chest + Vector2(-2, 13), hip + Vector2(1, -8)], fire, 2.6, true)
 		draw_polyline([chest + Vector2(8, -2), chest + Vector2(3, 5)], fire, 2.0, true)
 		draw_polyline([head + Vector2(-5, -9), head + Vector2(0, -3), head + Vector2(-3, 5)], fire, 2.0, true)
+
+
+## Someone of the caravan: a long robe that hides the feet, and what they carry. The merchant
+## has a turban and a lamp; a Collector a wide hat, no face, and a hook on a pole.
+func _draw_robed(ink: Color) -> void:
+	var run := clampf(stride, 0.0, 1.0)
+	var bob := absf(sin(phase)) * 3.0 * run + sin(_clock * 1.6) * 0.8
+	var blow := (sin(_clock * 2.0) * 3.0 + 9.0 * run) * wind
+	var neck := Vector2(4.0 + 7.0 * windup, -98.0 - bob)
+	var sway := sin(phase) * 7.0 * run
+	draw_colored_polygon([
+		neck + Vector2(-7, 0), neck + Vector2(7, 0), neck + Vector2(20, 13), Vector2(17, -48), Vector2(24 + sway, 0),
+		Vector2(4 + sway * 0.4, -3), Vector2(-20 - blow, 1), Vector2(-36 - blow * 2.0, -7), Vector2(-19, -50), neck + Vector2(-20, 13)], ink)
+	var head := neck + Vector2(3, -13)
+	draw_circle(head, 10.5, ink)
+	if kind == Kind.MERCHANT:
+		draw_set_transform_matrix(_figure() * Transform2D(0.0, head + Vector2(-2, -8)).scaled_local(Vector2(1.25, 0.72)))
+		draw_circle(Vector2.ZERO, 14.0, ink)
+		draw_set_transform_matrix(_figure())
+		draw_colored_polygon([head + Vector2(3, 2), head + Vector2(15, 5), head + Vector2(9, 24), head + Vector2(-3, 12)], ink) # beard
+		draw_line(head + Vector2(-9, -9), head + Vector2(9, -12), Color("d99a4a", fade), 2.5)
+	else:
+		draw_colored_polygon([head + Vector2(-31, -2), head + Vector2(-11, -9), head + Vector2(-5, -27), head + Vector2(8, -25), head + Vector2(13, -9), head + Vector2(33, 1), head + Vector2(0, 2)], ink)
+		for i: int in 5: # beads hang where a face would be
+			draw_line(head + Vector2(-2 + i * 4, 1), head + Vector2(-1 + i * 4 + sin(_clock * 3.0 + i) * 1.5, 17), Color(0.62, 0.42, 1.0, 0.85 * fade), 1.6)
+	var shoulder := neck + Vector2(9, 11)
+	var hand := shoulder.lerp(shoulder + Vector2(30, 14), 0.75 + 0.25 * windup) + Vector2(sway * 0.4, 8.0 - 14.0 * windup)
+	_limb_to(shoulder, hand, 19.0, 1.0, 13.0, 6.0, ink)
+	if kind == Kind.MERCHANT:
+		draw_line(hand, hand + Vector2(3, 15), ink, 2.0)
+		draw_circle(hand + Vector2(3, 24), 17.0, Color(1.0, 0.7, 0.35, 0.16 * fade))
+		draw_rect(Rect2(hand + Vector2(-4, 14), Vector2(14, 19)), ink)
+		draw_rect(Rect2(hand + Vector2(-1, 18), Vector2(8, 11)), Color(1.0, 0.78, 0.42, fade))
+	else:
+		var dir := Vector2.from_angle(lerpf(-1.35, 0.55, windup))
+		_taper(hand - dir * 45.0, hand + dir * 62.0, 4.5, 4.0, ink)
+		draw_arc(hand + dir * 62.0 + dir.orthogonal() * -11.0, 11.0, dir.angle() - 0.4 * PI, dir.angle() + 0.62 * PI, 14, ink, 4.0, true)
+
+
+func _figure() -> Transform2D:
+	return Transform2D(0.0, Vector2.ZERO).scaled(Vector2(signf(facing), 1.0) * height_scale()) * _body_transform()
+
+
+## The Weigher carries its balance across the shoulders; the pans swing with it.
+func _draw_scales(ink: Color) -> void:
+	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
+	var middle := Vector2(6.0, -116.0 + 44.0 * low)
+	var tip := sin(_clock * 1.3 + phase) * 0.1 + 0.16 * windup
+	var arm := Vector2.from_angle(tip) * 52.0
+	_taper(middle - arm, middle + arm, 5.0, 5.0, ink)
+	for side: float in [-1.0, 1.0]:
+		var end := middle + arm * side
+		var pan := end + Vector2(sin(_clock * 1.9 + side) * 5.0 - 8.0 * stride, 34)
+		draw_line(end, pan + Vector2(-13, 0), ink, 1.6)
+		draw_line(end, pan + Vector2(13, 0), ink, 1.6)
+		draw_colored_polygon([pan + Vector2(-16, 0), pan + Vector2(16, 0), pan + Vector2(9, 7), pan + Vector2(-9, 7)], ink)
+		draw_circle(pan + Vector2(0, -6), 5.5, Color(0.62, 0.42, 1.0, 0.8 * fade))

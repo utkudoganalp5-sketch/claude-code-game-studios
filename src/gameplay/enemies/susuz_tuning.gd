@@ -31,3 +31,5 @@ extends Resource
 @export var knockback_lit: float = 210.0
 @export var knockback_dark: float = 60.0
 @export var dissolve_time: float = 1.3
+## The figure it wears.
+@export var look: SilhouetteRig.Kind = SilhouetteRig.Kind.SUSUZ

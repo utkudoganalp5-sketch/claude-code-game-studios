@@ -4,12 +4,21 @@ extends Node2D
 
 @export var pace: float = 26.0
 @export var span: float = 1500.0
+@export var sand: Color = Color("d98a4e")
 
 var moving: bool = false
+var _halted: bool = false
 var _way: float = 0.0
 var _clock: float = 0.0
 
 @onready var kerem: SilhouetteRig = $Kerem
+
+
+## The one in the red scarf stands still and looks back; the rest walk on.
+func halt() -> void:
+	_halted = true
+	kerem.facing = -1.0
+	kerem.stride = 0.0
 
 
 func _process(delta: float) -> void:
@@ -17,14 +26,14 @@ func _process(delta: float) -> void:
 		return
 	_clock += delta
 	_way += pace * delta
-	kerem.position.x = 215.0 + _way
-	kerem.stride = 0.45
-	kerem.phase += pace * delta / 9.0
+	if not _halted:
+		kerem.position.x = 215.0 + _way
+		kerem.stride = 0.45
+		kerem.phase += pace * delta / 9.0
 	queue_redraw()
 
 
 func _draw() -> void:
-	var sand := Color("d98a4e")
 	var deep := Color("3a1f2e")
 	var none := Color(sand, 0.0)
 	draw_polygon([Vector2(-220, 2), Vector2(80, 2), Vector2(80, 150), Vector2(-220, 150)], [none, sand, Color(deep, 0.0), none])

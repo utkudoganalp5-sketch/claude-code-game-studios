@@ -1,7 +1,7 @@
 class_name Chapter
 extends Node2D
-## Chapter 1, the Camp: wires hero, traces, light, foes, cutscenes and checkpoints together.
-## Design: design/gdd/game-concept.md, MVP Definition. Layout lives in chapter_1.tscn.
+## What every chapter shares: hero, traces, light, foes, cutscenes, checkpoints and the way out.
+## A chapter extends it and fills in the _level hooks. Design: design/gdd/game-concept.md.
 
 signal trace_near(on: bool)
 signal trace_wanted(trace: TraceData)
@@ -11,9 +11,15 @@ signal checkpoint_reached(index: int)
 signal finished(remembered: int, total: int)
 
 const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
-const GIANT := preload("res://assets/data/giant_tuning.tres")
 
 @export_file("*.json") var data_path: String = "res://assets/data/chapter_1.json"
+## The trace that wakes the bridge.
+@export var bridge_trace: String = "bridge"
+## 1 when the chapter plays by night.
+@export var night: float = 0.0
+@export var boss_tuning: SusuzTuning
+## Names its cutscenes and its hint in the chapter's data.
+@export var boss_name: String = "giant"
 @export var fall_y: float = 1150.0
 @export var storm_from: float = 6400.0
 @export var storm_to: float = 14500.0
@@ -30,31 +36,25 @@ var _spots: Dictionary[String, TraceSpot] = {}
 var _traces: Dictionary[String, TraceData] = {}
 var _near: TraceSpot
 var _seen: Dictionary[String, bool] = {}
+var _fires: Array[WorldProp] = []
 var _ending: bool = false
 var _dying: bool = false
-var _giant: Susuz
+var _boss: Susuz
 var _ramp_home: float = 0.0
 
 @onready var player: Player = $Player
 @onready var camera: FollowCamera = $Camera
 @onready var cutscenes: CutscenePlayer = $Cutscenes
 @onready var _bridge: SandBridge = $Bridge
-@onready var _lure: SandLure = $Lure
 @onready var _foes: Node2D = $Foes
 @onready var _spawns: Node2D = $Spawns
 @onready var _checkpoints: Node2D = $Checkpoints
 @onready var _caravan: Caravan = $Caravan
-@onready var _lure_goal: Marker2D = $LureGoal
 @onready var _waves: Node2D = $Waves
 @onready var _exit: Marker2D = $Exit
 @onready var _arena: Marker2D = $ArenaLine
-@onready var _holder: SandHolder = $Holder
-@onready var _gate: WeightGate = $Gate
-@onready var _gusts: GustZone = $Gusts
 @onready var _ramp: WorldGround = $Ramp
-@onready var _stones: Node2D = $Stones
 @onready var _slabs: Node2D = $Slabs
-@onready var _watch: Marker2D = $WatchPoint
 
 
 ## Gives the chapter what it shares with the rest of the game. Call before adding it.
@@ -76,23 +76,23 @@ func _ready() -> void:
 		spot.reached.connect(_on_spot_reached)
 		spot.left.connect(_on_spot_left)
 	_bridge.is_lit = _is_lit
-	_lure.called.connect(_on_noise)
-	_lure.ended.connect(_refresh_targets)
 	camera.target = player
 	cutscenes.player = player
 	cutscenes.camera = camera
 	cutscenes.ghost = $Ghost
+	cutscenes.other = $Other
+	cutscenes.sounds = sounds
 	cutscenes.cue_wanted.connect(_on_cue)
-	_holder.is_lit = _is_lit
-	_gate.hero = player
-	_gate.holder = _holder
-	_gate.sounded.connect(_play_near.bind(_gate))
-	for stone: PushStone in _stones.get_children():
-		stone.sounded.connect(sounds.play)
+	backdrop.night = night
 	for slab: CrumbleSlab in _slabs.get_children():
 		slab.hero = player
 		slab.sounded.connect(sounds.play)
 	_ramp_home = _ramp.position.y
+	for prop: Node in $Scenery.get_children():
+		if prop is WorldProp and (prop as WorldProp).kind == WorldProp.Kind.FIRE:
+			_fires.append(prop as WorldProp)
+	player.dusted.connect(_on_dusted)
+	_level_ready()
 	player.noise_made.connect(_on_noise)
 	player.sounded.connect(sounds.play)
 	player.struck.connect(_on_struck)
@@ -107,7 +107,7 @@ func begin() -> void:
 	_restore()
 	if save.checkpoint == 0:
 		await cutscenes.play(data["cutscenes"]["opening"])
-		hint_wanted.emit(data["hints"]["move"])
+		hint_wanted.emit(data["hints"].get("move", ""))
 
 
 func _is_lit(point: Vector2) -> bool:
@@ -123,23 +123,16 @@ func _restore() -> void:
 	_near = null
 	trace_near.emit(false)
 	for id: String in _spots:
-		_spots[id].done = _spots[id].global_position.x < here.x or (id == "bridge" and _bridge.awake and _bridge.truthful)
+		_spots[id].done = _spots[id].global_position.x < here.x or (id == bridge_trace and _bridge.awake and _bridge.truthful)
 	for shaft: LightShaft in _shafts:
 		shaft.restart()
-	for stone: PushStone in _stones.get_children():
-		stone.reset()
 	for slab: CrumbleSlab in _slabs.get_children():
 		slab.reset()
 	for mark: Marker2D in $Hints.get_children():
 		if mark.global_position.x < here.x - 200.0:
 			_seen[String(mark.name).to_lower()] = true
-	_gate.reset()
-	_holder.sleep()
-	_gusts.restart()
 	_sink_ramp(here.x < _exit.global_position.x - 400.0)
-	_giant = null
-	_lure.visible = false
-	_lure.set_physics_process(false)
+	_boss = null
 	for wave: Node in _waves.get_children():
 		wave.queue_free()
 	for foe: Node in _foes.get_children():
@@ -150,21 +143,21 @@ func _restore() -> void:
 			continue
 		var foe := SUSUZ.instantiate() as Susuz
 		foe.position = mark.position
-		if mark.name == &"Giant":
-			foe.tuning = GIANT
+		if boss_tuning and mark.name == &"Boss":
+			foe.tuning = boss_tuning
 			foe.shook.connect(_on_shook)
-			foe.gone.connect(_on_giant_gone)
-			_giant = foe
+			foe.gone.connect(_on_boss_gone)
+			_boss = foe
 		foe.is_lit = _is_lit
 		foe.sounded.connect(_on_foe_sounded)
 		_foes.add_child(foe)
+	_level_restore()
 	_refresh_targets()
 
 
 func _refresh_targets() -> void:
 	var targets: Array[Node2D] = [player]
-	if _lure.is_physics_processing():
-		targets.append(_lure)
+	targets.append_array(_level_targets())
 	for foe: Susuz in _foes.get_children():
 		foe.targets = targets
 
@@ -188,12 +181,11 @@ func _physics_process(_delta: float) -> void:
 	for mark: Node in $Hints.get_children():
 		if x >= (mark as Marker2D).global_position.x:
 			_hint_once(String(mark.name).to_lower())
-	if not _seen.has("first_susuz") and x >= _watch.global_position.x and player.is_on_floor():
-		_seen["first_susuz"] = true
-		if x < (_spawns.get_child(0) as Marker2D).global_position.x:
-			_meet_susuz()
-	if _giant and _giant.brain.state in [SusuzBrain.State.DORMANT, SusuzBrain.State.SEARCH] and x >= _arena.global_position.x and player.is_on_floor():
-		_meet_giant()
+	_level_tick(x)
+	if _dying or _ending or cutscenes.playing:
+		return
+	if _boss and _boss.brain.state in [SusuzBrain.State.DORMANT, SusuzBrain.State.SEARCH] and x >= _arena.global_position.x and player.is_on_floor():
+		_meet_boss()
 	if x >= _exit.global_position.x and player.is_on_floor() and not _ending:
 		_finish()
 
@@ -204,34 +196,28 @@ func _hint_once(id: String) -> void:
 		hint_wanted.emit(data["hints"][id])
 
 
-func _meet_susuz() -> void:
-	_foes.process_mode = Node.PROCESS_MODE_DISABLED # it must still be asleep when play returns
-	await cutscenes.play(data["cutscenes"]["first_susuz"])
-	_foes.process_mode = Node.PROCESS_MODE_INHERIT
-	_hint_once("quiet")
-
-
-func _meet_giant() -> void:
-	if _seen.has("giant_met"):
-		_giant.brain.go(SusuzBrain.State.CHASE)
+func _meet_boss() -> void:
+	if _seen.has("boss_met"):
+		_boss.brain.go(SusuzBrain.State.CHASE)
 		return
-	_seen["giant_met"] = true
+	_seen["boss_met"] = true
 	_foes.process_mode = Node.PROCESS_MODE_DISABLED
-	await cutscenes.play(data["cutscenes"]["giant"])
+	await cutscenes.play(data["cutscenes"][boss_name])
 	_foes.process_mode = Node.PROCESS_MODE_INHERIT
-	_giant.brain.go(SusuzBrain.State.CHASE)
-	_hint_once("giant")
+	_boss.brain.go(SusuzBrain.State.CHASE)
+	_hint_once(boss_name)
 
 
-func _on_giant_gone() -> void:
-	_giant = null
+func _on_boss_gone() -> void:
+	_boss = null
 	await get_tree().create_timer(2.8, false).timeout
 	if not _dying and player.state != Player.State.DEAD:
-		await cutscenes.play(data["cutscenes"]["giant_down"])
+		await cutscenes.play(data["cutscenes"][boss_name + "_down"])
 
 
 func _on_shook(at: Vector2) -> void:
 	camera.shake(12.0)
+	DustPuff.make(_waves, at, 26, _dust_tint(), 90.0)
 	for way: float in [-1.0, 1.0]:
 		var wave := Shockwave.new()
 		wave.way = way
@@ -241,27 +227,81 @@ func _on_shook(at: Vector2) -> void:
 		wave.reset_physics_interpolation()
 
 
-func _on_cue(cue: String) -> void:
-	match cue:
-		"caravan":
-			_caravan.moving = true
-		"giant":
-			_foes.process_mode = Node.PROCESS_MODE_INHERIT # it rises while everyone watches
-			_giant.brain.go(SusuzBrain.State.SEARCH)
-			sounds.play(&"quake")
-			camera.shake(10.0)
-		"ramp":
-			_sink_ramp(false)
-			sounds.play(&"gate")
-			camera.shake(12.0)
-
-
 ## Hides the way out under the arena's sand, or lets it rise.
 func _sink_ramp(down: bool) -> void:
 	if down:
 		_ramp.position.y = _ramp_home + RAMP_DEPTH
 		return
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(_ramp, "position:y", _ramp_home, 1.7).set_trans(Tween.TRANS_SINE)
+
+
+func _on_cue(cue: String) -> void:
+	if cue == boss_name:
+		_foes.process_mode = Node.PROCESS_MODE_INHERIT # it rises while everyone watches
+		_boss.brain.go(SusuzBrain.State.SEARCH)
+		sounds.play(&"quake")
+		camera.shake(10.0)
+		return
+	match cue:
+		"caravan":
+			_caravan.moving = true
+		"ramp":
+			_sink_ramp(false)
+			sounds.play(&"gate")
+			camera.shake(12.0)
+		"jars", "whisper":
+			sounds.play(StringName(cue))
+
+
+func _dust_tint() -> Color:
+	return Color(0.95, 0.72, 0.46, 0.5).lerp(Color(0.6, 0.66, 0.85, 0.42), night)
+
+
+func _on_dusted(at: Vector2, amount: int) -> void:
+	DustPuff.make(_waves, at, amount, _dust_tint())
+
+
+## How loud the nearest camp fire is here.
+func fire_db() -> float:
+	var near := INF
+	for fire: WorldProp in _fires:
+		near = minf(near, absf(fire.global_position.x - player.global_position.x))
+	return SoundBank.SILENT if near > 900.0 else -9.0 - near / 28.0
+
+
+## True while something is after the hero; the music follows it.
+func is_hunted() -> bool:
+	for foe: Susuz in _foes.get_children():
+		if foe.can_be_hit() and foe.brain.state not in [SusuzBrain.State.DORMANT, SusuzBrain.State.SEARCH]:
+			return true
+	return false
+
+
+# What a chapter adds.
+func _level_ready() -> void:
+	pass
+
+
+func _level_restore() -> void:
+	pass
+
+
+func _level_tick(_x: float) -> void:
+	pass
+
+
+## Whatever else the Susuz may hunt now.
+func _level_targets() -> Array[Node2D]:
+	return []
+
+
+## What is left of a noise made at a place, 0..1.
+func _level_hearing(_at: Vector2) -> float:
+	return 1.0
+
+
+func _level_answered(_spot: TraceSpot, _right: bool) -> void:
+	pass
 
 
 func _finish() -> void:
@@ -276,6 +316,13 @@ func _finish() -> void:
 func _on_spot_reached(spot: TraceSpot) -> void:
 	_near = spot
 	trace_near.emit(true)
+
+
+## Lets a trace be read again, at once if the hero still stands on it.
+func _reopen(spot: TraceSpot) -> void:
+	spot.done = false
+	if spot.overlaps_body(player):
+		_on_spot_reached(spot)
 
 
 func _on_spot_left(spot: TraceSpot) -> void:
@@ -294,27 +341,17 @@ func answer(trace: TraceData, choice: int) -> void:
 	spot.done = true
 	_on_spot_left(spot)
 	sounds.play(&"chime" if right else &"wrong", -4.0)
-	match trace.id:
-		"bedside", "well", "caravan":
-			await cutscenes.play(data["cutscenes"]["memory_%s_%s" % [trace.id, "right" if right else "wrong"]])
-		"plate":
-			_holder.walk(spot.global_position, _gate.global_position.x - (0.0 if right else 92.0))
-			if not right: # he waits in the wrong place, so the trace stays open
-				spot.done = false
-				_on_spot_reached(spot)
-				hint_wanted.emit(data["hints"]["plate_lie"])
-		"bridge":
-			_bridge.wake(right)
-			_hint_once("light")
-		"lure":
-			var goal := _lure_goal.global_position.x if right else player.global_position.x - 60.0
-			var from := spot.global_position if right else Vector2(_lure_goal.global_position.x, player.global_position.y)
-			_lure.run(from, goal)
-			_refresh_targets()
+	if trace.id == bridge_trace:
+		_bridge.wake(right)
+		_hint_once("light" if data["hints"].has("light") else "bridge")
+	var memory := "memory_%s_%s" % [trace.id, "right" if right else "wrong"]
+	if data["cutscenes"].has(memory):
+		await cutscenes.play(data["cutscenes"][memory])
+	_level_answered(spot, right)
 
 
 func _on_noise(at: Vector2, radius: float) -> void:
-	radius *= _gusts.hearing_at(at.x)
+	radius *= _level_hearing(at)
 	for foe: Susuz in _foes.get_children():
 		foe.hear(at, radius)
 
@@ -331,7 +368,7 @@ func _play_near(cue: StringName, source: Node2D) -> void:
 
 ## The wind the hero stands in, 0..1.
 func gust() -> float:
-	return _gusts.strength if _gusts.holds(player.global_position.x) else 0.0
+	return 0.0
 
 
 func _on_foe_sounded(cue: StringName, at: Vector2) -> void:

@@ -7,16 +7,23 @@ signal bars_wanted(on: bool)
 signal line_wanted(text: String, seconds: float)
 signal fade_wanted(to: float, seconds: float)
 signal cue_wanted(cue: String)
+## A memory opens or closes: the screen warms.
+signal memory_wanted(on: bool)
 
 const POSES: Dictionary[String, SilhouetteRig.Pose] = {
 	"stand": SilhouetteRig.Pose.STAND, "kneel": SilhouetteRig.Pose.KNEEL, "lie": SilhouetteRig.Pose.LIE,
 }
 const WALK_LIMIT := 12.0
+## Silence after a spoken line before the next step.
+const BREATH := 0.35
 
 var player: Player
 var camera: FollowCamera
 ## The sand Kerem of the memories.
 var ghost: SilhouetteRig
+## Whoever stands with Kerem in a memory.
+var other: SilhouetteRig
+var sounds: SoundBank
 var playing: bool = false
 var _skip: bool = false
 
@@ -24,6 +31,8 @@ var _skip: bool = false
 ## Ends the running scene early: every step still happens, without its waits.
 func skip() -> void:
 	_skip = playing
+	if playing:
+		sounds.hush()
 
 
 func play(steps: Array) -> void:
@@ -58,12 +67,16 @@ func _run(step: Dictionary) -> void:
 		"camera":
 			camera.frame(Vector2(step["x"], step["y"]), step["zoom"], seconds)
 			await _wait(seconds)
+		"drift":
+			camera.frame(Vector2(step["x"], step["y"]), step["zoom"], seconds)
 		"camera_follow":
 			camera.follow(seconds)
 		"fade":
 			fade_wanted.emit(float(step["to"]), seconds)
 			await _wait(seconds)
 		"say":
+			if not _skip:
+				seconds = maxf(seconds, sounds.speak(step["text"]) + BREATH)
 			line_wanted.emit(step["text"], seconds)
 			await _wait(seconds)
 		"wait":
@@ -76,7 +89,9 @@ func _run(step: Dictionary) -> void:
 			cue_wanted.emit(step["name"])
 		"ghost":
 			ghost.global_position = Vector2(step["x"], player.global_position.y)
-			ghost.facing = -1.0
+			ghost.facing = float(step.get("facing", -1.0))
+			ghost.pose = SilhouetteRig.Pose.STAND
+			memory_wanted.emit(true)
 			ghost.stride = 0.0
 			ghost.fade = 1.0
 			ghost.visible = true
@@ -84,8 +99,21 @@ func _run(step: Dictionary) -> void:
 			SandBurst.make(ghost, Vector2(0, -35), Vector2(14, 34), 60)
 		"ghost_walk":
 			await _ghost_walk(float(step["to"]), seconds)
+		"ghost_pose":
+			ghost.pose = POSES[step["pose"]]
+		"other":
+			other.global_position = Vector2(step["x"], player.global_position.y)
+			other.facing = float(step.get("facing", -1.0))
+			other.fade = 0.0
+			other.visible = true
+			create_tween().tween_property(other, "fade", 0.95, 1.0)
+			SandBurst.make(other, Vector2(0, -50), Vector2(20, 50), 70)
 		"ghost_end":
-			create_tween().tween_property(ghost, "fade", 0.0, 0.8)
+			memory_wanted.emit(false)
+			for figure: SilhouetteRig in [ghost, other]:
+				if figure.visible:
+					SandBurst.make(figure, Vector2(0, -40), Vector2(14, 38), 60)
+					create_tween().tween_property(figure, "fade", 0.0, 0.8)
 		_:
 			push_warning("Unknown cutscene step: %s" % step["do"])
 

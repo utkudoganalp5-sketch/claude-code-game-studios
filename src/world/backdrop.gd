@@ -9,6 +9,11 @@ const LAYERS: Array[Array] = [
 	[0.28, 550.0, 66.0, 7.0, Color("6a4160"), Color("45182a")],
 	[0.5, 610.0, 60.0, 11.0, Color("3a2546"), Color("280f20")],
 ]
+## The same dunes under the moon, calm and near the danger.
+const NIGHT: Array[Array] = [
+	[Color("5b7393"), Color("6d5b8c")], [Color("3d4f74"), Color("4b3c6b")],
+	[Color("26304f"), Color("30264c")], [Color("161b33"), Color("1c1631")],
+]
 const REPEAT := 2400.0
 
 var mood: float = 0.0:
@@ -16,6 +21,12 @@ var mood: float = 0.0:
 		if is_equal_approx(value, mood):
 			return
 		mood = clampf(value, 0.0, 1.0)
+		_apply()
+
+## 1 is a moonlit night. Set it before play begins.
+var night: float = 0.0:
+	set(value):
+		night = value
 		_apply()
 
 var _dunes: Array[Polygon2D] = []
@@ -55,6 +66,7 @@ func _apply() -> void:
 	if _sky == null:
 		return
 	(_sky.material as ShaderMaterial).set_shader_parameter(&"mood", mood)
+	(_sky.material as ShaderMaterial).set_shader_parameter(&"night", night)
 	for i: int in _dunes.size():
 		# self_modulate, not color: color rebuilds the polygon, which WebGL rejects.
-		_dunes[i].self_modulate = (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood)
+		_dunes[i].self_modulate = (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood), night)

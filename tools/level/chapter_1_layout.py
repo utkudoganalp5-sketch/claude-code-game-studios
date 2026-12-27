@@ -1,38 +1,14 @@
 """Lays out chapter 1 and writes src/chapters/chapter_1.tscn. Edit the tables, then from the repo root:
-python3 -I tools/level/chapter_1_layout.py
+python3 tools/level/chapter_1_layout.py
 Once someone edits the scene in the Godot editor, the scene leads and this file retires."""
-import re
-class T:
-    def __init__(s): s.ext={}; s.sub=[]; s.nodes=[]
-    def e(s,path,kind="Script"):
-        if path not in s.ext: s.ext[path]=(f"e{len(s.ext)+1}",kind)
-        return f'ExtResource("{s.ext[path][0]}")'
-    def r(s,kind,**p):
-        i=f"s{len(s.sub)+1}"; s.sub.append((i,kind,p)); return f'SubResource("{i}")'
-    def n(s,name,typ=None,parent=".",script=None,inst=None,unique=False,**p):
-        if script: p={'script':s.e(script),**p}
-        h=f'[node name="{name}"'+(f' type="{typ}"' if typ else '')
-        if s.nodes: h+=f' parent="{parent}"'
-        if inst: h+=f' instance={s.e(inst,"PackedScene")}'
-        s.nodes.append((h+']',unique,p))
-    def w(s,f):
-        o=['[gd_scene format=3]\n']
-        for p,(i,k) in s.ext.items(): o.append(f'[ext_resource type="{k}" path="{p}" id="{i}"]')
-        o.append('')
-        for i,k,p in s.sub: o.append(f'[sub_resource type="{k}" id="{i}"]\n'+''.join(f'{a} = {b}\n' for a,b in p.items()))
-        for h,u,p in s.nodes: o.append(h+'\n'+('unique_name_in_owner = true\n' if u else '')+''.join(f'{a} = {b}\n' for a,b in p.items()))
-        open(f,'w').write('\n'.join(o))
-G = 'res://src/gameplay/'
-C = 'res://src/world/'
-RIG = G + 'rig/silhouette_rig.gd'
-def v(x, y): return f'Vector2({x}, {y})'
-def pts(*a): return 'PackedVector2Array(' + ', '.join(str(x) for p in a for x in p) + ')'
+import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).parent))
+from scene_writer import *
 
 t = T()
-t.n('Chapter1', 'Node2D', script='res://src/chapters/chapter.gd')
+t.n('Chapter1', 'Node2D', script='res://src/chapters/chapter_1.gd', boss_tuning=t.e('res://assets/data/giant_tuning.tres', 'Resource'))
 t.n('Scenery', 'Node2D', z_index=-2)
 WALL = 'Color(0.27, 0.16, 0.29, 1)'
-KINDS = 'TENT FIRE JAR POST PALM PILLAR BROKEN_PILLAR ARCH GRASS BONES WALL WELL CART ROCK BANNER RIBS'.split()
+KINDS = 'TENT FIRE JAR POST PALM PILLAR BROKEN_PILLAR ARCH GRASS BONES WALL WELL CART ROCK BANNER RIBS STALL SHELF SCALES LANTERN'.split()
 FAR = ('ARCH', 'PILLAR', 'BROKEN_PILLAR', 'RIBS')
 PROPS = [
  # 1 camp
@@ -90,7 +66,7 @@ for i, x in (('bedside',400),('well',3040),('bridge',5390),('caravan',8560),('pl
 def marks(group, spots):
     t.n(group, 'Node2D')
     for n, x, y in spots: t.n(n, 'Marker2D', group, position=v(x, y))
-marks('Spawns', [('First',7040,458),('SleepA',10950,456),('SleepB',11350,456),('SleepC',11740,456),('SleepD',12100,456),('HallA',13640,456),('HallB',14080,456),('Giant',15950,552)])
+marks('Spawns', [('First',7040,458),('SleepA',10950,456),('SleepB',11350,456),('SleepC',11740,456),('SleepD',12100,456),('HallA',13640,456),('HallB',14080,456),('Boss',15950,552)])
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',330,458),('Road',720,458),('Gap',1960,458),('Well',2750,456),('Plateau',3770,258),('Crust',4540,456),('Shore',5230,456),('Across',6160,456),('Rest',8060,456),
   ('Gate',9350,456),('Sleepers',10510,376),('Hall',13140,456),('Brink',14700,366),('Ridge',16600,366)])
@@ -105,6 +81,7 @@ t.n('Lure', None, inst=G+'shadows/sand_lure.tscn')
 t.n('Holder', 'Node2D', script=G+'shadows/sand_holder.gd')
 t.n('Rig', 'Node2D', 'Holder', script=RIG, kind=3)
 t.n('Ghost', 'Node2D', script=RIG, kind=3, visible='false')
+t.n('Other', 'Node2D', script=RIG, kind=4, visible='false')
 t.n('Player', None, inst=G+'player/player.tscn', position=v(330, 458))
 t.n('Gusts', 'Node2D', script=G+'world/gust_zone.gd', position=v(10640, 460), length=1860.0)
 t.n('Camera', 'Camera2D', script='res://src/core/follow_camera.gd', process_callback=0)

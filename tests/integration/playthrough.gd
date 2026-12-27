@@ -1,6 +1,6 @@
 extends SceneTree
-## A robot that plays chapter 1 from the title to the end card through the input actions a
-## player uses. Proves it can be finished. Exit code 0 when it reached the end.
+## A robot that plays a chapter from the title to the end card through the input actions a
+## player uses. This one plays chapter 1; playthrough_2.gd plays chapter 2. Proves it can be finished. Exit code 0 when it reached the end.
 ## Run: godot --fixed-fps 60 -s res://tests/integration/playthrough.gd -- [wrong] [shots=<dir>] [from=<checkpoint>] [reckless]
 ## reckless stands still before the giant until it dies once, to prove the retry.
 
@@ -40,14 +40,14 @@ func _play() -> void:
 	main.save.path = "user://robot_%d.json" % OS.get_process_id()
 	await _frames(20)
 	await _shot("00-title")
-	if from > 0:
-		main.save.checkpoint = from
-	main.start(from == 0)
+	main.save.begin_chapter(_chapter())
+	main.save.checkpoint = from
+	main.start(false)
 	main.chapter.died.connect(func() -> void:
 		deaths += 1
 		print("died at x=%d" % main.chapter.player.global_position.x))
 	main.chapter.checkpoint_reached.connect(func(i: int) -> void: print("checkpoint %d after %.1f s" % [i, frames / 60.0]))
-	await _frames(240)
+	await _frames(300)
 	await _shot("01-opening")
 	while not main._end.visible and frames < LIMIT:
 		await _step()
@@ -105,13 +105,37 @@ func _foe_near(reach: float) -> Susuz:
 	return best
 
 
-func _step() -> void:
+func _chapter() -> int:
+	return 1
+
+
+## Where the ground is lit, to fight in.
+func _lights() -> Array[float]:
+	var found: Array[float] = []
+	for shaft: LightShaft in main.chapter._shafts:
+		if shaft is LightMirror:
+			if (shaft as LightMirror).shining:
+				found.append((shaft as LightMirror).spot().x)
+		else:
+			found.append(shaft.global_position.x)
+	return found
+
+
+func _nearest_light(x: float) -> float:
+	var best := INF
+	for light: float in _lights():
+		best = light if absf(light - x) < absf(best - x) else best
+	return best
+
+
+## Reads, waits out a scene or walks to a trace. True when it did one of these.
+func _common_step() -> bool:
 	var chapter := main.chapter
 	var hero := chapter.player
 	var x := hero.global_position.x
 	if main._reader.visible:
 		await _read()
-		return
+		return true
 	if chapter.cutscenes.playing:
 		_go(0.0)
 		await _frames(1)
@@ -123,16 +147,27 @@ func _step() -> void:
 			await _shot("08b-kerem")
 		if chapter.cutscenes.ghost.visible and chapter.cutscenes.ghost.stride > 0.4:
 			await _shot("03-memory")
-		return
+		if chapter.cutscenes.other.visible and chapter.cutscenes.other.fade > 0.9 and chapter.camera.zoom.x > 1.8:
+			await _shot("03b-bargain")
+		return true
 	if chapter._near:
 		_go(0.0)
 		await _frames(12)
 		await _shot("02-spot-%s" % chapter._near.trace_id)
 		await _tap(&"interact")
 		await _frames(4)
+		return true
+	return false
+
+
+func _step() -> void:
+	if await _common_step():
 		return
-	if x > 15110.0 and x < 16480.0 and chapter._giant:
-		await _fight_giant(chapter._giant)
+	var chapter := main.chapter as ChapterCamp
+	var hero := chapter.player
+	var x := hero.global_position.x
+	if x > 15110.0 and x < 16480.0 and chapter._boss:
+		await _fight_giant(chapter._boss)
 		return
 	var foe := _foe_near(190.0)
 	if foe and x < 16500.0:
@@ -186,6 +221,11 @@ func _hop(frames_held: int, way: float) -> void:
 	Input.action_release(&"jump")
 
 
+## The rising way out stands on the arena's last stretch.
+func _light_limit() -> float:
+	return 16050.0
+
+
 func _fight_giant(giant: Susuz) -> void:
 	var chapter := main.chapter
 	var hero := chapter.player
@@ -195,7 +235,7 @@ func _fight_giant(giant: Susuz) -> void:
 		_go(0.0)
 		await _frames(1)
 		return
-	for wave: Shockwave in chapter._waves.get_children():
+	for wave: Shockwave in chapter._waves.get_children().filter(func(n: Node) -> bool: return n is Shockwave):
 		var to := wave.global_position.x - hero.global_position.x
 		if absf(to) < 105.0 and to * wave.way < 0.0 and hero.is_on_floor():
 			await _shot("18-wave")
@@ -219,7 +259,7 @@ func _fight_giant(giant: Susuz) -> void:
 		await _frames(24)
 		return
 	# Otherwise it stays just out of reach, on the far side of the nearest light.
-	var goal := chapter._shafts[-2].global_position.x if absf(hero.global_position.x - 15420.0) < absf(hero.global_position.x - 16050.0) else 16050.0
+	var goal := minf(_nearest_light(hero.global_position.x), _light_limit())
 	if absf(gap) < 260.0 and absf(goal - hero.global_position.x) < 60.0:
 		_go(-way * 0.4 if giant.brain.state != SusuzBrain.State.CHASE else 0.0)
 	else:
@@ -238,10 +278,7 @@ func _fight(foe: Susuz) -> void:
 		await _frames(24)
 		return
 	if not chapter._is_lit(foe.global_position + Vector2(0, -50)):
-		var nearest := INF
-		for shaft: LightShaft in chapter._shafts:
-			var off := shaft.global_position.x - hero.global_position.x
-			nearest = off if absf(off) < absf(nearest) else nearest
+		var nearest := _nearest_light(hero.global_position.x) - hero.global_position.x
 		_go(signf(nearest) if absf(nearest) > 20.0 else 0.0)
 		await _frames(2)
 		return

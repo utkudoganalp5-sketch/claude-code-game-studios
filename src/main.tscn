@@ -2,6 +2,8 @@
 
 [ext_resource type="Shader" path="res://assets/shaders/edge.gdshader" id="e1"]
 [ext_resource type="Script" path="res://src/main.gd" id="e2"]
+[ext_resource type="Shader" path="res://assets/shaders/haze.gdshader" id="e8"]
+[ext_resource type="Shader" path="res://assets/shaders/memory.gdshader" id="e9"]
 [ext_resource type="PackedScene" path="res://src/world/backdrop.tscn" id="e3"]
 [ext_resource type="Script" path="res://src/audio/sound_bank.gd" id="e4"]
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="e5"]
@@ -63,6 +65,12 @@ shader = ExtResource("e1")
 shader_parameter/tint = Color(0.75, 0.1, 0.06, 0.9)
 shader_parameter/from = 0.3
 
+[sub_resource type="ShaderMaterial" id="s7"]
+shader = ExtResource("e8")
+
+[sub_resource type="ShaderMaterial" id="s8"]
+shader = ExtResource("e9")
+
 [node name="Main" type="Node"]
 script = ExtResource("e2")
 
@@ -82,6 +90,27 @@ unique_name_in_owner = true
 script = ExtResource("e5")
 mouse_filter = 2
 theme = SubResource("s4")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Haze" type="ColorRect" parent="Screen/Hud"]
+unique_name_in_owner = true
+mouse_filter = 2
+material = SubResource("s7")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MemoryGlow" type="ColorRect" parent="Screen/Hud"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+material = SubResource("s8")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -214,7 +243,8 @@ offset_right = 500.0
 offset_bottom = -80.0
 
 [node name="Sub" type="Label" parent="Screen/Title"]
-text = "Birinci bölüm: Kamp"
+unique_name_in_owner = true
+text = "Bir iz sürme hikâyesi"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 26
 anchors_preset = 8
@@ -252,6 +282,32 @@ offset_left = -150.0
 offset_top = 104.0
 offset_right = 150.0
 offset_bottom = 168.0
+
+[node name="Chapter2" type="Button" parent="Screen/Title"]
+unique_name_in_owner = true
+text = "2. bölüm: Kervan Yolu"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 184.0
+offset_right = 150.0
+offset_bottom = 248.0
+
+[node name="SoundTest" type="Button" parent="Screen/Title"]
+unique_name_in_owner = true
+text = "Sesi dene"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 264.0
+offset_right = 150.0
+offset_bottom = 328.0
 
 [node name="Pause" type="Control" parent="Screen"]
 unique_name_in_owner = true
@@ -344,7 +400,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Name" type="Label" parent="Screen/End"]
+[node name="EndName" type="Label" parent="Screen/End"]
+unique_name_in_owner = true
 text = "Birinci bölümün sonu"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 44
@@ -384,3 +441,16 @@ offset_left = -150.0
 offset_top = 50.0
 offset_right = 150.0
 offset_bottom = 114.0
+
+[node name="NextChapter" type="Button" parent="Screen/End"]
+unique_name_in_owner = true
+text = "İkinci bölüm"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 130.0
+offset_right = 150.0
+offset_bottom = 194.0

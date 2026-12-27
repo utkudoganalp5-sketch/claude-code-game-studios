@@ -1,0 +1,199 @@
+{
+	"title": "Kervan Yolu",
+	"traces": [
+		{
+			"id": "trail",
+			"title": "Teker izleri",
+			"correct": 0,
+			"options": ["Yorulmuş, arabaya bindirilmiş", "Arabadan atlayıp kaçmış", "Arabayı arkadan itmiş"],
+			"marks": [[110, 262], [250, 250], [385, 232], [480, 205], [610, 120], [610, 300]]
+		},
+		{
+			"id": "ledge",
+			"title": "Uçurumun ağzındaki izler",
+			"correct": 1,
+			"options": ["Koşarak atlamış", "Halatlara tutunup emeklemiş", "Arabanın altına saklanmış"],
+			"marks": [[130, 165], [130, 245], [330, 165], [330, 245], [540, 165], [540, 245]]
+		},
+		{
+			"id": "scales",
+			"title": "Terazinin kumdaki yeri",
+			"correct": 2,
+			"options": ["Teraziyi devirip kaçmış", "Terazinin arkasına saklanmış", "Terazide durmuş, gölgesi tartılmış"],
+			"marks": [[230, 205], [195, 205], [530, 205], [380, 120], [530, 130], [380, 320]]
+		},
+		{
+			"id": "decoy",
+			"title": "Işığın içindeki izler",
+			"correct": 0,
+			"options": ["Işıkta durup beklemiş", "Karanlığa kaçmış", "Toplayıcıyla dövüşmüş"],
+			"marks": [[380, 180], [380, 228], [180, 90], [200, 310], [590, 110], [600, 290]]
+		},
+		{
+			"id": "mouth",
+			"title": "Kuyunun ağzındaki izler",
+			"correct": 1,
+			"options": ["Biri onu itmiş", "Kendi isteğiyle inmiş", "Kuyudan su çekmiş"],
+			"marks": [[262, 170], [262, 232], [395, 205], [500, 215], [640, 225], [180, 205]]
+		}
+	],
+	"cutscenes": {
+		"opening": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 900, "y": 150, "zoom": 0.8, "time": 0},
+			{"do": "fade", "to": 0, "time": 3.0},
+			{"do": "drift", "x": 300, "y": 330, "zoom": 1.2, "time": 9.0},
+			{"do": "say", "text": "Kervan gece yürür.", "time": 2.4},
+			{"do": "say", "text": "Çünkü gece, kimse yerde neyin eksik olduğuna bakmaz.", "time": 3.6},
+			{"do": "wait", "time": 0.6},
+			{"do": "drift", "x": 420, "y": 390, "zoom": 1.4, "time": 3.0},
+			{"do": "say", "text": "Dayan Kerem. Geliyorum.", "time": 2.2, "who": "hero"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"collector": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 4020, "y": 380, "zoom": 1.3, "time": 1.8},
+			{"do": "say", "text": "Bu, kervanın Toplayıcısı.", "time": 1.8},
+			{"do": "drift", "x": 4040, "y": 350, "zoom": 1.6, "time": 4.2},
+			{"do": "say", "text": "Işıkta gölgen uzar. Uzayan gölgeyi kancasıyla çeker.", "time": 3.8},
+			{"do": "say", "text": "Karanlıkta, senden alacağı bir şey yok.", "time": 3.0},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"market": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 5760, "y": 330, "zoom": 0.95, "time": 2.4},
+			{"do": "say", "text": "Gölge Pazarı.", "time": 2.0},
+			{"do": "drift", "x": 6000, "y": 380, "zoom": 1.4, "time": 6.0},
+			{"do": "say", "text": "Her kavanozda birinin yürüyüşü, birinin dansı.", "time": 3.4},
+			{"do": "say", "text": "Sen bakınca, içlerinden biri el salladı.", "time": 3.0},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"weigher": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 13560, "y": 430, "zoom": 1.05, "time": 1.8},
+			{"do": "cue", "name": "weigher"},
+			{"do": "drift", "x": 13660, "y": 380, "zoom": 1.35, "time": 4.6},
+			{"do": "wait", "time": 1.2},
+			{"do": "say", "text": "Bir gölge daha. Ağır. Çok ağır.", "time": 3.0, "who": "weigher"},
+			{"do": "say", "text": "Kardeşininki tüy gibiydi.", "time": 2.6, "who": "weigher"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"weigher_down": [
+			{"do": "bars", "on": true},
+			{"do": "walk", "who": "player", "to": 13780, "only_beyond": 13800},
+			{"do": "camera", "x": 13600, "y": 430, "zoom": 1.15, "time": 1.6},
+			{"do": "cue", "name": "jars"},
+			{"do": "wait", "time": 1.2},
+			{"do": "say", "text": "Kavanozlar çatladı.", "time": 2.0},
+			{"do": "drift", "x": 13700, "y": 330, "zoom": 0.95, "time": 4.0},
+			{"do": "say", "text": "Gölgeler, sahiplerini aramaya gitti.", "time": 2.8},
+			{"do": "cue", "name": "ramp"},
+			{"do": "wait", "time": 1.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"ending": [
+			{"do": "bars", "on": true},
+			{"do": "walk", "who": "player", "to": 15130, "slow": true},
+			{"do": "camera", "x": 15420, "y": 270, "zoom": 0.9, "time": 3.4},
+			{"do": "cue", "name": "caravan"},
+			{"do": "say", "text": "Kerem!", "time": 1.4, "who": "hero"},
+			{"do": "wait", "time": 1.0},
+			{"do": "drift", "x": 15700, "y": 300, "zoom": 1.6, "time": 3.6},
+			{"do": "cue", "name": "turn"},
+			{"do": "say", "text": "Kerem başını çevirdi.", "time": 1.8},
+			{"do": "say", "text": "Sese baktı. Sana değil.", "time": 2.8},
+			{"do": "wait", "time": 0.6},
+			{"do": "camera", "x": 15190, "y": 310, "zoom": 1.7, "time": 2.8},
+			{"do": "cue", "name": "whisper"},
+			{"do": "say", "text": "Buradayım. Aşağıdayım.", "time": 2.6, "who": "whisper"},
+			{"do": "wait", "time": 0.5},
+			{"do": "say", "text": "Kuyunun dibinden gelen ses, Kerem'in sesiydi.", "time": 3.2},
+			{"do": "fade", "to": 1, "time": 2.8}
+		],
+		"memory_trail_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 840, "facing": 1},
+			{"do": "camera", "x": 900, "y": 405, "zoom": 1.5, "time": 1.3},
+			{"do": "ghost_walk", "to": 980, "time": 2.6},
+			{"do": "ghost_pose", "pose": "kneel"},
+			{"do": "say", "text": "Dizlerinin üstüne düşmüş. Üç gündür uyumamıştı.", "time": 3.2},
+			{"do": "drift", "x": 1000, "y": 380, "zoom": 1.3, "time": 3.0},
+			{"do": "say", "text": "Kaldırıp arabaya koymuşlar. Mal, sağlam gitmeliydi.", "time": 3.4},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_trail_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 960, "facing": 1},
+			{"do": "camera", "x": 1000, "y": 405, "zoom": 1.5, "time": 1.2},
+			{"do": "ghost_walk", "to": 1210, "time": 1.3},
+			{"do": "say", "text": "Kaçtıysa, dönüş izleri nerede?", "time": 2.6},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_scales_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 6320, "facing": 1},
+			{"do": "other", "x": 6410, "facing": -1},
+			{"do": "camera", "x": 6365, "y": 400, "zoom": 1.6, "time": 1.4},
+			{"do": "say", "text": "Bir gölge, bir şişe. Adil bir tartı.", "time": 2.8, "who": "merchant"},
+			{"do": "say", "text": "Kardeşim iyileşince beni arar.", "time": 2.4, "who": "kerem"},
+			{"do": "drift", "x": 6375, "y": 420, "zoom": 2.0, "time": 5.0},
+			{"do": "say", "text": "Arar. Bulur da.", "time": 2.0, "who": "merchant"},
+			{"do": "say", "text": "Ama sen onu tanımazsın.", "time": 2.4, "who": "merchant"},
+			{"do": "wait", "time": 0.5},
+			{"do": "say", "text": "Kerem gülmüş. Şaka sanmış.", "time": 2.6},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_scales_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 6320, "facing": 1},
+			{"do": "camera", "x": 6350, "y": 405, "zoom": 1.5, "time": 1.2},
+			{"do": "say", "text": "Terazi boş sallanıyor.", "time": 2.0},
+			{"do": "say", "text": "Burada eksik olan bir şey var.", "time": 2.4},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_mouth_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 15000, "facing": 1},
+			{"do": "camera", "x": 15060, "y": 320, "zoom": 1.6, "time": 1.3},
+			{"do": "ghost_walk", "to": 15120, "time": 1.8},
+			{"do": "ghost_pose", "pose": "kneel"},
+			{"do": "say", "text": "Kimse itmemiş.", "time": 1.8},
+			{"do": "drift", "x": 15130, "y": 335, "zoom": 2.0, "time": 4.0},
+			{"do": "say", "text": "Aşağıdan birinin sesini duymuş.", "time": 2.4},
+			{"do": "say", "text": "Duyduğu ses, senin sesinmiş.", "time": 2.0},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_mouth_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 15000, "facing": 1},
+			{"do": "camera", "x": 15060, "y": 320, "zoom": 1.5, "time": 1.2},
+			{"do": "ghost_walk", "to": 15120, "time": 1.0},
+			{"do": "say", "text": "O zaman atkısını neden burada bırakmış?", "time": 3.0},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.7},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		]
+	},
+	"hints": {"trail": "Parlayan izler okunur.", "mirror": "Aynaya asanla vur. Işık döner.", "bridge": "Kum, yalnızca ışıkta seni taşır.", "lie": "Bu köprü yalan söylüyor. İzi yeniden oku.", "collector": "Sana bakarken ışığa girme. Arkasını dönünce geç.", "pull": "Gölgeni çekiyor. Karanlığa kaç!", "lock": "Güneş mühürlü kapı, ışık değdikçe açık kalır.", "chain": "Işık, aynadan aynaya da sıçrar.", "fight": "Karanlıkta yıkılmaz. Işığı üstüne çevir.", "decoy": "Kerem'in izi ışıkta durursa, Toplayıcı ona bakar.", "decoy_lie": "Kum figür karanlığa saklandı. İzi yeniden oku.", "slab": "Kuru kabuk seni uzun taşımaz.", "weigher": "Aynaları çevir. Tartıcı ışığa girince vur."}
+}
