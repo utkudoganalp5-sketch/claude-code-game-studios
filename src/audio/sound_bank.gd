@@ -13,8 +13,9 @@ const CUES: Dictionary[StringName, int] = {
 	&"jump": 0, &"land": 0, &"roll": 0, &"hurt": 0, &"death": 0, &"wake": 0, &"thud": 0, &"burn": 0,
 	&"dissolve": 0, &"pull": 0, &"chain": 0, &"stone": 0, &"gate": 0, &"crumble": 0, &"quake": 0,
 	&"jars": 0, &"whisper": 0, &"mirror": 0, &"chime": 0, &"wrong": 0, &"heart": 0,
+	&"bell": 0, &"bell_small": 0, &"forget": 0,
 }
-const LOOP_NAMES: Array[StringName] = [&"wind", &"storm", &"night", &"fire", &"sand", &"music_calm", &"music_night", &"music_danger"]
+const LOOP_NAMES: Array[StringName] = [&"wind", &"storm", &"night", &"fire", &"sand", &"deep", &"village", &"music_calm", &"music_night", &"music_danger"]
 const VOICES := 12
 const SILENT := -60.0
 

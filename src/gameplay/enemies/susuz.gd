@@ -16,6 +16,8 @@ var is_lit: Callable = func(_point: Vector2) -> bool: return false
 ## What it hunts, the nearest first: the hero, or a sand shadow that lures it.
 var targets: Array[Node2D] = []
 
+## In a memory it is still whoever it was, and does no harm.
+var _human: bool = false
 var _heard: bool = false
 var _heard_at: float = 0.0
 var _hit_done: bool = false
@@ -43,13 +45,32 @@ func _ready() -> void:
 
 ## A noise in the world; it hears it when inside the radius.
 func hear(at: Vector2, radius: float) -> void:
-	if global_position.distance_to(at) <= radius:
+	if not _human and global_position.distance_to(at) <= radius:
 		_heard = true
 		_heard_at = at.x
 
 
 func can_be_hit() -> bool:
-	return brain.state != SusuzBrain.State.DISSOLVE
+	return brain.state != SusuzBrain.State.DISSOLVE and not _human
+
+
+## Turns it into the person it was, or back.
+func remember(on: bool) -> void:
+	if on == _human or brain.state == SusuzBrain.State.DISSOLVE:
+		return
+	_human = on
+	_heard = false
+	set_physics_process(not on)
+	set_collision_layer_value(3, not on)
+	rig.kind = SilhouetteRig.Kind.VILLAGER if on else tuning.look
+	rig.glow = 0.0
+	if on:
+		rig.pose = SilhouetteRig.Pose.STAND
+		rig.crouch = 0.0
+		rig.stride = 0.0
+		rig.windup = 0.0
+		rig.swing = -1.0
+	SandBurst.make(self, Vector2(0, -50), Vector2(16, 48), 40)
 
 
 ## A staff blow from a point. Returns whether it hurt: only light lets it.

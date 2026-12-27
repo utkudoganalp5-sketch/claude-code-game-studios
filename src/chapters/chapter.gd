@@ -15,8 +15,10 @@ const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 @export_file("*.json") var data_path: String = "res://assets/data/chapter_1.json"
 ## The trace that wakes the bridge.
 @export var bridge_trace: String = "bridge"
-## 1 when the chapter plays by night.
+## 1 when the chapter plays by night. A chapter may change it as it goes.
 @export var night: float = 0.0
+## 1 at the bottom of a well.
+@export var deep: float = 0.0
 @export var boss_tuning: SusuzTuning
 ## Names its cutscenes and its hint in the chapter's data.
 @export var boss_name: String = "giant"
@@ -84,6 +86,7 @@ func _ready() -> void:
 	cutscenes.sounds = sounds
 	cutscenes.cue_wanted.connect(_on_cue)
 	backdrop.night = night
+	backdrop.deep = deep
 	for slab: CrumbleSlab in _slabs.get_children():
 		slab.hero = player
 		slab.sounded.connect(sounds.play)

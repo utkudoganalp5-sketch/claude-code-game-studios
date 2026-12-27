@@ -2,8 +2,8 @@ class_name Main
 extends Node
 ## The game's root: title, chapters, trace reader, pause and the end card.
 
-const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn")]
-const NAMES: Array[String] = ["Birinci", "İkinci"]
+const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn")]
+const NAMES: Array[String] = ["Birinci", "İkinci", "Üçüncü"]
 const SOUND_LINE := "Üç gündür ateşin vardı."
 const MEMORY: Array[String] = [
 	"Kerem seni görse tanımayacak.", "Kerem bir ses hatırlıyor. Kimin, bilmiyor.",
@@ -36,6 +36,7 @@ func _ready() -> void:
 	%Continue.pressed.connect(start.bind(false))
 	%NewGame.pressed.connect(start.bind(true))
 	%Chapter2.pressed.connect(start_chapter.bind(2))
+	%Chapter3.pressed.connect(start_chapter.bind(3))
 	%NextChapter.pressed.connect(_to_next)
 	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
@@ -61,6 +62,7 @@ func _show_title() -> void:
 	_hud.bars(false)
 	_backdrop.mood = 0.0
 	_backdrop.night = 0.0
+	_backdrop.deep = 0.0
 	_sounds.set_loop(&"wind", -12.0)
 	_sounds.set_loop(&"music_calm", -12.0)
 
@@ -124,15 +126,17 @@ func _process(delta: float) -> void:
 		return
 	var gust := chapter.gust()
 	var mood := _backdrop.mood
-	_sounds.set_loop(&"wind", lerpf(-10.0, -7.0, mood) if chapter.night < 0.5 else -16.0)
-	_sounds.set_loop(&"night", -8.0 if chapter.night > 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"wind", lerpf(-10.0, -7.0, mood) if chapter.night < 0.5 and chapter.deep < 0.5 else -16.0 if chapter.deep < 0.5 else -24.0)
+	_sounds.set_loop(&"night", -8.0 if chapter.night > 0.5 and chapter.deep < 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"deep", -8.0 if chapter.night > 0.5 and chapter.deep > 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"village", -10.0 if chapter.night < 0.5 and chapter.deep > 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"storm", maxf(lerpf(-34.0, -15.0, mood), lerpf(-34.0, -1.0, gust)) if maxf(mood, gust) > 0.05 and chapter.night < 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"fire", chapter.fire_db())
 	var hunted := chapter.is_hunted()
 	_sounds.set_loop(&"music_danger", -8.0 if hunted else SoundBank.SILENT)
 	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 else SoundBank.SILENT)
-	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95), chapter.night), delta)
+	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -194,6 +198,8 @@ func _on_finished(right: int, total: int) -> void:
 	_end.visible = true
 	var next := save.chapter < CHAPTERS.size()
 	(%NextChapter as Button).visible = next
+	if next:
+		(%NextChapter as Button).text = "%s bölüm" % NAMES[save.chapter]
 	save.begin_chapter(save.chapter + 1 if next else save.chapter)
 	save.store()
 

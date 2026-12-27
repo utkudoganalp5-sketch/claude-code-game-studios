@@ -98,13 +98,18 @@ func _run(step: Dictionary) -> void:
 			ghost.reset_scarf()
 			SandBurst.make(ghost, Vector2(0, -35), Vector2(14, 34), 60)
 		"ghost_walk":
-			await _ghost_walk(float(step["to"]), seconds)
+			await _figure_walk(ghost, float(step["to"]), seconds)
+		"other_walk":
+			await _figure_walk(other, float(step["to"]), seconds)
 		"ghost_pose":
 			ghost.pose = POSES[step["pose"]]
 		"other":
 			other.global_position = Vector2(step["x"], player.global_position.y)
 			other.facing = float(step.get("facing", -1.0))
 			other.fade = 0.0
+			other.stride = 0.0
+			other.reset_scarf()
+			memory_wanted.emit(true)
 			other.visible = true
 			create_tween().tween_property(other, "fade", 0.95, 1.0)
 			SandBurst.make(other, Vector2(0, -50), Vector2(20, 50), 70)
@@ -127,17 +132,17 @@ func _walk(to: float, pace: float) -> void:
 	player.script_direction = 0.0
 
 
-func _ghost_walk(to: float, seconds: float) -> void:
-	var from := ghost.global_position.x
+func _figure_walk(who: SilhouetteRig, to: float, seconds: float) -> void:
+	var from := who.global_position.x
 	var time := 0.0
-	ghost.facing = signf(to - from)
+	who.facing = signf(to - from)
 	while time < seconds and not _skip:
 		await get_tree().physics_frame
 		var delta := get_physics_process_delta_time()
 		time += delta
 		var x := lerpf(from, to, clampf(time / seconds, 0.0, 1.0))
-		ghost.phase += absf(x - ghost.global_position.x) / 15.0
-		ghost.stride = move_toward(ghost.stride, clampf(absf(to - from) / seconds / 235.0, 0.45, 1.0), delta * 3.0)
-		ghost.global_position.x = x
-	ghost.global_position.x = to
-	ghost.stride = 0.0
+		who.phase += absf(x - who.global_position.x) / 15.0
+		who.stride = move_toward(who.stride, clampf(absf(to - from) / seconds / 235.0, 0.45, 1.0), delta * 3.0)
+		who.global_position.x = x
+	who.global_position.x = to
+	who.stride = 0.0

@@ -22,6 +22,11 @@ func _draw() -> void:
 		"scales": _scales()
 		"decoy": _decoy()
 		"mouth": _mouth()
+		"hide": _hide()
+		"lesson": _lesson()
+		"storm": _storm()
+		"fall": _fall()
+		"climb": _climb()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -222,3 +227,64 @@ func _mouth() -> void:
 	for i: int in 14:
 		thread.append(Vector2(560 + i * 3.4, 120.0 + sin(i * 0.8) * 8.0))
 	draw_polyline(thread, Color("e0483a"), 6.0, true)
+
+
+func _hide() -> void:
+	for turn: float in [-0.08, 0.05]: # the big one stood here and counted, face to a post
+		for side: float in [-1.0, 1.0]:
+			_foot(Vector2(110, 205 + side * 19), PI + turn, side, 0.95, 0.9)
+	draw_rect(Rect2(-10, 170, 52, 70), Color("3a2a3a"))
+	_steps(Vector2(190, 170), Vector2(400, 80), 5, 9.0, 0.5, 0.65) # small feet, off behind the jar
+	_steps(Vector2(440, 90), Vector2(545, 92), 3, 8.0, 0.5, 0.65)
+	_press(_oval(Vector2(640, 95), Vector2(56, 52)), 0.8)
+	_steps(Vector2(205, 250), Vector2(690, 300), 6, 15.0, 0.92, 0.75) # big ones go looking the wrong way
+
+
+func _lesson() -> void:
+	for i: int in 3: # a row of prints drawn with a stick, each with its sign
+		var at := Vector2(210 + i * 175, 125)
+		_foot(at, -PI * 0.5, 1.0, 1.0, 0.45 + 0.25 * i)
+		_groove([at + Vector2(-46, 62), at + Vector2(46, 62)], 5.0, 0.8)
+		for k: int in i + 1:
+			_groove([at + Vector2(-20 + k * 20, 72), at + Vector2(-20 + k * 20, 88)], 5.0, 0.8)
+	for side: float in [-1.0, 1.0]: # two sat side by side below, one of them small
+		_press(_oval(Vector2(250 + side * 22, 318), Vector2(17, 38), 0.05 * side), 0.8)
+		_press(_oval(Vector2(478 + side * 14, 326), Vector2(10, 23), 0.05 * side), 0.8)
+	_groove([Vector2(330, 268), Vector2(400, 236)], 8.0, 0.9)
+
+
+func _storm() -> void:
+	var way: Array[Vector2] = [Vector2(40, 260), Vector2(255, 125), Vector2(150, 300), Vector2(430, 285), Vector2(330, 110), Vector2(620, 130), Vector2(520, 320)]
+	for i: int in way.size() - 1: # to and fro, each turn fainter under the blown sand
+		_steps(way[i], way[i + 1], 4, 15.0, 0.92, 0.95 - 0.1 * i)
+	for i: int in 9:
+		var y := 30.0 + i * 43.0
+		draw_polyline(PackedVector2Array([Vector2(300 + i * 13, y), Vector2(460, y - 7), Vector2(640, y + 3), Vector2(770, y - 6)]), Color(GROUND.lerp(LIP, 0.35), 0.75), 12.0)
+
+
+func _fall() -> void:
+	_steps(Vector2(60, 212), Vector2(300, 204), 5, 9.0, 0.5, 0.75) # small feet, up to the boards and no further
+	for i: int in 11:
+		var angle := i * TAU / 11.0
+		draw_set_transform(Vector2(500, 200) + Vector2.from_angle(angle) * 152.0, angle)
+		draw_rect(Rect2(-18, -38, 36, 74), Color("5b4a55"))
+		draw_rect(Rect2(-18, -38, 5, 74), Color("8d7a7c"))
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(Vector2(500, 200), 134.0, Color("1a1320"))
+	for i: int in 5: # the lid, broken inward in the middle
+		var y := 112.0 + i * 44.0
+		var gap := 28.0 + 26.0 * (2 - absi(i - 2))
+		draw_colored_polygon([Vector2(376, y - 17), Vector2(500 - gap, y - 17), Vector2(488 - gap, y + 2), Vector2(506 - gap, y + 17), Vector2(376, y + 17)], Color("8a5f3c"))
+		draw_colored_polygon([Vector2(500 + gap, y - 17), Vector2(624, y - 17), Vector2(624, y + 17), Vector2(494 + gap, y + 17), Vector2(512 + gap, y)], Color("8a5f3c"))
+
+
+func _climb() -> void:
+	draw_rect(Rect2(640, 0, 120, 400), Color("4a3b48"))
+	for row: int in 9:
+		draw_line(Vector2(640, row * 46.0), Vector2(760, row * 46.0), Color("2f2433"), 4.0)
+	for side: float in [-1.0, 1.0]: # one pair of feet, pressed twice as deep as a boy weighs
+		_foot(Vector2(590, 200 + side * 24), 0.0, side, 0.95, 1.0)
+	_steps(Vector2(80, 215), Vector2(520, 200), 5, 17.0, 0.95, 1.0)
+	_press(_oval(Vector2(80, 330), Vector2(44, 26), 0.2), 0.55) # where the small one had lain
+	for i: int in 3:
+		_hand(Vector2(672, 95 + i * 100), 1.0 if i % 2 else -1.0)

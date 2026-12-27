@@ -23,6 +23,7 @@ SPEAKER = {
     'kerem': tone(1.24, 1.0, 'aecho=0.95:0.4:70|150:0.2|0.12'),
     'merchant': tone(0.86, 0.94, 'bass=g=3:f=140,aecho=0.95:0.35:60|130:0.16|0.09'),
     'weigher': tone(0.74, 0.88, 'bass=g=4:f=110,aecho=0.9:0.4:70|150:0.2|0.12'),
+    'echo': tone(1.1, 0.92, 'chorus=0.7:0.6:38|55:0.3|0.25:0.3|0.25:2|2.4,aecho=0.9:0.5:210|420:0.26|0.15'),
     'whisper': tone(1.12, 0.88, 'highpass=f=220,aecho=0.85:0.6:180|390|700:0.28|0.2|0.13'),
 }
 for key, (who, text, _scene) in LINES.items():

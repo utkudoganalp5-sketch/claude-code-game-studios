@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Every spoken line of the story has its recording, and every trace a right answer.
 
-const CHAPTERS := ["res://assets/data/chapter_1.json", "res://assets/data/chapter_2.json"]
+const CHAPTERS := ["res://assets/data/chapter_1.json", "res://assets/data/chapter_2.json", "res://assets/data/chapter_3.json"]
 
 
 func _data(path: String) -> Dictionary:

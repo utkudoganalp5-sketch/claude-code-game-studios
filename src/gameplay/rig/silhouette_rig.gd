@@ -4,7 +4,7 @@ extends Node2D
 ## A figure drawn in code from a few pose values: the hero, Kerem, a Susuz or a sand shadow.
 ## The origin is between the feet; it looks right. Its owner sets the pose, it only draws.
 
-enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER }
+enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER, VILLAGER, SAND_CHILD, ECHO }
 enum Pose { STAND, KNEEL, LIE }
 
 const INK := Color("120d1c")
@@ -13,7 +13,7 @@ const RED := Color("e0483a")
 const SAND := Color("ffd58a")
 const SCARF_POINTS := 8
 ## The figures that wear a scarf.
-const SCARVED: Array[Kind] = [Kind.HERO, Kind.KEREM, Kind.SAND_KEREM]
+const SCARVED: Array[Kind] = [Kind.HERO, Kind.KEREM, Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.ECHO]
 
 @export var kind: Kind = Kind.HERO
 @export var facing: float = 1.0
@@ -57,7 +57,12 @@ func reset_scarf() -> void:
 
 
 func height_scale() -> float:
-	return 0.74 if kind == Kind.KEREM or kind == Kind.SAND_KEREM else 1.0
+	match kind:
+		Kind.KEREM, Kind.SAND_KEREM:
+			return 0.74
+		Kind.SAND_CHILD:
+			return 0.55
+	return 1.0
 
 
 func _move_scarf(delta: float) -> void:
@@ -103,13 +108,21 @@ func _draw() -> void:
 		Kind.SAND_KEREM:
 			ink = Color(SAND, 0.9 * fade)
 			accent = Color("ff9d5c", fade)
+		Kind.SAND_CHILD:
+			ink = Color(SAND, 0.9 * fade)
+			accent = TEAL
+		Kind.VILLAGER:
+			accent = Color("8a4a3c")
+		Kind.ECHO:
+			accent = RED
+			ink = INK.lerp(Color("6b3a2c"), glow * 0.7)
 		Kind.SUSUZ, Kind.WEIGHER:
 			ink = INK.lerp(Color("6b3a2c"), glow * 0.7)
 	ink.a *= fade
 	if kind in SCARVED:
 		_draw_scarf(Color(accent, fade))
 	var size := Vector2(signf(facing), 1.0) * height_scale()
-	if kind == Kind.SAND_KEREM: # a dark edge, so sand reads against a golden sky
+	if kind == Kind.SAND_KEREM or kind == Kind.SAND_CHILD: # a dark edge, so sand reads against a golden sky
 		var edge := Color(0.3, 0.12, 0.1, fade)
 		for i: int in 6:
 			draw_set_transform_matrix(Transform2D(0.0, Vector2.from_angle(i * TAU / 6.0) * 2.4) * Transform2D(0.0, Vector2.ZERO).scaled(size))
@@ -120,6 +133,13 @@ func _draw() -> void:
 			_draw_susuz(ink)
 		Kind.MERCHANT, Kind.COLLECTOR:
 			_draw_robed(ink)
+		Kind.ECHO: # the same body again and again, each fainter, as a voice comes back
+			for i: int in [3, 2, 1]:
+				var back := Vector2(-15.0 * i - 7.0 * sin(_clock * 1.7 + i), -3.0 * i)
+				draw_set_transform_matrix(Transform2D(0.0, back * Vector2(signf(facing), 1.0)) * _figure())
+				_draw_susuz(Color(0.22, 0.62, 0.62, (0.34 - 0.08 * i) * fade))
+			draw_set_transform_matrix(_figure())
+			_draw_susuz(ink)
 		Kind.WEIGHER:
 			_draw_susuz(ink)
 			_draw_scales(ink)
@@ -234,6 +254,8 @@ func _draw_susuz(ink: Color) -> void:
 	var tilt := lean + 0.42 + 0.5 * low - 0.5 * windup
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * 46.0
+	if kind == Kind.ECHO:
+		_neck = chest + up * 6.0
 	for i: int in [1, 0]:
 		var foot := Vector2(sin(phase + PI * i) * 30.0 * run + 8.0 - 18.0 * i, -maxf(0.0, cos(phase + PI * i)) * 16.0 * run)
 		_limb_to(hip, foot + Vector2(0, -3), 30.0, -1.0, 9.0, 4.0, ink)

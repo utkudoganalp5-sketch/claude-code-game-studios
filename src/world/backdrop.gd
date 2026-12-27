@@ -14,6 +14,8 @@ const NIGHT: Array[Array] = [
 	[Color("5b7393"), Color("6d5b8c")], [Color("3d4f74"), Color("4b3c6b")],
 	[Color("26304f"), Color("30264c")], [Color("161b33"), Color("1c1631")],
 ]
+## And at the bottom of the well, where the only moon is the well's own mouth.
+const DEEP: Array[Color] = [Color("3d7478"), Color("28545d"), Color("17363f"), Color("0d2028")]
 const REPEAT := 2400.0
 
 var mood: float = 0.0:
@@ -27,6 +29,12 @@ var mood: float = 0.0:
 var night: float = 0.0:
 	set(value):
 		night = value
+		_apply()
+
+## 1 turns the night into the bottom of a well.
+var deep: float = 0.0:
+	set(value):
+		deep = value
 		_apply()
 
 var _dunes: Array[Polygon2D] = []
@@ -67,6 +75,7 @@ func _apply() -> void:
 		return
 	(_sky.material as ShaderMaterial).set_shader_parameter(&"mood", mood)
 	(_sky.material as ShaderMaterial).set_shader_parameter(&"night", night)
+	(_sky.material as ShaderMaterial).set_shader_parameter(&"deep", deep)
 	for i: int in _dunes.size():
 		# self_modulate, not color: color rebuilds the polygon, which WebGL rejects.
-		_dunes[i].self_modulate = (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood), night)
+		_dunes[i].self_modulate = (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood).lerp(DEEP[i], deep), night)

@@ -291,9 +291,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -308.0
 offset_top = 184.0
-offset_right = 150.0
+offset_right = -8.0
+offset_bottom = 248.0
+
+[node name="Chapter3" type="Button" parent="Screen/Title"]
+unique_name_in_owner = true
+text = "3. bölüm: İlk Kuyu"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = 184.0
+offset_right = 308.0
 offset_bottom = 248.0
 
 [node name="SoundTest" type="Button" parent="Screen/Title"]

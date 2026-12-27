@@ -258,6 +258,32 @@ def air():
     write('loops', 'sand', loop(grit, 2.0, 0.5), 0.5)
 
 
-for part in (steps, body, foes, world, air, music):
+
+def well():
+    old = pitch(raw('76405'), 0.72)
+    write('sfx', 'bell', room(edges(mix((0, 1.0, band(old, 60, 6000)), (0, 0.35, band(raw('352632', 0.4, 7.4), 80, 3000) * np.exp(-np.arange(int(7.0 * R)) / R * 0.7))), 0.002, 1.5), 2.6, 0.35), 0.7)
+    small = pitch(raw('76405'), 1.25)
+    write('sfx', 'bell_small', room(edges(mix((0, 1.0, band(small, 150, 8000)), (0, 0.4, band(raw('350707', 0, 1.2), 200, 8000))), 0.002, 0.8), 2.0, 0.3), 0.55)
+    back = room(edges(band(raw('76405'), 60, 3500), 0.002, 0.6), 1.6, 0.4)[:int(1.5 * R)][::-1]
+    write('sfx', 'forget', edges(mix((0, 1.0, back), (1.0, 0.45, band(raw('346695', 0.75), 40, 1200))), 0.05, 0.25), 0.55)
+    n = int(26 * R)
+    t = np.arange(n) / R
+    hum = sum(np.sin(2 * np.pi * f * t + 1.5 * np.sin(2 * np.pi * v * t)) * g for f, v, g in [(55, 1 / 13, 1), (82.5, 1 / 8, 0.5), (110.6, 1 / 26, 0.3)]) * 0.09
+    bed = hum + 0.05 * level(band(rng.standard_normal(n), 60, 420), 1.0)
+    drops = [raw('387904', 0.0, 0.45), raw('387904', 1.95, 2.45), raw('387904', 3.45, 3.95)]
+    at = 0.6
+    while at < 24:
+        drop = room(edges(band(pitch(drops[rng.integers(3)], rng.uniform(0.7, 1.3)), 250, 7000), 0.002, 0.1), 2.2, 0.6)
+        k = int(at * R)
+        m = min(len(drop), n - k)
+        bed[k:k + m] += level(drop, rng.uniform(0.12, 0.4))[:m]
+        at += rng.uniform(0.7, 2.6)
+    write('loops', 'deep', loop(bed, 24, 1.8), 0.5)
+    kids = room(band(raw('422153'), 250, 3200), 1.6, 0.7)
+    birds = longer(band(raw('427369', 0, 11), 1200, 9000), 22, 3.0)
+    write('loops', 'village', loop(mix((0, 0.8, birds[:int(20 * R)]), (1.5, 0.55, kids), (13.0, 0.3, edges(kids[:int(5 * R)], 0.5, 1.0))), 18, 1.8), 0.5)
+
+
+for part in (steps, body, foes, world, air, music, well):
     part()
     print(part.__name__, 'done', flush=True)

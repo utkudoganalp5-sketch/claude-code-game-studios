@@ -10,6 +10,8 @@ signal sounded(cue: StringName)
 ## How far it may travel left and right of where it starts.
 @export var reach: Vector2 = Vector2(0, 400)
 
+## Set by a chapter: nothing can move it now.
+var held: bool = false
 var _home: Vector2
 var _push: float = 0.0
 var _grind: float = 0.0
@@ -31,6 +33,9 @@ func shove(way: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if held:
+		_push = 0.0
+		return
 	velocity.x = _push * speed
 	velocity.y += gravity * delta
 	var before := position.x

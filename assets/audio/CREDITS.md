@@ -1,6 +1,6 @@
 # Audio credits
 
-**Effects** (`sfx/`, and the wind, storm, night, fire and sand loops) are cut and layered by
+**Effects** (`sfx/`, and the wind, storm, night, fire, sand, deep and village loops) are cut and layered by
 `tools/audio/make_sounds.py` from Freesound recordings, taken through the FSD50K dataset.
 Every one is CC0 (public domain), so no credit is owed; it is given here anyway.
 
@@ -42,6 +42,12 @@ Every one is CC0 (public domain), so no credit is owed; it is given here anyway.
 | [45642](https://freesound.org/s/45642/) | whislingwind.WAV | stomachache |
 | [129678](https://freesound.org/s/129678/) | crickets | FreethinkerAnon |
 | [188038](https://freesound.org/s/188038/) | Fire Crackling | AntumDeluge |
+| [76405](https://freesound.org/s/76405/) | Old Church Bell.wav | dsp9000 |
+| [352632](https://freesound.org/s/352632/) | Temple chiming bowl singing bowl.MP3 | macdaddyno1 |
+| [387904](https://freesound.org/s/387904/) | sfx_water_drops.wav | bajko |
+| [422153](https://freesound.org/s/422153/) | 7 - running, children laughing.wav | 14G_Panska_Niklova_Michaela |
+| [427369](https://freesound.org/s/427369/) | birds swarm in bush.wav | Douglas711 |
+| [350707](https://freesound.org/s/350707/) | Cowbell - 01.wav | RP1312 |
 
 **Music** (`loops/music_*`) is written and played by code in `tools/audio/make_sounds.py`.
 

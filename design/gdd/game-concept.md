@@ -60,6 +60,12 @@ ilk Susuz · kervanın konak yeri (iz, Kerem'in pazarlığı) · ağırlık kap�
 (iz, ışıkta duran kum figür onu oyalar) · çöken kabuk ve iki Susuz · tartı avlusu (bölüm sonu: Tartıcı) ·
 kuyu ağzı (iz) · Kerem sese döner.
 
+**3. bölümün durakları:** kuyunun dibi (iz: saklambaç) · ilk çan ve yalnızca anıda duran köprü · eski köy (iz: Kerem'in
+iz okuma dersi), sırayla çalınan iki çan · Susuzların sokağı (kısa çınlama, komşular) · sarnıç (iz, çanı çalan kum Kerem,
+suyla yükselen sal) · anıda itilen, şimdi üstüne çıkılan taş · önce anıdakiler, sonra şimdikiler · güneş köprüsü (iz: kuyuya
+düşüş) · karanlıktaki Susuz · Yankı (bölüm sonu) · duvarın dibi (iz) · verilen söz ve Gömülü Şehir'in kapısı.
+Bölümün anısı, Kerem'in kervana sattığı ilk anıdır: kardeşini fırtınadan önce, izlerinden bulduğu gün.
+
 **Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
 
 ## Player Experience Analysis (MDA Framework)
@@ -96,8 +102,10 @@ NOT enerji veya bekleme (4)
 Asa, yuvarlanma ve ışık. Oyuncu iki darbede ölür, birkaç saniye geriden başlar. Susuz karanlıkta darbeden
 yılmaz; **ışıkta sersemler ve dağılır.** Koşmak ses çıkarır, yavaş yürümek çıkarmaz.
 **Ayna:** asayla vurunca ışığı başka yere çevirir; ışık aynadan aynaya sıçrar.
+**Çan:** asayla vurunca kuyu geçmişi hatırlar. Anıda köprüler, su ve güneş geri gelir, Susuzlar insandır; büyük çan yeniden
+vurulana dek, küçük çan sesi sönene dek sürer. Halka, kalan süreyi gösterir. Kimse duvarın içinde kalmaz.
 Düşmanlar: Susuz (sese gelir) · Toplayıcı (ölmez; yalnızca önündeki, ışıkta duranı görür ve gölgesini çeker) · Tartıcı
-(aynaları geri çevirir) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
+(aynaları geri çevirir) · Yankı (yalnızca anının güneşinde yaralanır, her sersemleyişinde anıyı bitirir) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
 
 ## Visual Identity Anchor
 
@@ -109,9 +117,9 @@ Kayıp kardeş teması ortaktır; fark çöl, renk, iz okuma, kum gölgeler, sav
 
 ## Audio
 
-- **Dublaj:** her ara sahne repliği seslendirilir; anlatıcı, kahraman, Kerem, Kervancı ve Tartıcı ayrı tınıdadır.
+- **Dublaj:** her ara sahne repliği seslendirilir; anlatıcı, kahraman, Kerem, Kervancı, Tartıcı ve Yankı ayrı tınıdadır.
   Şimdilik sentetik ses; yayından önce gerçek oyuncularla değiştirilebilir.
-- **Ortam:** gündüz rüzgâr ve fırtına, gece kum ve cırcır; ateş yaklaştıkça duyulur. Konuşma sürerken hepsi geri çekilir.
+- **Ortam:** gündüz rüzgâr ve fırtına, gece kum ve cırcır; ateş yaklaştıkça duyulur; kuyuda damlalar, anıda kuşlar ve oynayan çocuklar. Konuşma sürerken hepsi geri çekilir.
 - **Müzik:** sakin, gece ve tehlike parçaları; tehlike bir düşman peşindeyken yükselir.
 - Kaynaklar ve lisanslar: `assets/audio/CREDITS.md`.
 

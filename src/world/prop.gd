@@ -3,7 +3,7 @@ class_name WorldProp
 extends Node2D
 ## One piece of scenery, drawn as a silhouette. It never collides.
 
-enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN }
+enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN, HOUSE, RUIN, CITY }
 
 @export var kind: Kind = Kind.TENT:
 	set(value):
@@ -147,6 +147,45 @@ func _draw() -> void:
 			draw_colored_polygon([at + Vector2(-11, -14), at + Vector2(11, -14), at + Vector2(14, 14), at + Vector2(-14, 14)], ink)
 			draw_rect(Rect2(at + Vector2(-7, -9), Vector2(14, 18)), Color(1.0, 0.76, 0.4, flick))
 
+		Kind.HOUSE:
+			draw_rect(Rect2(-130, -176, 260, 182), ink)
+			draw_rect(Rect2(-138, -186, 276, 14), ink)
+			draw_rect(Rect2(40, -262, 98, 90), ink)
+			for i: int in 7: # beam ends
+				draw_rect(Rect2(-120 + i * 38, -166, 10, 10), ink.darkened(0.45))
+			draw_colored_polygon(_arched(Vector2(-60, 4), 48, 104), ink.darkened(0.5))
+			for at: Vector2 in [Vector2(52, -92), Vector2(88, -206)]:
+				draw_colored_polygon(_arched(at, 30, 46), Color(1.0, 0.78, 0.42, 0.85))
+		Kind.RUIN:
+			draw_colored_polygon([Vector2(-138, 6), Vector2(-134, -120), Vector2(-112, -142), Vector2(-88, -96), Vector2(-40, -84), Vector2(-14, -40), Vector2(30, -52), Vector2(58, -20), Vector2(96, -66), Vector2(120, -150), Vector2(138, -138), Vector2(140, 6)], ink)
+			_bar(Vector2(-96, -110), Vector2(-20, -140), 8, 5)
+		Kind.CITY: # towers and domes, sunk to the shoulders, and one door
+			for tower: Array in [[-620, 74, 330], [-430, 100, 240], [-215, 66, 420], [235, 82, 390], [450, 110, 260], [650, 70, 350]]:
+				draw_rect(Rect2(tower[0] - tower[1] * 0.5, -tower[2], tower[1], tower[2] + 20.0), ink)
+				draw_colored_polygon(_dome(Vector2(tower[0], -tower[2]), tower[1] * 0.62), ink)
+			draw_rect(Rect2(-330, -190, 660, 210), ink)
+			draw_colored_polygon(_dome(Vector2(0, -185), 210.0), ink)
+			draw_colored_polygon(_arched(Vector2(0, 10), 120, 178), Color(1.0, 0.72, 0.36, 0.55))
+			draw_colored_polygon(_arched(Vector2(0, 10), 74, 140), Color(1.0, 0.86, 0.6, 0.8))
+			for at: Vector2 in [Vector2(-215, -330), Vector2(235, -300), Vector2(-430, -170), Vector2(450, -190), Vector2(-620, -250), Vector2(650, -270)]:
+				draw_colored_polygon(_arched(at, 14, 26), Color(1.0, 0.76, 0.4, 0.75))
+
+
+## An opening with a round head; at is the middle of its foot.
+func _arched(at: Vector2, wide: float, tall: float) -> PackedVector2Array:
+	var shape := PackedVector2Array([at + Vector2(-wide * 0.5, 0)])
+	for i: int in 11:
+		shape.append(at + Vector2(0, -tall + wide * 0.5) + Vector2.from_angle(PI + i * PI / 10.0) * wide * 0.5)
+	shape.append(at + Vector2(wide * 0.5, 0))
+	return shape
+
+
+func _dome(at: Vector2, radius: float) -> PackedVector2Array:
+	var shape := PackedVector2Array()
+	for i: int in 17:
+		shape.append(at + Vector2.from_angle(PI + i * PI / 16.0) * Vector2(radius, radius * 1.05))
+	shape.insert(9, at + Vector2(0, -radius * 1.4))
+	return shape
 
 ## A jar with somebody's shadow in it, still moving as its owner did.
 func _shadow_jar(at: Vector2, seed_by: int) -> void:
