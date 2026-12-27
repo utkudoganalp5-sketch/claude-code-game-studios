@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>Rüzgârdan Önce</title>
-<meta name="claude:search" content="Çölde geçen, yandan görünümlü siluet macera oyununun oynanabilir birinci bölümü. Oyuncu kumdaki izleri süpürüp okur, ışıkta katılaşan kum figürleri kullanır ve az ama tehlikeli düşmanla dövüşür. Sinematik platform oyunu, dokunmatik.">
+<html lang="en"><head><meta charset="utf-8"><title>Before the Wind</title>
+<meta name="claude:search" content="A playable side-view adventure set in a desert. Read footprints in the sand, wake sand figures that turn solid in light, and face a few dangerous enemies while searching for a lost brother. Cinematic platformer with voice acting, three chapters, touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#120d1c;color:#ffe9c9;font:18px/1.4 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -12,8 +12,8 @@ canvas{position:fixed;inset:0;display:block;outline:0;touch-action:none}
 @media(orientation:portrait) and (max-width:1100px){#turn{display:grid}}
 </style></head><body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="wait"><h1>Rüzgârdan Önce</h1><div id="bar"><i></i></div><div id="say">Yükleniyor</div></div>
-<div id="turn">Oynamak için cihazını yan çevir.</div>
+<div id="wait"><h1>Before the Wind</h1><div id="bar"><i></i></div><div id="say">Loading</div></div>
+<div id="turn">Turn your device sideways to play.</div>
 <script>{
 // An iPad on silent mutes web audio unless the page says it plays media. Older ones learn it
 // from a silent media element. Safari also wants a finished tap before it lets sound start.
@@ -37,7 +37,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? quiet.paus
 <script>{
 const sizes = __SIZES__, got = {}, bar = document.querySelector('#bar i'), say = document.getElementById('say');
 const total = Object.values(sizes).reduce((a, s) => a + s[1], 0), plain = window.fetch.bind(window);
-const fail = e => { console.error(e); say.textContent = 'Oyun açılamadı: ' + (e && e.message || e); };
+const fail = e => { console.error(e); say.textContent = 'The game could not start: ' + (e && e.message || e); };
 // The engine asks for index.wasm and index.pck; both are stored gzipped and unpacked here.
 window.fetch = async (what, how) => {
   const name = String(what.url || what).split('/').pop().split('?')[0];
@@ -48,7 +48,7 @@ window.fetch = async (what, how) => {
     got[name] = (got[name] || 0) + part.length;
     const share = Object.values(got).reduce((a, b) => a + b, 0) / total;
     bar.style.width = Math.min(100, share * 100) + '%';
-    if (share > .995) say.textContent = 'Hazırlanıyor';
+    if (share > .995) say.textContent = 'Getting ready';
     out.enqueue(part);
   } });
   const type = name.endsWith('wasm') ? 'application/wasm' : 'application/octet-stream';

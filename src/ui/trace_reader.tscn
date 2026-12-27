@@ -146,7 +146,7 @@ theme_override_font_sizes/font_size = 22
 
 [node name="Close" type="Button" parent="."]
 unique_name_in_owner = true
-text = "Vazgeç"
+text = "Leave it"
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -170.0

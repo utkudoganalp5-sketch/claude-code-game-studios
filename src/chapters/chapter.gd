@@ -168,6 +168,7 @@ func _refresh_targets() -> void:
 func _physics_process(_delta: float) -> void:
 	var x := player.global_position.x
 	backdrop.mood = smoothstep(storm_from, storm_to, x)
+	SilhouetteRig.rim = Color("ffb870").lerp(Color("ff7a4a"), backdrop.mood).lerp(Color("8fb4e8").lerp(Color("78d6cc"), deep), night)
 	if _dying or _ending or cutscenes.playing:
 		return
 	if player.global_position.y > fall_y:

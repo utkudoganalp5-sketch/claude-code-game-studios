@@ -50,7 +50,7 @@ func open(data: TraceData) -> void:
 	sand.set_shader_parameter(&"swept", _texture)
 	sand.set_shader_parameter(&"trace", _viewport.get_texture())
 	_known = false
-	_title.text = "Kumu parmağınla süpür"
+	_title.text = "Sweep the sand with your finger"
 	for i: int in _options.get_child_count():
 		(_options.get_child(i) as Button).text = data.options[i]
 	_options.modulate.a = 0.0
@@ -67,7 +67,7 @@ func sweep(from: Vector2, to: Vector2) -> void:
 	_dirty = true
 	if not _known and mask.bare_share(trace.marks) >= NEEDED:
 		_known = true
-		_title.text = "Burada ne olmuş?"
+		_title.text = "What happened here?"
 		_set_options(true)
 		create_tween().tween_property(_options, "modulate:a", 1.0, 0.35)
 

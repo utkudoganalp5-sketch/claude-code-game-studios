@@ -1,4 +1,4 @@
-# Game Concept: Rüzgârdan Önce
+# Game Concept: Before the Wind (Rüzgârdan Önce)
 
 *Created: 2026-12-27 · Rewritten: 2026-12-27 (long-form direction; the short concept is in git at 856b227)*
 *Status: Approved by the user; (tahmin) marks an estimate*
@@ -6,6 +6,9 @@
 **Kullanıcının sözleri:** "ana karakterimizi hareket ettirdiğimiz kötülerle savaşıp bir yandan gizemleri
 çözüp ara sahnelerle tam bir akış sağlayan uzun bir hikayeli oyun" · örnek: LIMBO · "özgün ve güzel" ·
 "Godot olsun ama iyi kullan"
+
+**Dil:** oyun dünya için İngilizcedir. Bu belge Türkçe kalır; oyundaki adlar: Kerem = Eli, Susuz = Husk,
+Toplayıcı = Collector, Tartıcı = Weigher, Yankı = Echo, Gölge Kervanı = Shadow Caravan, Gölge Pazarı = Shadow Market.
 
 ---
 
@@ -117,6 +120,8 @@ Kayıp kardeş teması ortaktır; fark çöl, renk, iz okuma, kum gölgeler, sav
 
 ## Audio
 
+- **Yüzler:** ara sahnede konuşan kişi ekranın kenarında yakından, üç boyutlu görünür: kahraman solda, karşısındaki
+  sağda. Dudaklar kaydın seslerini izler. Yankı'nın yüzü Eli'nindir ama içi boştur; Husk, Toplayıcı ve Tartıcı yüzsüzdür.
 - **Dublaj:** her ara sahne repliği seslendirilir; anlatıcı, kahraman, Kerem, Kervancı, Tartıcı ve Yankı ayrı tınıdadır.
   Şimdilik sentetik ses; yayından önce gerçek oyuncularla değiştirilebilir.
 - **Ortam:** gündüz rüzgâr ve fırtına, gece kum ve cırcır; ateş yaklaştıkça duyulur; kuyuda damlalar, anıda kuşlar ve oynayan çocuklar. Konuşma sürerken hepsi geri çekilir.

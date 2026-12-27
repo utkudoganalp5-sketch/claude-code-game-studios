@@ -3,11 +3,11 @@ extends Node
 ## The game's root: title, chapters, trace reader, pause and the end card.
 
 const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn")]
-const NAMES: Array[String] = ["Birinci", "İkinci", "Üçüncü"]
-const SOUND_LINE := "Üç gündür ateşin vardı."
+const NAMES: Array[String] = ["One", "Two", "Three"]
+const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
-	"Kerem seni görse tanımayacak.", "Kerem bir ses hatırlıyor. Kimin, bilmiyor.",
-	"Kerem yüzünü hatırlıyor. Adını değil.", "Kerem seni hatırlıyor. Şimdilik.",
+	"If Eli saw you now, he wouldn't know you.", "Eli remembers a voice. He can't say whose.",
+	"Eli remembers your face. Not your name.", "Eli remembers you. For now.",
 ]
 
 var save := SaveStore.new()
@@ -86,6 +86,7 @@ func start(fresh: bool) -> void:
 	chapter.player.health_changed.connect(func(now: int, full: int) -> void: _hud.wound(1.0 - now / float(full)))
 	chapter.cutscenes.bars_wanted.connect(_on_bars)
 	chapter.cutscenes.line_wanted.connect(_hud.say)
+	chapter.cutscenes.speaker_wanted.connect(%CloseUp.show_line)
 	chapter.cutscenes.fade_wanted.connect(_hud.fade)
 	chapter.cutscenes.memory_wanted.connect(_hud.memory)
 	_pause_button.visible = true
@@ -115,9 +116,9 @@ func _clear_chapter() -> void:
 
 
 func _test_sound() -> void:
-	_sounds.play(&"chime")
+	_sounds.play(&"chime", -9.0)
 	_sounds.speak(SOUND_LINE)
-	(%Sub as Label).text = "Duymuyorsan: sesi aç, iPad'in sessiz modunu kapat."
+	(%Sub as Label).text = "Can't hear it? Turn the volume up and silent mode off."
 
 
 func _process(delta: float) -> void:
@@ -159,7 +160,7 @@ func _set_paused(on: bool) -> void:
 func _toggle_sound() -> void:
 	var off := not AudioServer.is_bus_mute(0)
 	AudioServer.set_bus_mute(0, off)
-	(%Sound as Button).text = "Ses: kapalı" if off else "Ses: açık"
+	(%Sound as Button).text = "Sound: off" if off else "Sound: on"
 
 
 func _on_trace_wanted(trace: TraceData) -> void:
@@ -194,12 +195,12 @@ func _on_finished(right: int, total: int) -> void:
 	_pause_button.visible = false
 	_sounds.play(&"heart")
 	(%Memory as Label).text = MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]
-	(%EndName as Label).text = "%s bölümün sonu" % NAMES[save.chapter - 1]
+	(%EndName as Label).text = "End of Chapter %s" % NAMES[save.chapter - 1]
 	_end.visible = true
 	var next := save.chapter < CHAPTERS.size()
 	(%NextChapter as Button).visible = next
 	if next:
-		(%NextChapter as Button).text = "%s bölüm" % NAMES[save.chapter]
+		(%NextChapter as Button).text = "Chapter %s" % NAMES[save.chapter]
 	save.begin_chapter(save.chapter + 1 if next else save.chapter)
 	save.store()
 

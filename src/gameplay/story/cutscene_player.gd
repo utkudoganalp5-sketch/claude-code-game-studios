@@ -5,6 +5,8 @@ extends Node
 
 signal bars_wanted(on: bool)
 signal line_wanted(text: String, seconds: float)
+## Whoever says the line is seen close. mood may be empty.
+signal speaker_wanted(who: String, text: String, mood: String)
 signal fade_wanted(to: float, seconds: float)
 signal cue_wanted(cue: String)
 ## A memory opens or closes: the screen warms.
@@ -43,6 +45,7 @@ func play(steps: Array) -> void:
 	for step: Dictionary in steps:
 		await _run(step)
 	line_wanted.emit("", 0.0)
+	speaker_wanted.emit("", "", "")
 	player.script_direction = 0.0
 	player.rig.pose = SilhouetteRig.Pose.STAND
 	player.go(Player.State.FREE)
@@ -78,6 +81,8 @@ func _run(step: Dictionary) -> void:
 			if not _skip:
 				seconds = maxf(seconds, sounds.speak(step["text"]) + BREATH)
 			line_wanted.emit(step["text"], seconds)
+			if not _skip:
+				speaker_wanted.emit(step.get("who", "narrator"), step["text"], step.get("mood", ""))
 			await _wait(seconds)
 		"wait":
 			await _wait(seconds)

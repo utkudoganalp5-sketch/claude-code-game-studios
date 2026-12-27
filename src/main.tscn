@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="e5"]
 [ext_resource type="Script" path="res://src/ui/touch_controls.gd" id="e6"]
 [ext_resource type="PackedScene" path="res://src/ui/trace_reader.tscn" id="e7"]
+[ext_resource type="Script" path="res://src/ui/close_up.gd" id="e10"]
+[ext_resource type="Shader" path="res://assets/shaders/close_up.gdshader" id="e11"]
+
+[sub_resource type="ShaderMaterial" id="s9"]
+shader = ExtResource("e11")
 
 [sub_resource type="StyleBoxFlat" id="s1"]
 bg_color = Color(0.07, 0.05, 0.11, 0.72)
@@ -147,6 +152,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="CloseUp" type="TextureRect" parent="Screen/Hud"]
+unique_name_in_owner = true
+material = SubResource("s9")
+script = ExtResource("e10")
+
 [node name="TopBar" type="ColorRect" parent="Screen/Hud"]
 unique_name_in_owner = true
 mouse_filter = 2
@@ -205,7 +215,7 @@ offset_bottom = 78.0
 [node name="Skip" type="Button" parent="Screen"]
 unique_name_in_owner = true
 theme = SubResource("s4")
-text = "Atla"
+text = "Skip"
 focus_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -229,7 +239,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Name" type="Label" parent="Screen/Title"]
-text = "Rüzgârdan Önce"
+text = "Before the Wind"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 78
 anchors_preset = 8
@@ -244,7 +254,7 @@ offset_bottom = -80.0
 
 [node name="Sub" type="Label" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "Bir iz sürme hikâyesi"
+text = "A story told in footprints"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 26
 anchors_preset = 8
@@ -259,7 +269,7 @@ offset_bottom = -36.0
 
 [node name="Continue" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "Devam et"
+text = "Continue"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -272,7 +282,7 @@ offset_bottom = 88.0
 
 [node name="NewGame" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "Yeni oyun"
+text = "New game"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -285,7 +295,7 @@ offset_bottom = 168.0
 
 [node name="Chapter2" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "2. bölüm: Kervan Yolu"
+text = "2: The Caravan Road"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -298,7 +308,7 @@ offset_bottom = 248.0
 
 [node name="Chapter3" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "3. bölüm: İlk Kuyu"
+text = "3: The First Well"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -311,7 +321,7 @@ offset_bottom = 248.0
 
 [node name="SoundTest" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "Sesi dene"
+text = "Test sound"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -342,7 +352,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Name" type="Label" parent="Screen/Pause"]
-text = "Durdu"
+text = "Paused"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 46
 anchors_preset = 8
@@ -357,7 +367,7 @@ offset_bottom = -120.0
 
 [node name="Resume" type="Button" parent="Screen/Pause"]
 unique_name_in_owner = true
-text = "Devam et"
+text = "Continue"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -370,7 +380,7 @@ offset_bottom = -26.0
 
 [node name="Sound" type="Button" parent="Screen/Pause"]
 unique_name_in_owner = true
-text = "Ses: açık"
+text = "Sound: on"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -383,7 +393,7 @@ offset_bottom = 54.0
 
 [node name="ToTitle" type="Button" parent="Screen/Pause"]
 unique_name_in_owner = true
-text = "Ana menü"
+text = "Main menu"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -415,7 +425,7 @@ grow_vertical = 2
 
 [node name="EndName" type="Label" parent="Screen/End"]
 unique_name_in_owner = true
-text = "Birinci bölümün sonu"
+text = "End of Chapter One"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 44
 anchors_preset = 8
@@ -444,7 +454,7 @@ offset_bottom = 0.0
 
 [node name="Again" type="Button" parent="Screen/End"]
 unique_name_in_owner = true
-text = "Ana menü"
+text = "Main menu"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -457,7 +467,7 @@ offset_bottom = 114.0
 
 [node name="NextChapter" type="Button" parent="Screen/End"]
 unique_name_in_owner = true
-text = "İkinci bölüm"
+text = "Chapter Two"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5

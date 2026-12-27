@@ -31,12 +31,15 @@ var glow: float = 0.0        ## light burning through a Susuz, 0..1
 var fade: float = 1.0        ## 1 whole, 0 gone; it crumbles upward
 var has_staff: bool = true
 var wind: float = 1.0
+## The light behind every figure; the chapter sets it as day and night change.
+static var rim: Color = Color("ffb870")
 
 var _scarf: PackedVector2Array = PackedVector2Array()
 var _scarf_old: PackedVector2Array = PackedVector2Array()
 var _clock: float = 0.0
 var _limb := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 var _neck := Vector2(0, -80)
+var _lit_pass: bool = false
 
 
 func _process(delta: float) -> void:
@@ -127,7 +130,17 @@ func _draw() -> void:
 		for i: int in 6:
 			draw_set_transform_matrix(Transform2D(0.0, Vector2.from_angle(i * TAU / 6.0) * 2.4) * Transform2D(0.0, Vector2.ZERO).scaled(size))
 			_draw_person(edge, edge)
-	draw_set_transform_matrix(Transform2D(0.0, Vector2.ZERO).scaled(size) * _body_transform())
+	if kind not in [Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.ECHO]: # light catches the side turned to the sun
+		draw_set_transform_matrix(Transform2D(0.0, Vector2(-1.7, -1.3)) * _figure())
+		_lit_pass = true
+		_draw_kind(Color(rim, 0.85 * fade), Color(rim, 0.85 * fade))
+		_lit_pass = false
+	draw_set_transform_matrix(_figure())
+	_draw_kind(ink, Color(accent, fade))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_kind(ink: Color, accent: Color) -> void:
 	match kind:
 		Kind.SUSUZ:
 			_draw_susuz(ink)
@@ -144,8 +157,7 @@ func _draw() -> void:
 			_draw_susuz(ink)
 			_draw_scales(ink)
 		_:
-			_draw_person(ink, Color(accent, fade))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+			_draw_person(ink, accent)
 
 
 ## A limb of two bones from a to b, its joint bent towards the side given by bend.
@@ -200,8 +212,21 @@ func _draw_person(ink: Color, accent: Color) -> void:
 	draw_circle(head, 10.2, ink)
 	draw_colored_polygon([head + Vector2(-9, -5), head + Vector2(-2, -12.5), head + Vector2(8, -9), head + Vector2(11, -3), head + Vector2(13.5, 2.5), head + Vector2(9.5, 4), head + Vector2(6, 10), head + Vector2(-7, 9)], ink)
 	draw_colored_polygon([head + Vector2(-8, -7), head + Vector2(-15, -3), head + Vector2(-12, 2), head + Vector2(-8, 3)], ink) # the knot of the head wrap
+	if not _lit_pass and kind in [Kind.HERO, Kind.KEREM, Kind.VILLAGER]:
+		_draw_features(head, chest, hip)
 	_taper(_neck + back * 6.0, _neck - back * 6.5, 8.0, 7.0, accent)
 	_draw_arms(ink, chest, run, low)
+
+
+## What shows when the camera comes near: a face under the wrap, a belt, a fold of cloth.
+func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
+	var skin := Color(0.5, 0.29, 0.2, fade)
+	draw_colored_polygon([head + Vector2(3.5, -4), head + Vector2(10.4, -3), head + Vector2(12.4, 1.8), head + Vector2(9.6, 3.2), head + Vector2(8.6, 6.6), head + Vector2(3.0, 6.2), head + Vector2(1.4, 1)], skin)
+	draw_line(head + Vector2(5.6, -0.6), head + Vector2(8.6, -0.8), Color(0.08, 0.04, 0.07, fade), 1.7)
+	draw_line(head + Vector2(7.0, 4.4), head + Vector2(9.0, 4.2), Color(0.3, 0.13, 0.12, fade), 1.0)
+	var cloth := Color(0.2, 0.14, 0.27, fade)
+	draw_colored_polygon([chest + Vector2(1, 0), chest + Vector2(6.5, 1), chest + Vector2(7.5, 9), hip + Vector2(6, 2), hip + Vector2(1, 1)], cloth)
+	draw_line(hip + Vector2(-9, -1), hip + Vector2(8, 2), Color(0.42, 0.26, 0.16, fade), 3.0)
 
 
 func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
@@ -267,7 +292,8 @@ func _draw_susuz(ink: Color) -> void:
 		draw_colored_polygon([root + Vector2(0, -6), root + Vector2(5, 6), root + Vector2(-15 - blow - i * 2.0, 26 + i * 3.0)], ink)
 	var head := chest + up * 14.0 + Vector2(9, 5)
 	draw_colored_polygon([head + Vector2(-12, 3), head + Vector2(-11, -9), head + Vector2(-1, -15), head + Vector2(10, -9), head + Vector2(17, 3), head + Vector2(11, 13), head + Vector2(2, 9), head + Vector2(-6, 12)], ink)
-	draw_line(head + Vector2(5, -1), head + Vector2(12, 2), Color(1.0, 0.72, 0.4, fade * (0.55 + 0.45 * windup)), 3.0) # one slit where eyes were
+	if not _lit_pass:
+		draw_line(head + Vector2(5, -1), head + Vector2(12, 2), Color(1.0, 0.72, 0.4, fade * (0.55 + 0.45 * windup)), 3.0) # one slit where eyes were
 	var raise := windup * (1.0 - ease(clampf(swing, 0.0, 1.0), 0.4))
 	for i: int in [1, 0]:
 		var hang := chest + Vector2(20.0 - 9.0 * i + sin(phase + PI * i) * 14.0 * run, 58.0 - 30.0 * low)
@@ -280,7 +306,7 @@ func _draw_susuz(ink: Color) -> void:
 		var out := (hand - chest).normalized()
 		for claw: float in [-0.45, 0.0, 0.45]:
 			draw_line(hand, hand + out.rotated(claw) * 13.0, ink, 2.6, true)
-	if glow > 0.02: # the light burns out through the cracks
+	if glow > 0.02 and not _lit_pass: # the light burns out through the cracks
 		var fire := Color(1.0, 0.75, 0.35, glow * fade)
 		draw_polyline([chest + Vector2(-5, -3), chest + Vector2(3, 5), chest + Vector2(-2, 13), hip + Vector2(1, -8)], fire, 2.6, true)
 		draw_polyline([chest + Vector2(8, -2), chest + Vector2(3, 5)], fire, 2.0, true)

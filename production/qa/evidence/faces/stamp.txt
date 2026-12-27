@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/ui/close_up.gd e8d085b8097d5fa32e73880e08be15018c9fa5ee
+Reviewed-Content-Hash: src/ui/face.gd 8af77fcd7cb5b3c5a95d6a0b7331b803b8173ffc
+Reviewed-Content-Hash: assets/shaders/face.gdshader 1e2918c9e2dbbd382e6bc5e6202ff45d2ac7928e
