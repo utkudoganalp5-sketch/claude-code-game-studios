@@ -1,0 +1,93 @@
+class_name SusuzBrain
+extends RefCounted
+## What a Susuz decides, apart from how it moves or looks, so it can be tested alone.
+## Usage: brain.tick(delta, heard, distance, lit) each physics step, then read brain.state.
+
+signal changed(from: State, to: State)
+
+enum State { DORMANT, SEARCH, CHASE, WINDUP, STRIKE, RECOVER, STAGGER, DISSOLVE }
+
+## The only moves allowed between states.
+const TRANSITIONS: Dictionary = {
+	State.DORMANT: [State.SEARCH, State.CHASE, State.STAGGER, State.DISSOLVE],
+	State.SEARCH: [State.DORMANT, State.CHASE, State.STAGGER, State.DISSOLVE],
+	State.CHASE: [State.SEARCH, State.WINDUP, State.STAGGER, State.DISSOLVE],
+	State.WINDUP: [State.STRIKE, State.STAGGER, State.DISSOLVE],
+	State.STRIKE: [State.RECOVER, State.STAGGER, State.DISSOLVE],
+	State.RECOVER: [State.CHASE, State.SEARCH, State.STAGGER, State.DISSOLVE],
+	State.STAGGER: [State.CHASE, State.DISSOLVE],
+	State.DISSOLVE: [],
+}
+
+var state: State = State.DORMANT
+var time_in_state: float = 0.0
+var health: int
+var _tuning: SusuzTuning
+
+
+func _init(tuning: SusuzTuning) -> void:
+	_tuning = tuning
+	health = tuning.health
+
+
+## Moves to a state if the table allows it. Returns whether it did.
+func go(to: State) -> bool:
+	if to not in TRANSITIONS[state]:
+		return false
+	var from := state
+	state = to
+	time_in_state = 0.0
+	changed.emit(from, to)
+	return true
+
+
+## heard: a noise reached it. distance: to its target, INF with none.
+func tick(delta: float, heard: bool, distance: float) -> void:
+	time_in_state += delta
+	var sees := distance <= _tuning.sight_range
+	match state:
+		State.DORMANT:
+			if heard:
+				go(State.SEARCH)
+		State.SEARCH:
+			if sees:
+				go(State.CHASE)
+			elif heard:
+				time_in_state = 0.0
+			elif time_in_state >= _tuning.search_time:
+				go(State.DORMANT)
+		State.CHASE:
+			if distance <= _tuning.strike_range:
+				go(State.WINDUP)
+			elif distance > _tuning.lose_range:
+				go(State.SEARCH)
+		State.WINDUP:
+			if time_in_state >= _tuning.windup_time:
+				go(State.STRIKE)
+		State.STRIKE:
+			if time_in_state >= _tuning.strike_time:
+				go(State.RECOVER)
+		State.RECOVER:
+			if time_in_state >= _tuning.recover_time:
+				go(State.CHASE if distance <= _tuning.lose_range else State.SEARCH)
+		State.STAGGER:
+			if time_in_state >= _tuning.stagger_time:
+				go(State.CHASE)
+
+
+## A staff blow. Only light lets it hurt: returns true when it did.
+func take_hit(lit: bool) -> bool:
+	if state == State.DISSOLVE:
+		return false
+	if not lit:
+		if state == State.DORMANT or state == State.SEARCH:
+			go(State.CHASE)
+		return false
+	health -= 1
+	if health <= 0:
+		go(State.DISSOLVE)
+	elif state == State.STAGGER:
+		time_in_state = 0.0
+	else:
+		go(State.STAGGER)
+	return true

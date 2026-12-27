@@ -1,0 +1,59 @@
+extends GdUnitTestSuite
+## The Susuz's decisions. Design: game-concept.md, Combat.
+
+const STEP := 0.05
+
+var _tuning: SusuzTuning
+var _brain: SusuzBrain
+
+
+func before_test() -> void:
+	_tuning = SusuzTuning.new()
+	_brain = SusuzBrain.new(_tuning)
+
+
+func _run(seconds: float, heard: bool, distance: float) -> void:
+	for i: int in ceili(seconds / STEP) + 1:
+		_brain.tick(STEP, heard, distance)
+
+
+func test_dormant_quiet_hero_close_by_stays_dormant() -> void:
+	_run(5.0, false, 10.0)
+	assert_int(_brain.state).is_equal(SusuzBrain.State.DORMANT)
+
+
+func test_dormant_noise_starts_search() -> void:
+	_brain.tick(STEP, true, INF)
+	assert_int(_brain.state).is_equal(SusuzBrain.State.SEARCH)
+
+
+func test_search_nothing_found_goes_dormant_again() -> void:
+	_brain.tick(STEP, true, INF)
+	_run(_tuning.search_time, false, INF)
+	assert_int(_brain.state).is_equal(SusuzBrain.State.DORMANT)
+
+
+func test_chase_in_reach_strikes_after_windup() -> void:
+	_brain.go(SusuzBrain.State.CHASE)
+	_brain.tick(STEP, false, _tuning.strike_range)
+	assert_int(_brain.state).is_equal(SusuzBrain.State.WINDUP)
+	_run(_tuning.windup_time, false, _tuning.strike_range)
+	assert_int(_brain.state).is_equal(SusuzBrain.State.STRIKE)
+
+
+func test_hit_in_dark_never_hurts() -> void:
+	for i: int in 10:
+		assert_bool(_brain.take_hit(false)).is_false()
+	assert_int(_brain.health).is_equal(_tuning.health)
+
+
+func test_hits_in_light_dissolve_at_zero_health() -> void:
+	for i: int in _tuning.health:
+		assert_bool(_brain.take_hit(true)).is_true()
+	assert_int(_brain.state).is_equal(SusuzBrain.State.DISSOLVE)
+	assert_bool(_brain.take_hit(true)).is_false()
+
+
+func test_dissolved_allows_no_further_move() -> void:
+	_brain.go(SusuzBrain.State.DISSOLVE)
+	assert_bool(_brain.go(SusuzBrain.State.CHASE)).is_false()

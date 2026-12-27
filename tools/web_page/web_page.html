@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Rüzgârdan Önce</title>
+<meta name="claude:search" content="Çölde geçen, yandan görünümlü siluet macera oyununun oynanabilir birinci bölümü. Oyuncu kumdaki izleri süpürüp okur, ışıkta katılaşan kum figürleri kullanır ve az ama tehlikeli düşmanla dövüşür. Sinematik platform oyunu, dokunmatik.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#120d1c;color:#ffe9c9;font:18px/1.4 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;outline:0;touch-action:none}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;background:linear-gradient(#30295f,#b86b73 45%,#ffc473 70%,#3a2546 70.2%,#120d1c)}
+#wait h1{margin:0;font-size:clamp(34px,7vw,64px);line-height:1.05;font-weight:600;text-shadow:0 2px 12px #120d1c}
+#bar{width:min(320px,70vw);height:6px;border-radius:3px;background:#120d1c99;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffe0a4}
+#turn{display:none;position:fixed;inset:0;place-content:center;text-align:center;background:#120d1cf2;padding:24px;font-size:22px}
+@media(orientation:portrait) and (max-width:1100px){#turn{display:grid}}
+</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="wait"><h1>Rüzgârdan Önce</h1><div id="bar"><i></i></div><div id="say">Yükleniyor</div></div>
+<div id="turn">Oynamak için cihazını yan çevir.</div>
+<script src="index.js"></script>
+<script>{
+const sizes = __SIZES__, got = {}, bar = document.querySelector('#bar i'), say = document.getElementById('say');
+const total = Object.values(sizes).reduce((a, s) => a + s[1], 0), plain = window.fetch.bind(window);
+const fail = e => { console.error(e); say.textContent = 'Oyun açılamadı: ' + (e && e.message || e); };
+// The engine asks for index.wasm and index.pck; both are stored gzipped and unpacked here.
+window.fetch = async (what, how) => {
+  const name = String(what.url || what).split('/').pop().split('?')[0];
+  if (!sizes[name]) return plain(what, how);
+  const reply = await plain(name.replace('.', '-') + '.bin');
+  if (!reply.ok) throw new Error(name + ' ' + reply.status);
+  const count = new TransformStream({ transform(part, out) {
+    got[name] = (got[name] || 0) + part.length;
+    const share = Object.values(got).reduce((a, b) => a + b, 0) / total;
+    bar.style.width = Math.min(100, share * 100) + '%';
+    if (share > .995) say.textContent = 'Hazırlanıyor';
+    out.enqueue(part);
+  } });
+  const type = name.endsWith('wasm') ? 'application/wasm' : 'application/octet-stream';
+  return new Response(reply.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+};
+try {
+  const engine = new Engine({ canvas: document.getElementById('canvas'), executable: 'index', mainPack: 'index.pck', canvasResizePolicy: 2, focusCanvas: true, args: [], experimentalVK: false,
+    fileSizes: { 'index.wasm': sizes['index.wasm'][0], 'index.pck': sizes['index.pck'][0] } });
+  engine.startGame().then(() => document.getElementById('wait').remove(), fail);
+} catch (e) { fail(e); }
+}</script></body></html>

@@ -1,288 +1,128 @@
 # Game Concept: Rüzgârdan Önce
 
-*Created: 2026-12-27*
-*Status: Draft*
+*Created: 2026-12-27 · Rewritten: 2026-12-27 (long-form direction; the short concept is in git at 856b227)*
+*Status: Approved by the user; (tahmin) marks an estimate*
 
-> *(tahmin)* işaretli kısımlar kullanıcı tarafından söylenmedi, öneri olarak yazıldı.
-> Bölüm başlıkları, stüdyo araçları okuyabilsin diye İngilizce bırakıldı.
-
-**Kullanıcının kendi sözleri:** "Çöl ortamı dramatik bir hikaye akışı olan hikayesi bir mobil oyun
-App Store için" · "Kayıp birini aramak, savaş olmasın"
+**Kullanıcının sözleri:** "ana karakterimizi hareket ettirdiğimiz kötülerle savaşıp bir yandan gizemleri
+çözüp ara sahnelerle tam bir akış sağlayan uzun bir hikayeli oyun" · örnek: LIMBO · "özgün ve güzel" ·
+"Godot olsun ama iyi kullan"
 
 ---
 
 ## Elevator Pitch
 
-> Çölde kaybolan kardeşinin ayak izlerini okuyarak onu aradığın kısa bir hikâye oyunu. Rüzgâr izleri
-> siliyor: hepsine yetişemezsin ve kaçırdıkların onun hikâyesinden eksilir.
-
----
+> Kardeşinin izlerini gömülü bir şehre kadar sürüyorsun. Okuduğun her iz kumdan bir gölgeye dönüşüyor:
+> köprün, yemin ve tek müttefikin. Ama yalnızca ışıkta ayakta kalıyor.
 
 ## Core Identity
 
 | Aspect | Detail |
 | ---- | ---- |
-| **Genre** | Hikâye odaklı keşif, hafif dedektiflik/bulmaca |
-| **Platform** | Mobil: iPhone (App Store), dikey ekran, tek el |
-| **Target Audience** | Hikâye ve keşif sevenler (bkz. Target Player Profile) |
+| **Genre** | Yandan görünümlü sinematik macera: platform, bulmaca, az ama gerilimli savaş |
+| **Platform** | iPhone ve iPad (App Store), **yatay ekran**, iki başparmak |
+| **Target Audience** | Atmosferik, hikâyeli oyun sevenler |
 | **Player Count** | Tek oyunculu |
-| **Session Length** | Bölüm başına yaklaşık 5 dakika; tamamı 20-30 dakika |
-| **Monetization** | Henüz karar verilmedi; enerji/can sistemi olmayacak |
-| **Estimated Scope** | Small (2–3 months, solo) *(tahmin)* |
-| **Comparable Titles** | Araştırılmadı |
-
----
+| **Session Length** | 10-30 dakika; bölüm içi kayıt noktaları |
+| **Monetization** | Karar verilmedi; enerji sistemi olmayacak |
+| **Estimated Scope** | Large (9–12 months, solo) (tahmin); 6 bölüm, 2-3 saat |
+| **Comparable Titles** | LIMBO (kullanıcının örneği); pazar araştırılmadı |
 
 ## Core Fantasy
 
-Kuma bakıp başkalarının göremediğini gören bir iz sürücüsün. Bir ayak izinden kardeşinin korkusunu,
-yorgunluğunu ve kararını okursun. Verilen his: "Ona yetişebilirim." Altında yatan soru ise: "Onu
-gerçekten tanıyor muydum?"
-
-**Konu *(tahmin)*:** Kardeşin bir gece kampı terk etmiş. Sabah izlerini bulursun, ama fırtına
-yaklaşıyordur. İzler ilerledikçe asıl soru "nerede?" olmaktan çıkar, "neden gitti?" olur.
-
----
+Başkalarının unuttuğunu okuyabilen kişisin. Kumdaki izlere can verir, onlarla karanlığın içinden geçersin.
 
 ## Unique Hook
 
-Bir iz sürme oyunu gibi, **ama ipuçları gözünün önünde siliniyor** ve okuyamadığın her iz, kardeşinin
-hikâyesinden kalıcı olarak eksiliyor. Hangi ize bakacağını seçmek, hangi gerçeği kaybedeceğini de
-seçmektir.
+LIMBO gibi sessiz bir siluet dünyası, **ama okuduğun izler kumdan gölgeler olarak canlanır, yalnızca
+ışıkta katıdır ve yanlış okursan seni yanıltır.**
 
----
+## Story
+
+**Gölge Kervanı** insanlardan gölgelerini satın alır. Gölgesini satan önce izini, sonra anısını kaybeder;
+geriye **Susuzlar** kalır. Kerem, kardeşi ateşler içindeyken ilacı için kendi gölgesini sattı. İzlerini
+silen rüzgâr değildir: Kerem unutuluyor.
+
+| Bölüm | Olay | Yeni olan |
+| ---- | ---- | ---- |
+| 1. Kamp | Uyanış. Kerem yok. İlk Susuz. | Hareket, iz okuma, savaşın temeli |
+| 2. Kervan Yolu | Satılmış gölgelerin pazarı; Kerem'in pazarlığı | Işığı yönlendirme |
+| 3. İlk Kuyu | Kerem'in bir anısına iniş | İki zamanlı bulmaca |
+| 4. Gömülü Şehir | Susuzların kökeni | Kum fırtınası, takip |
+| 5. Aynalar Sarayı | Kerem bulunur, seni tanımaz | Kendi gölgenle dövüş |
+| 6. Rüzgârdan Önce | Kervanbaşı ile karşılaşma | Kendi gölgeni verme kararı |
+
+**Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
 
 ## Player Experience Analysis (MDA Framework)
 
-### Target Aesthetics (What the player FEELS)
-
 | Aesthetic | Priority | How We Deliver It |
 | ---- | ---- | ---- |
-| **Narrative** | 1 | İzlerle anlatılan hikâye, 3 farklı son |
-| **Discovery** | 2 | Kumu aralayıp izi bulmak, olanları çözmek |
-| **Sensation** | 3 | Kumun dokunma hissi, rüzgâr sesi, değişen ışık |
-| **Challenge** | 4 | Kısıtlı zamanda doğru izi seçmek ve doğru yorumlamak |
-| **Fantasy** | 5 | Usta iz sürücü olmak |
-| **Submission** | N/A | |
-| **Expression** | N/A | |
-| **Fellowship** | N/A | |
+| **Narrative** | 1 | Az sözlü ara sahneler, izlerle anlatım |
+| **Discovery** | 2 | İzler, anılar, gömülü şehir |
+| **Sensation** | 3 | Işık, rüzgâr, kum, sessizlik |
+| **Challenge** | 4 | Tehlikeli ama kısa karşılaşmalar, hızlı geri dönüş |
 
-### Key Dynamics (Emergent player behaviors)
-- Oyuncu rüzgâra bakıp hangi izin önce silineceğini hesaplar.
-- İzleri karşılaştırıp kendi teorisini kurar, sonraki bölümde sınar.
-- Kaçırdığı izleri merak edip oyunu yeniden oynar.
-
-### Core Mechanics (Systems we build)
-1. **Kum aralama:** Parmakla süpürerek izi ortaya çıkarma.
-2. **İz okuma:** Derinlik, aralık ve biçimden sonuç çıkarma (koşuyordu, yaralıydı, yalnız değildi).
-3. **Rüzgâr:** Bölgedeki izleri zamanla silen, görülen ve duyulan sayaç.
-4. **Hikâye hafızası:** Okunan ve kaçırılan izleri tutar, sonraki bölümleri ve sonu belirler.
-
----
-
-## Player Motivation Profile
-
-### Primary Psychological Needs Served
-
-| Need | How This Game Satisfies It | Strength |
-| ---- | ---- | ---- |
-| **Autonomy** | Neyi okuyacağını ve hangi yöne gideceğini oyuncu seçer | Core |
-| **Competence** | İz okumayı öğrenir; geç bölümlerde yardımsız anlar | Supporting |
-| **Relatedness** | Kardeşini, geride bıraktıklarından tanır | Core |
-
-### Player Type Appeal (Bartle Taxonomy)
-
-- [ ] **Achievers**: Hedef değil; yalnızca tüm sonları görmek isteyenlere hitap eder.
-- [x] **Explorers**: İpucu bulma, olanları çözme, kaçırılanları merak etme.
-- [ ] **Socializers**: Hedef değil.
-- [ ] **Killers/Competitors**: Hedef değil.
-
-Quantic Foundry modeline göre asıl çekim hikâye ve keşif motivasyonlarınadır.
-
-### Flow State Design
-
-- **Onboarding curve**: İlk bölümde rüzgâr yoktur; oyuncu önce aralamayı, sonra okumayı öğrenir.
-- **Difficulty scaling**: Rüzgâr hızlanır, izler belirsizleşir ve üst üste biner.
-- **Feedback clarity**: Doğru okunan iz, kısa bir hayalet siluetle canlanır.
-- **Recovery from failure**: "Oyun bitti" yoktur; oyuncu eksik bilgiyle devam eder.
-
----
+**Core Mechanics:** 1. Ağırlıklı platform hareketi · 2. İz okuma · 3. Işıkta katılaşan kum gölgeler ·
+4. Asa, kaçınma ve ışıkla savaş · 5. Oyunu bölmeyen ara sahneler
 
 ## Core Loop
 
-### Moment-to-Moment (30 seconds)
-İz bul, kumu arala, oku. Tatmin "anladım!" anından gelir: derin ve seyrek adımlar koşmayı, sürüklenen
-bir ayak yaralanmayı anlatır.
-
-### Short-Term (5-15 minutes)
-Bir bölüm yaklaşık 5 dakikadır. Alanda 4-5 ipucu vardır, ama rüzgâr hepsine izin vermez. Oyuncu
-hangilerini okuyacağını seçer, bir sonuca varır ve yönünü belirler.
-
-### Session-Level (30-120 minutes)
-Hedef bilerek bu aralığın altındadır: 5 bölüm, toplam 20-30 dakika. Her bölüm sonu doğal bir mola
-yeridir ve yeni bir soru bırakır.
-
-### Long-Term Progression
-Güç ya da seviye yoktur; bilgi birikir. Okunan izler 3 sondan birine götürür. Hikâye sonlandığında
-oyun biter.
-
-### Retention Hooks
-- **Curiosity**: Kardeşin neden gitti? Kaçırdığım iz ne söylüyordu?
-- **Investment**: Kardeşle kurulan bağ
-- **Social**: Yok
-- **Mastery**: İzleri daha hızlı ve doğru okumak
-
----
+- **30 saniye:** ilerle, tehlikeyi gör, ışığı ve sesini kullanarak geç
+- **5 dakika:** izi bul, süpür, oku; canlanan gölgeyle engeli aş ya da düşmanı ışığa çek
+- **Oturum:** bir bölüm parçası, bir ara sahne, yeni bir soru
+- **Uzun vade:** okunan izler Kerem'in belleğini korur ve sonu belirler
 
 ## Game Pillars
 
-### Pillar 1: İzler Konuşur
-Hikâye uzun yazılarla değil, izlerle anlatılır.
+1. **İzler Konuşur:** hikâye metinle değil, izle ve görüntüyle anlatılır. *Sınama: diyalog mu, iz mi? İz.*
+2. **Işık Hayattır:** ışık her sistemde aynı anlama gelir: kum gölge katı, Susuz zayıf. *Sınama: yeni kural mı, ışığın yeni kullanımı mı? Işık.*
+3. **Az ama Tehlikeli:** her düşman bir olaydır. *Sınama: üç düşman daha mı, bir daha iyi karşılaşma mı? Karşılaşma.*
+4. **Kayıp da Hikâyedir:** yanlış okuma ve kaçan iz sonuç doğurur. *Sınama: ceza mı, sonuç mu? Sonuç.*
 
-*Design test*: Açıklama metni mi, yeni bir iz mi? **Yeni iz.**
+**Anti-pillars:** NOT kombo ve seviye atlama (3) · NOT açık dünya (tempoyu bozar) · NOT uzun diyalog (1) ·
+NOT enerji veya bekleme (4)
 
-### Pillar 2: Her Şeye Yetişemezsin
-Her seçim bir şeyi geride bırakır.
+## Combat
 
-*Design test*: Bütün ipuçlarını okutmak mı, seçtirmek mi? **Seçtirmek.**
-
-### Pillar 3: Kayıp da Hikâyedir
-"Oyun bitti" ekranı yoktur; eksik bilginin de bir anlamı vardır.
-
-*Design test*: Hatayı cezalandırmak mı, sonuca dönüştürmek mi? **Sonuca dönüştürmek.**
-
-### Pillar 4: Küçük ama Tamam
-Az içerik, bitmiş kalite.
-
-*Design test*: Yeni bölüm mü, mevcut bölümü cilalamak mı? **Cilalamak.**
-
-### Anti-Pillars (What This Game Is NOT)
-
-- **NOT savaş**: Kullanıcı istemiyor; "Kayıp da Hikâyedir" ilkesinin hüznünü bozar.
-- **NOT açık dünya**: "Küçük ama Tamam" ilkesini bozar.
-- **NOT uzun diyalog**: "İzler Konuşur" ilkesinin önüne geçer.
-- **NOT can veya enerji sistemi**: Kaybı hikâyeden çıkarıp bekleme süresine çevirir.
-
----
+Asa, yuvarlanma ve ışık. Oyuncu iki darbede ölür, birkaç saniye geriden başlar. Susuz karanlıkta darbeden
+yılmaz; **ışıkta sersemler ve dağılır.** Koşmak ses çıkarır, yavaş yürümek çıkarmaz.
+Düşmanlar: Susuz (sese gelir) · Toplayıcı (gölgeni çeker) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
 
 ## Visual Identity Anchor
 
-**Yön: Uzun Gölgeler *(tahmin)***
+**Uzun Gölgeler:** siyah siluetler, altın, kızıl ve gece mavisi çöl ışığı. **Kural:** ışığın olduğu yer her
+zaman okunur. Oyuncunun turkuaz, Kerem'in kırmızı atkısı ekrandaki tek canlı renklerdir.
 
-**Tek kural:** Ekranda en net şey her zaman iz olmalı.
-
-- **Boşluk anlatır:** Geniş kum alanları yalnızlığı taşır. *Sınama: süs eklemek mi, boş bırakmak mı?
-  Boş bırakmak.*
-- **Siluet yeter:** Karakterler ve nesneler sade siluettir. *Sınama: ayrıntı mı, okunaklı biçim mi?
-  Okunaklı biçim.*
-- **Gölge yol gösterir:** Alçak ışık izleri belirginleştirir. *Sınama: ok işareti mi, gölge mi?
-  Gölge.*
-
-**Renk yaklaşımı:** Hikâye ilerledikçe altın sarısından kızıla, sonra gece mavisine döner. Okunabilir
-izler renkle birlikte biçim ve gölgeyle de ayrılır; bilgi yalnızca renge bırakılmaz.
-
----
-
-## Inspiration and References
-
-Kullanıcı henüz örnek oyun, film ya da kitap belirtmedi. `/art-bible` öncesinde doldurulmalı.
-
----
-
-## Target Player Profile
-
-*(Bu tablo tahmindir, araştırılmadı.)*
-
-| Attribute | Detail |
-| ---- | ---- |
-| **Age range** | 16 ve üzeri |
-| **Gaming experience** | Az oynayan ya da orta düzey |
-| **Time availability** | 5-10 dakikalık molalar veya tek bir akşam |
-| **Platform preference** | iPhone |
-| **Current games they play** | Araştırılmadı |
-| **What they're looking for** | Kısa, duygusal ve tamamlanabilen bir hikâye |
-| **What would turn them away** | Uzun metin, bekleme süresi, oyunu bölen reklam |
-
----
+**Örnekten uzak durulanlar:** LIMBO'nun siyah beyaz sisli ormanı, beyaz gözlü çocuğu, örümceği ve sahneleri.
+Kayıp kardeş teması ortaktır; fark çöl, renk, iz okuma, kum gölgeler, savaş ve gölge ticaretidir.
 
 ## Technical Considerations
 
 | Consideration | Assessment |
 | ---- | ---- |
-| **Recommended Engine** | Kullanıcının tercihi: Unreal Engine 5. Sürüm ve kurulum `/setup-engine` ile belirlenecek |
-| **Key Technical Challenges** | Dokunmayla açılan kum, izlerin küçük ekranda okunması, telefonda boyut ve performans |
-| **Art Style** | 2B görünüm, sade siluetler |
-| **Art Pipeline Complexity** | Low-Medium (basit özel 2B) |
-| **Audio Needs** | Moderate: rüzgâr oynanış bilgisi taşır; sesin görsel karşılığı da olmalı |
+| **Engine** | Godot 4.7.2, GDScript; kullanıcı onayladı |
+| **Key Technical Challenges** | Dokunmatik savaş hissi, telefonda performans, iOS imzalama ve derleme |
+| **Art Style** | 2B siluet, kodla ve gölgelendiricilerle çizilen figürler; ileride sanatçı işi |
+| **Audio Needs** | Adaptive: rüzgâr ve ses oynanış bilgisidir |
 | **Networking** | None |
-| **Content Volume** | 5 bölüm, 20-25 ipucu, 3 son, 20-30 dakika |
-| **Procedural Systems** | Yok; bütün izler elle yerleştirilir |
-
----
 
 ## Risks and Open Questions
 
-### Design Risks
-- İz okuma tekrara düşebilir; her bölüm yeni bir iz türü getirmeli.
-- Rüzgâr baskısı, dedektif gibi düşünme hissini aceleye çevirebilir.
-- Oyuncu bir şey kaçırdığını fark etmezse kaybın duygusu oluşmaz.
-
-### Technical Risks
-- Unreal Engine 5'in iPhone'daki uygulama boyutu, pil kullanımı ve performansı denenmedi.
-- iOS derlemesi için Mac veya bulut derleme hizmeti gerekir.
-- Teknik uygunluk değerlendirilmedi (TD-FEASIBILITY, lean modda atlandı).
-
-### Market Risks
-- Kısa ve tek seferlik bir oyunun geliri belirsiz (araştırılmadı).
-- App Store'da fark edilmek zor olabilir (araştırılmadı).
-
-### Scope Risks
-- Kullanıcının hedefi haftalar; tam sürümün tahmini 2-3 ay. Süre kesinse küçültülmüş sürüm yayınlanır.
-- İlk oyun: motoru öğrenmek ve App Store süreci ek zaman alır.
-- Kapsam ayrıca incelenmedi (PR-SCOPE, lean modda atlandı).
-
-### Open Questions
-- İz okumak eğlenceli mi? `/prototype` ile sınanacak.
-- Rüzgâr ne kadar hızlı olmalı? Prototipte farklı hızlar denenecek.
-- Üç son neler ve hangi izlere bağlı? Hikâye tasarımında belirlenecek.
-- Oyun ücretli mi, ücretsiz mi olacak? Oynanabilir bölümden sonra karar verilecek.
-
----
+- Dokunmatik savaş iyi hissettirmeyebilir: 1. bölümde ilk bu sınanır.
+- 6 bölümlük içerik tek kişi için büyük: 2. bölüme, 1. bölüm beğenilmeden başlanmaz.
+- LIMBO benzerliği: yukarıdaki farklar her bölümde korunur.
+- iOS derlemesi bulut Mac gerektirir; henüz denenmedi.
 
 ## MVP Definition
 
-**Core hypothesis**: Oyuncular, silinen izler arasından seçim yapıp ne olduğunu çözmeyi tek bölüm
-boyunca ilgi çekici bulur ve kaçırdıkları izi merak eder.
+**Core hypothesis:** İzi okuyup canlanan gölgeyi ışıkta kullanmak, tehlikeli bir karşılaşmayla birlikte
+10-15 dakika boyunca ilgi çekicidir.
 
-**Required for MVP**:
-1. Parmakla kum aralama ve iz okuma
-2. İzleri silen rüzgâr
-3. Tek bölüm, 5 ipucu, okunan izlere göre 2 farklı sonuç
+**Required:** hareket, iz okuma, ışıkta katı köprü, bir Susuz dövüşü, yem olarak gölge, iki ara sahne, kayıt.
 
-**Explicitly NOT in MVP** (defer to later):
-- Diğer bölümler ve sonların tamamı
-- Son görseller, müzik, menüler
-- App Store ve ödeme entegrasyonu
-
-### Scope Tiers (if budget/time shrinks)
-
-*(Süreler tahmindir, tek kişi içindir.)*
-
-| Tier | Content | Features | Timeline |
-| ---- | ---- | ---- | ---- |
-| **MVP** | 1 bölüm, 5 ipucu | Kum, iz okuma, rüzgâr, 2 sonuç | 1-2 hafta |
-| **Vertical Slice** | 1 cilalı bölüm | MVP + son görsel ve ses kalitesi | 3-4 hafta |
-| **Küçültülmüş sürüm** | 3 bölüm, 2 son | Bütün temel sistemler, yayınlanabilir | 6-8 hafta |
-| **Full Vision** | 5 bölüm, 3 son | Hepsi, cilalı | 2-3 ay |
-
----
-
-## Next Steps
-
-- [ ] `/prototype` ile iz okuma mekaniğini sına
-- [ ] `/setup-engine` ile Unreal Engine 5'i yapılandır
-- [ ] `/art-bible` ile görsel kimliği yaz
-- [ ] `/design-review design/gdd/game-concept.md`
-- [ ] `/map-systems`, ardından her sistem için `/design-system`
-- [ ] `/create-architecture` → `/architecture-decision` → `/architecture-review`
-- [ ] `/vertical-slice` (isteğe bağlı), `/gate-check`
+| Tier | Content | Timeline (tahmin) |
+| ---- | ---- | ---- |
+| **MVP** | 1. bölümün temeli | haftalar |
+| **Vertical Slice** | 1. bölüm, son kalite | 1-2 ay |
+| **Küçültülmüş sürüm** | 3 bölüm, 2 son | 5-6 ay |
+| **Full Vision** | 6 bölüm | 9-12 ay |

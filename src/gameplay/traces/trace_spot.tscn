@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/traces/trace_spot.gd" id="e1"]
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(130, 130)
+
+[node name="TraceSpot" type="Area2D"]
+script = ExtResource("e1")
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -50)
+shape = SubResource("s1")

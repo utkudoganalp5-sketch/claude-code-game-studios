@@ -1,0 +1,22 @@
+class_name TraceData
+extends RefCounted
+## One trace: what to uncover, what it could mean, and which meaning is true.
+## Loaded from assets/data/chapter_1.json.
+
+var id: String
+var title: String
+var options: PackedStringArray
+var correct: int
+## The marks that must be uncovered before it can be read, in patch units.
+var marks: PackedVector2Array
+
+
+static func from_dict(data: Dictionary) -> TraceData:
+	var trace := TraceData.new()
+	trace.id = data["id"]
+	trace.title = data["title"]
+	trace.options = PackedStringArray(data["options"])
+	trace.correct = int(data["correct"])
+	for mark: Array in data["marks"]:
+		trace.marks.append(Vector2(mark[0], mark[1]))
+	return trace

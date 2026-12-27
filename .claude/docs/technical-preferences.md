@@ -25,7 +25,7 @@
 - **Primary Input**: Touch
 - **Gamepad Support**: None
 - **Touch Support**: Full
-- **Platform Notes**: Portrait, one-handed play. No hover-only interactions.
+- **Platform Notes**: Landscape, two thumbs: stick left, buttons right. No hover-only interactions.
 
 ## Naming Conventions
 

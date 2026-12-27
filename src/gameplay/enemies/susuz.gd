@@ -1,0 +1,146 @@
+class_name Susuz
+extends CharacterBody2D
+## A Susuz: a body that sold its shadow. Deaf to soft steps, deadly in the dark, weak in light.
+## SusuzBrain decides; this moves, strikes and poses. Design: game-concept.md, Combat.
+
+signal gone
+signal sounded(cue: StringName, at: Vector2)
+
+@export var tuning: SusuzTuning
+@export var facing: float = -1.0
+
+var brain: SusuzBrain
+## Set by the chapter: takes a point in the world, returns whether it is lit.
+var is_lit: Callable = func(_point: Vector2) -> bool: return false
+## What it hunts, the nearest first: the hero, or a sand shadow that lures it.
+var targets: Array[Node2D] = []
+
+var _heard: bool = false
+var _heard_at: float = 0.0
+var _hit_done: bool = false
+
+@onready var rig: SilhouetteRig = $Rig
+
+
+func _ready() -> void:
+	add_to_group(&"susuz")
+	brain = SusuzBrain.new(tuning)
+	brain.changed.connect(_on_brain_changed)
+	rig.pose = SilhouetteRig.Pose.KNEEL
+	rig.crouch = 1.0
+	rig.facing = facing
+
+
+## A noise in the world; it hears it when inside the radius.
+func hear(at: Vector2, radius: float) -> void:
+	if global_position.distance_to(at) <= radius:
+		_heard = true
+		_heard_at = at.x
+
+
+func can_be_hit() -> bool:
+	return brain.state != SusuzBrain.State.DISSOLVE
+
+
+## A staff blow from a point. Returns whether it hurt: only light lets it.
+func take_hit(from: Vector2) -> bool:
+	var lit: bool = is_lit.call(global_position + Vector2(0, -50))
+	var hurt := brain.take_hit(lit)
+	velocity.x = signf(global_position.x - from.x) * (tuning.knockback_lit if hurt else tuning.knockback_dark)
+	sounded.emit(&"burn" if hurt else &"thud", global_position)
+	_heard_at = from.x
+	return hurt
+
+
+func _physics_process(delta: float) -> void:
+	var target := _nearest_target()
+	var distance := INF if target == null else global_position.distance_to(target.global_position)
+	var lit: bool = is_lit.call(global_position + Vector2(0, -50))
+	brain.tick(delta, _heard, distance)
+	_heard = false
+	var speed := 0.0
+	match brain.state:
+		SusuzBrain.State.SEARCH:
+			var gap := _heard_at - global_position.x
+			if absf(gap) > 24.0:
+				facing = signf(gap)
+				speed = tuning.search_speed
+		SusuzBrain.State.CHASE:
+			if target:
+				_heard_at = target.global_position.x
+				facing = signf(target.global_position.x - global_position.x)
+			speed = tuning.chase_speed
+		SusuzBrain.State.STRIKE:
+			_strike(target)
+	if lit:
+		speed *= tuning.lit_speed_scale
+	if is_on_floor() and speed > 0.0 and not _floor_ahead():
+		speed = 0.0
+	velocity.x = move_toward(velocity.x, facing * speed, 900.0 * delta)
+	velocity.y += tuning.gravity * delta
+	move_and_slide()
+	_pose(delta, lit)
+
+
+func _nearest_target() -> Node2D:
+	var best: Node2D = null
+	for node: Node2D in targets:
+		if not is_instance_valid(node) or not node.visible or (node is Player and (node as Player).state == Player.State.DEAD):
+			continue
+		# A lure in the light is worth more than the hero in the dark.
+		if node is SandLure:
+			return node
+		if best == null or global_position.distance_to(node.global_position) < global_position.distance_to(best.global_position):
+			best = node
+	return best
+
+
+func _floor_ahead() -> bool:
+	var from := global_position + Vector2(facing * 30.0, -10.0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 70), 1)
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _strike(target: Node2D) -> void:
+	if _hit_done or target is not Player:
+		return
+	var gap := target.global_position - global_position
+	if absf(gap.y) < 80.0 and gap.x * facing > -16.0 and absf(gap.x) < tuning.strike_reach:
+		_hit_done = (target as Player).take_hit(global_position)
+
+
+func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:
+	match to:
+		SusuzBrain.State.SEARCH:
+			if from == SusuzBrain.State.DORMANT:
+				sounded.emit(&"wake", global_position)
+		SusuzBrain.State.WINDUP:
+			sounded.emit(&"growl", global_position)
+		SusuzBrain.State.STRIKE:
+			_hit_done = false
+			sounded.emit(&"swing", global_position)
+		SusuzBrain.State.DISSOLVE:
+			set_collision_layer_value(3, false)
+			sounded.emit(&"dissolve", global_position)
+			var grains := SandBurst.make(self, Vector2(0, -60), Vector2(20, 55), 90)
+			grains.finished.connect(grains.queue_free)
+			gone.emit()
+
+
+func _pose(delta: float, lit: bool) -> void:
+	var state := brain.state
+	var down := state == SusuzBrain.State.DORMANT
+	rig.facing = facing
+	rig.pose = SilhouetteRig.Pose.STAND
+	rig.crouch = move_toward(rig.crouch, 1.0 if down else 0.55 if state == SusuzBrain.State.STAGGER else 0.0, delta * (1.2 if down else 2.4))
+	rig.stride = move_toward(rig.stride, clampf(absf(velocity.x) / tuning.chase_speed, 0.0, 1.0), delta * 4.0)
+	rig.phase += delta * absf(velocity.x) / 17.0
+	rig.windup = clampf(brain.time_in_state / tuning.windup_time * 1.4, 0.0, 1.0) if state == SusuzBrain.State.WINDUP else 0.0
+	rig.swing = clampf(brain.time_in_state / tuning.strike_time, 0.0, 1.0) if state == SusuzBrain.State.STRIKE else 1.0 if state == SusuzBrain.State.RECOVER and brain.time_in_state < 0.3 else -1.0
+	var burning := 1.0 if state in [SusuzBrain.State.STAGGER, SusuzBrain.State.DISSOLVE] else 0.6 if lit else 0.0
+	rig.glow = move_toward(rig.glow, burning, delta * 3.0)
+	if state == SusuzBrain.State.DISSOLVE:
+		rig.fade = maxf(0.0, 1.0 - brain.time_in_state / tuning.dissolve_time)
+		if rig.fade <= 0.0:
+			set_physics_process(false)
+			visible = false

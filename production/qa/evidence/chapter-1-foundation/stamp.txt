@@ -1,0 +1,6 @@
+Reviewed-Content-Hash: src/main.gd 37d5a0e836334ef3fea7e1cb6ac9735cc74356c6
+Reviewed-Content-Hash: src/main.tscn c30f4af3f235d3ccdb74cc42004c2cb6d76d1b71
+Reviewed-Content-Hash: src/chapters/chapter.gd bebd929f7b97739908aa3becc3779402c80059bc
+Reviewed-Content-Hash: src/chapters/chapter_1.tscn a4e93192def0d9e50e048f4d37a27438856f56ef
+Reviewed-Content-Hash: src/gameplay/player/player.gd 1abd70e85c1af59742f0bb4ac4bbef3a7b76f2ff
+Reviewed-Content-Hash: src/gameplay/enemies/susuz.gd 3dae03c9a5a5a69302da88101d7e2cb7ba046a0f

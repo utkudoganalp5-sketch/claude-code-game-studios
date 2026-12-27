@@ -1,0 +1,83 @@
+{
+	"title": "Kamp",
+	"traces": [
+		{
+			"id": "bedside", "title": "Yatağının yanındaki izler", "correct": 1,
+			"options": ["Koşarak kaçmış", "Başımda beklemiş, sonra yavaşça gitmiş", "Biri onu sürüklemiş"],
+			"marks": [[250, 130], [255, 275], [390, 240], [500, 200], [610, 155]]
+		},
+		{
+			"id": "bridge", "title": "Uçurumun kenarındaki izler", "correct": 2,
+			"options": ["Koşup karşıya atlamış", "Vazgeçip geri dönmüş", "İpe tutunup tahtalara tek tek basmış"],
+			"marks": [[130, 200], [260, 200], [390, 205], [520, 200], [640, 200], [380, 85]]
+		},
+		{
+			"id": "lure", "title": "Çok sayıda iz", "correct": 0,
+			"options": ["Koşup Susuzları peşine takmış", "Saklanıp geçmelerini beklemiş", "Susuzlar onu yakalamış"],
+			"marks": [[110, 225], [270, 190], [430, 180], [600, 140], [330, 300], [200, 110]]
+		}
+	],
+	"cutscenes": {
+		"opening": [
+			{"do": "bars", "on": true},
+			{"do": "pose", "who": "player", "pose": "lie"},
+			{"do": "camera", "x": 760, "y": 330, "zoom": 1.0, "time": 0},
+			{"do": "fade", "to": 0, "time": 2.2},
+			{"do": "camera", "x": 330, "y": 400, "zoom": 1.45, "time": 4.0},
+			{"do": "say", "text": "Üç gündür ateşin vardı.", "time": 2.6},
+			{"do": "pose", "who": "player", "pose": "kneel"},
+			{"do": "wait", "time": 0.9},
+			{"do": "pose", "who": "player", "pose": "stand"},
+			{"do": "say", "text": "Kerem?", "time": 1.8},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 1.0}
+		],
+		"memory_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 400, "to": 400, "time": 0.1},
+			{"do": "camera", "x": 430, "y": 410, "zoom": 1.5, "time": 1.2},
+			{"do": "say", "text": "Uzun süre başında durmuş.", "time": 2.6},
+			{"do": "ghost_walk", "to": 860, "time": 3.4},
+			{"do": "say", "text": "Atkısını düzeltmiş. Sonra doğuya yürümüş.", "time": 2.8},
+			{"do": "ghost_end"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.8}
+		],
+		"memory_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 400, "to": 400, "time": 0.1},
+			{"do": "camera", "x": 430, "y": 410, "zoom": 1.5, "time": 1.0},
+			{"do": "ghost_walk", "to": 860, "time": 1.7},
+			{"do": "say", "text": "Böyle mi olmuş? Kum figürün yüzü yok.", "time": 2.8},
+			{"do": "ghost_end"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.8}
+		],
+		"first_susuz": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 3440, "y": 380, "zoom": 1.5, "time": 1.8},
+			{"do": "say", "text": "Gölgesi yok.", "time": 2.2},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 1.0}
+		],
+		"ending": [
+			{"do": "bars", "on": true},
+			{"do": "walk", "who": "player", "to": 6130, "slow": true},
+			{"do": "camera", "x": 6560, "y": 250, "zoom": 0.86, "time": 4.0},
+			{"do": "caravan"},
+			{"do": "say", "text": "Gölge Kervanı.", "time": 2.6},
+			{"do": "camera", "x": 6900, "y": 280, "zoom": 1.5, "time": 3.4},
+			{"do": "say", "text": "Aralarında kırmızı bir atkı.", "time": 2.8},
+			{"do": "say", "text": "Ama yerde, onun altında gölge yok.", "time": 3.2},
+			{"do": "fade", "to": 1, "time": 2.4}
+		]
+	},
+	"hints": {
+		"move": "Sol yanda sürükle. Az itersen sessiz yürürsün.",
+		"jump": "Zıpla",
+		"light": "Kum, yalnızca ışıkta seni taşır.",
+		"quiet": "Yavaş geç. Sesini duyar.",
+		"fight": "Karanlıkta yıkılmaz. Onu ışığa çek.",
+		"lie": "Bu köprü yalan söylüyor. İzi yeniden oku."
+	}
+}

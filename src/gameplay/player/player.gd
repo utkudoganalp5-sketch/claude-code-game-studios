@@ -1,0 +1,237 @@
+class_name Player
+extends CharacterBody2D
+## The hero: runs, jumps, rolls and strikes with a staff. Two blows kill.
+## Every number comes from its PlayerTuning. Design: design/gdd/game-concept.md, Combat.
+
+signal noise_made(at: Vector2, radius: float)
+signal health_changed(now: int, full: int)
+signal died
+signal struck(target: Susuz, hurt: bool)
+signal sounded(cue: StringName)
+
+enum State { FREE, ROLL, ATTACK, HURT, SCRIPTED, DEAD }
+
+## The only moves allowed between states.
+const TRANSITIONS: Dictionary = {
+	State.FREE: [State.ROLL, State.ATTACK, State.HURT, State.SCRIPTED, State.DEAD],
+	State.ROLL: [State.FREE, State.HURT, State.SCRIPTED, State.DEAD],
+	State.ATTACK: [State.FREE, State.ROLL, State.HURT, State.SCRIPTED, State.DEAD],
+	State.HURT: [State.FREE, State.SCRIPTED, State.DEAD],
+	State.SCRIPTED: [State.FREE],
+	State.DEAD: [State.FREE],
+}
+
+@export var tuning: PlayerTuning
+
+var state: State = State.FREE
+var facing: float = 1.0
+var health: int = 2
+## In a cutscene: -1..1, the way it walks.
+var script_direction: float = 0.0
+
+var _time_in_state: float = 0.0
+var _coyote: float = 0.0
+var _buffer: float = 0.0
+var _cooldown: float = 0.0
+var _safe: float = 0.0
+var _unhurt: float = 0.0
+var _hit_done: bool = false
+var _step_phase: float = 0.0
+var _was_on_floor: bool = true
+
+@onready var rig: SilhouetteRig = $Rig
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	health = tuning.health
+
+
+## Moves to a state if the table allows it. Returns whether it did.
+func go(to: State) -> bool:
+	if to not in TRANSITIONS[state]:
+		return false
+	state = to
+	_time_in_state = 0.0
+	return true
+
+
+## Puts the hero somewhere, whole again.
+func revive(at: Vector2) -> void:
+	if state != State.FREE:
+		go(State.FREE)
+	global_position = at
+	velocity = Vector2.ZERO
+	health = tuning.health
+	_safe = tuning.safe_after_hit
+	rig.fade = 1.0
+	rig.pose = SilhouetteRig.Pose.STAND
+	rig.reset_scarf()
+	reset_physics_interpolation()
+	health_changed.emit(health, tuning.health)
+
+
+## True while a blow would do nothing.
+func is_safe() -> bool:
+	return _safe > 0.0 or state in [State.DEAD, State.SCRIPTED] or (state == State.ROLL and _time_in_state < tuning.roll_safe_time)
+
+
+## A blow from a point in the world. Returns whether it landed.
+func take_hit(from: Vector2) -> bool:
+	if is_safe():
+		return false
+	health -= 1
+	_unhurt = 0.0
+	_safe = tuning.safe_after_hit
+	health_changed.emit(health, tuning.health)
+	sounded.emit(&"hurt")
+	if health <= 0:
+		die()
+		return true
+	go(State.HURT)
+	velocity = Vector2(signf(global_position.x - from.x) * 260.0, -210.0)
+	return true
+
+
+func die() -> void:
+	if go(State.DEAD):
+		sounded.emit(&"death")
+		died.emit()
+
+
+func _physics_process(delta: float) -> void:
+	_time_in_state += delta
+	_cooldown = maxf(0.0, _cooldown - delta)
+	_safe = maxf(0.0, _safe - delta)
+	_heal(delta)
+	var axis := 0.0
+	if state == State.SCRIPTED:
+		axis = script_direction
+	elif state == State.FREE:
+		axis = Input.get_axis(&"move_left", &"move_right")
+		_read_actions(delta)
+	match state:
+		State.ROLL:
+			velocity.x = facing * tuning.roll_speed * (1.0 - 0.45 * _time_in_state / tuning.roll_time)
+			if _time_in_state >= tuning.roll_time:
+				go(State.FREE)
+		State.ATTACK:
+			velocity.x = move_toward(velocity.x, 0.0, tuning.friction * 0.6 * delta)
+			_strike()
+			if Input.is_action_just_pressed(&"roll") and _time_in_state > tuning.attack_hit_to:
+				_roll()
+			elif _time_in_state >= tuning.attack_time:
+				go(State.FREE)
+		State.HURT:
+			if _time_in_state >= tuning.hurt_time:
+				go(State.FREE)
+		State.DEAD:
+			velocity.x = move_toward(velocity.x, 0.0, tuning.friction * delta)
+		_:
+			_walk(axis, delta)
+	_fall(delta)
+	move_and_slide()
+	_land()
+	_pose(delta)
+
+
+func _heal(delta: float) -> void:
+	_unhurt += delta
+	if health < tuning.health and state != State.DEAD and _unhurt >= tuning.heal_after:
+		health += 1
+		_unhurt = 0.0
+		health_changed.emit(health, tuning.health)
+
+
+func _read_actions(delta: float) -> void:
+	_buffer = tuning.buffer_time if Input.is_action_just_pressed(&"jump") else maxf(0.0, _buffer - delta)
+	if _buffer > 0.0 and _coyote > 0.0:
+		_buffer = 0.0
+		_coyote = 0.0
+		velocity.y = -tuning.jump_velocity
+		sounded.emit(&"jump")
+	if Input.is_action_just_released(&"jump") and velocity.y < 0.0:
+		velocity.y *= tuning.jump_cut
+	if Input.is_action_just_pressed(&"roll"):
+		_roll()
+	elif Input.is_action_just_pressed(&"attack") and go(State.ATTACK):
+		_hit_done = false
+		velocity.x = facing * tuning.attack_step
+		sounded.emit(&"swing")
+		noise_made.emit(global_position, tuning.noise_attack)
+
+
+func _roll() -> void:
+	if _cooldown > 0.0 or not is_on_floor():
+		return
+	var axis := Input.get_axis(&"move_left", &"move_right")
+	if go(State.ROLL):
+		if absf(axis) > 0.1:
+			facing = signf(axis)
+		_cooldown = tuning.roll_time + tuning.roll_cooldown
+		sounded.emit(&"roll")
+
+
+func _walk(axis: float, delta: float) -> void:
+	var amount := absf(axis)
+	if state == State.FREE and Input.is_action_pressed(&"sneak"):
+		amount = minf(amount, 0.4)
+	# A stick pushed half way sneaks; past that it runs.
+	var top := 0.0
+	if amount > 0.08:
+		facing = signf(axis)
+		top = tuning.sneak_speed if amount < 0.62 else tuning.run_speed
+	var grip := 1.0 if is_on_floor() else tuning.air_control
+	var rate := tuning.acceleration if top > 0.0 else tuning.friction
+	velocity.x = move_toward(velocity.x, signf(axis) * top, rate * grip * delta)
+
+
+func _fall(delta: float) -> void:
+	if is_on_floor():
+		_coyote = tuning.coyote_time
+	else:
+		_coyote = maxf(0.0, _coyote - delta)
+		velocity.y += tuning.gravity * (tuning.fall_gravity_scale if velocity.y > 0.0 else 1.0) * delta
+
+
+func _land() -> void:
+	if is_on_floor() and not _was_on_floor:
+		sounded.emit(&"land")
+		noise_made.emit(global_position, tuning.noise_land)
+	_was_on_floor = is_on_floor()
+
+
+func _strike() -> void:
+	if _hit_done or _time_in_state < tuning.attack_hit_from or _time_in_state > tuning.attack_hit_to:
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"susuz"):
+		var foe := node as Susuz
+		var gap := foe.global_position - global_position
+		if foe.can_be_hit() and absf(gap.y) < 90.0 and gap.x * facing > -22.0 and absf(gap.x) < tuning.attack_reach:
+			_hit_done = true
+			struck.emit(foe, foe.take_hit(global_position))
+
+
+func _pose(delta: float) -> void:
+	var speed := absf(velocity.x)
+	var running := speed > tuning.sneak_speed * 1.3
+	rig.facing = facing
+	rig.stride = move_toward(rig.stride, clampf(speed / (tuning.run_speed if running else tuning.sneak_speed * 1.9), 0.0, 1.0), delta * 7.0)
+	rig.phase += delta * (speed / 21.0 if running else speed / 15.0)
+	rig.crouch = move_toward(rig.crouch, 0.35 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.0)
+	rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, delta * 9.0)
+	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
+	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
+	rig.spin = TAU * _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
+	rig.lean = -0.35 if state == State.HURT else 0.0
+	if state == State.DEAD:
+		rig.fade = maxf(0.0, 1.0 - _time_in_state * 1.4)
+	else:
+		rig.modulate.a = 0.55 if _safe > 0.0 and fmod(_safe, 0.2) > 0.1 else 1.0
+	if is_on_floor() and state in [State.FREE, State.SCRIPTED] and speed > 30.0:
+		var before := _step_phase
+		_step_phase = rig.phase
+		if floorf(before / PI) != floorf(_step_phase / PI):
+			sounded.emit(&"step" if running else &"soft_step")
+			if running:
+				noise_made.emit(global_position, tuning.noise_run)

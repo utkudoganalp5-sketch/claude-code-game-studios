@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/backdrop.gd" id="e1"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="e2"]
+
+[sub_resource type="ShaderMaterial" id="s1"]
+shader = ExtResource("e2")
+
+[node name="Backdrop" type="Node2D"]
+script = ExtResource("e1")
+
+[node name="SkyLayer" type="CanvasLayer" parent="."]
+layer = -100
+
+[node name="Sky" type="ColorRect" parent="SkyLayer"]
+unique_name_in_owner = true
+mouse_filter = 2
+material = SubResource("s1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

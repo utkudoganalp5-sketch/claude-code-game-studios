@@ -1,0 +1,26 @@
+class_name SusuzTuning
+extends Resource
+## Every number of a Susuz. Edited in assets/data/susuz_tuning.tres.
+## Design: design/gdd/game-concept.md, Combat: dangerous in the dark, weak in the light.
+
+@export var health: int = 3
+@export var gravity: float = 1550.0
+@export_group("Senses")
+@export var sight_range: float = 150.0
+@export var lose_range: float = 620.0
+@export var search_time: float = 4.0
+@export_group("Move")
+@export var search_speed: float = 60.0
+@export var chase_speed: float = 118.0
+@export var lit_speed_scale: float = 0.45
+@export_group("Strike")
+@export var strike_range: float = 74.0
+@export var strike_reach: float = 100.0
+@export var windup_time: float = 0.62
+@export var strike_time: float = 0.2
+@export var recover_time: float = 0.85
+@export_group("Hit")
+@export var stagger_time: float = 0.75
+@export var knockback_lit: float = 210.0
+@export var knockback_dark: float = 60.0
+@export var dissolve_time: float = 1.3

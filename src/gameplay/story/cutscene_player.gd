@@ -1,0 +1,113 @@
+class_name CutscenePlayer
+extends Node
+## Plays a list of steps from the chapter's JSON inside the running game, without a cut.
+## Usage: await cutscenes.play(steps)
+
+signal bars_wanted(on: bool)
+signal line_wanted(text: String, seconds: float)
+signal fade_wanted(to: float, seconds: float)
+signal caravan_wanted
+
+const POSES: Dictionary[String, SilhouetteRig.Pose] = {
+	"stand": SilhouetteRig.Pose.STAND, "kneel": SilhouetteRig.Pose.KNEEL, "lie": SilhouetteRig.Pose.LIE,
+}
+const WALK_LIMIT := 12.0
+
+var player: Player
+var camera: FollowCamera
+## The sand Kerem of the memories.
+var ghost: SilhouetteRig
+var playing: bool = false
+var _skip: bool = false
+
+
+## Ends the running scene early: every step still happens, without its waits.
+func skip() -> void:
+	_skip = playing
+
+
+func play(steps: Array) -> void:
+	playing = true
+	_skip = false
+	player.script_direction = 0.0
+	player.go(Player.State.SCRIPTED)
+	for step: Dictionary in steps:
+		await _run(step)
+	line_wanted.emit("", 0.0)
+	player.script_direction = 0.0
+	player.rig.pose = SilhouetteRig.Pose.STAND
+	player.go(Player.State.FREE)
+	playing = false
+
+
+func _wait(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0 and not _skip:
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+
+
+func _run(step: Dictionary) -> void:
+	var seconds: float = 0.0 if _skip else float(step.get("time", 0.0))
+	match step["do"]:
+		"bars":
+			bars_wanted.emit(step["on"])
+		"pose":
+			player.rig.pose = POSES[step["pose"]]
+			player.rig.reset_scarf()
+		"camera":
+			camera.frame(Vector2(step["x"], step["y"]), step["zoom"], seconds)
+			await _wait(seconds)
+		"camera_follow":
+			camera.follow(seconds)
+		"fade":
+			fade_wanted.emit(float(step["to"]), seconds)
+			await _wait(seconds)
+		"say":
+			line_wanted.emit(step["text"], seconds)
+			await _wait(seconds)
+		"wait":
+			await _wait(seconds)
+		"walk":
+			await _walk(float(step["to"]), 0.4 if step.get("slow", false) else 1.0)
+		"caravan":
+			caravan_wanted.emit()
+		"ghost":
+			ghost.global_position = Vector2(step["x"], player.global_position.y)
+			ghost.facing = -1.0
+			ghost.stride = 0.0
+			ghost.fade = 1.0
+			ghost.visible = true
+			ghost.reset_scarf()
+			SandBurst.make(ghost, Vector2(0, -35), Vector2(14, 34), 60)
+		"ghost_walk":
+			await _ghost_walk(float(step["to"]), seconds)
+		"ghost_end":
+			create_tween().tween_property(ghost, "fade", 0.0, 0.8)
+		_:
+			push_warning("Unknown cutscene step: %s" % step["do"])
+
+
+func _walk(to: float, pace: float) -> void:
+	var left := WALK_LIMIT
+	while absf(to - player.global_position.x) > 8.0 and left > 0.0 and not _skip:
+		player.script_direction = signf(to - player.global_position.x) * pace
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+	player.script_direction = 0.0
+
+
+func _ghost_walk(to: float, seconds: float) -> void:
+	var from := ghost.global_position.x
+	var time := 0.0
+	ghost.facing = signf(to - from)
+	while time < seconds and not _skip:
+		await get_tree().physics_frame
+		var delta := get_physics_process_delta_time()
+		time += delta
+		var x := lerpf(from, to, clampf(time / seconds, 0.0, 1.0))
+		ghost.phase += absf(x - ghost.global_position.x) / 15.0
+		ghost.stride = move_toward(ghost.stride, clampf(absf(to - from) / seconds / 235.0, 0.45, 1.0), delta * 3.0)
+		ghost.global_position.x = x
+	ghost.global_position.x = to
+	ghost.stride = 0.0
