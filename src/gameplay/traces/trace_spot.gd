@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	if not done:
+	if not done and OnScreen.near(self):
 		queue_redraw()
 
 

@@ -6,7 +6,7 @@ extends Node
 signal bars_wanted(on: bool)
 signal line_wanted(text: String, seconds: float)
 signal fade_wanted(to: float, seconds: float)
-signal caravan_wanted
+signal cue_wanted(cue: String)
 
 const POSES: Dictionary[String, SilhouetteRig.Pose] = {
 	"stand": SilhouetteRig.Pose.STAND, "kneel": SilhouetteRig.Pose.KNEEL, "lie": SilhouetteRig.Pose.LIE,
@@ -69,9 +69,11 @@ func _run(step: Dictionary) -> void:
 		"wait":
 			await _wait(seconds)
 		"walk":
+			if step.has("only_beyond") and player.global_position.x <= float(step["only_beyond"]):
+				return
 			await _walk(float(step["to"]), 0.4 if step.get("slow", false) else 1.0)
-		"caravan":
-			caravan_wanted.emit()
+		"cue":
+			cue_wanted.emit(step["name"])
 		"ghost":
 			ghost.global_position = Vector2(step["x"], player.global_position.y)
 			ghost.facing = -1.0

@@ -52,6 +52,15 @@ func is_false_plank(i: int) -> bool:
 	return not truthful and absi(i * 2 + 1 - plank_count()) < false_planks
 
 
+## Back to loose sand, so its trace can be read again.
+func sleep() -> void:
+	awake = false
+	_hold.fill(0.0)
+	for shape: CollisionShape2D in _shapes:
+		shape.set_deferred(&"disabled", true)
+	queue_redraw()
+
+
 func wake(right: bool) -> void:
 	awake = true
 	truthful = right
@@ -70,7 +79,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	if awake:
+	if awake and OnScreen.near(self):
 		queue_redraw()
 
 

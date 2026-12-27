@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SusuzTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/enemies/susuz_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+health = 9
+size = 1.95
+stagger_every = 3
+sight_range = 900.0
+lose_range = 3000.0
+chase_speed = 92.0
+lit_speed_scale = 0.6
+strike_range = 150.0
+strike_reach = 172.0
+strike_height = 120.0
+windup_time = 0.95
+recover_time = 1.35
+stagger_time = 1.5
+knockback_lit = 40.0
+knockback_dark = 0.0
+dissolve_time = 2.6
+shockwave = true

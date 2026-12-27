@@ -87,7 +87,7 @@ func start(fresh: bool) -> void:
 
 func _process(_delta: float) -> void:
 	if chapter:
-		_sounds.set_loop(&"wind", lerpf(-19.0, -9.0, _backdrop.mood))
+		_sounds.set_loop(&"wind", lerpf(lerpf(-19.0, -12.0, _backdrop.mood), -3.0, chapter.gust()))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -139,12 +139,12 @@ func _on_died() -> void:
 	_hud.fade(0.0, 0.6)
 
 
-func _on_finished(right: int, _total: int) -> void:
+func _on_finished(right: int, total: int) -> void:
 	_touch.visible = false
 	_skip.visible = false
 	_pause_button.visible = false
 	_sounds.play(&"heart")
-	(%Memory as Label).text = MEMORY[clampi(right, 0, MEMORY.size() - 1)]
+	(%Memory as Label).text = MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]
 	_end.visible = true
 	save.clear()
 	save.store()

@@ -87,7 +87,7 @@ func take_hit(lit: bool) -> bool:
 	if health <= 0:
 		go(State.DISSOLVE)
 	elif state == State.STAGGER:
-		time_in_state = 0.0
-	else:
+		time_in_state = 0.0 if _tuning.stagger_every == 1 else time_in_state
+	elif (_tuning.health - health) % _tuning.stagger_every == 0:
 		go(State.STAGGER)
 	return true

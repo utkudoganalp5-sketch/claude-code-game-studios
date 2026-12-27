@@ -4,6 +4,10 @@ extends Resource
 ## Design: design/gdd/game-concept.md, Combat: dangerous in the dark, weak in the light.
 
 @export var health: int = 3
+## Drawn and collided this many times larger.
+@export var size: float = 1.0
+## A blow in the light staggers it only every so many hits; 1 is every hit.
+@export var stagger_every: int = 1
 @export var gravity: float = 1550.0
 @export_group("Senses")
 @export var sight_range: float = 150.0
@@ -19,6 +23,9 @@ extends Resource
 @export var windup_time: float = 0.62
 @export var strike_time: float = 0.2
 @export var recover_time: float = 0.85
+@export var strike_height: float = 80.0
+## A strike also sends a ridge of sand along the ground.
+@export var shockwave: bool = false
 @export_group("Hit")
 @export var stagger_time: float = 0.75
 @export var knockback_lit: float = 210.0

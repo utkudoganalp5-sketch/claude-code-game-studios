@@ -4,6 +4,7 @@ extends CharacterBody2D
 ## SusuzBrain decides; this moves, strikes and poses. Design: game-concept.md, Combat.
 
 signal gone
+signal shook(at: Vector2)
 signal sounded(cue: StringName, at: Vector2)
 
 @export var tuning: SusuzTuning
@@ -29,6 +30,14 @@ func _ready() -> void:
 	rig.pose = SilhouetteRig.Pose.KNEEL
 	rig.crouch = 1.0
 	rig.facing = facing
+	rig.scale = Vector2.ONE * tuning.size
+	if tuning.size != 1.0:
+		var shape := $Shape as CollisionShape2D
+		var capsule := (shape.shape as CapsuleShape2D).duplicate() as CapsuleShape2D
+		capsule.height *= tuning.size
+		capsule.radius *= tuning.size
+		shape.shape = capsule
+		shape.position.y *= tuning.size
 
 
 ## A noise in the world; it hears it when inside the radius.
@@ -105,7 +114,7 @@ func _strike(target: Node2D) -> void:
 	if _hit_done or target is not Player:
 		return
 	var gap := target.global_position - global_position
-	if absf(gap.y) < 80.0 and gap.x * facing > -16.0 and absf(gap.x) < tuning.strike_reach:
+	if absf(gap.y) < tuning.strike_height and gap.x * facing > -16.0 and absf(gap.x) < tuning.strike_reach:
 		_hit_done = (target as Player).take_hit(global_position)
 
 
@@ -119,10 +128,13 @@ func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:
 		SusuzBrain.State.STRIKE:
 			_hit_done = false
 			sounded.emit(&"swing", global_position)
+			if tuning.shockwave:
+				sounded.emit(&"quake", global_position)
+				shook.emit(global_position)
 		SusuzBrain.State.DISSOLVE:
 			set_collision_layer_value(3, false)
 			sounded.emit(&"dissolve", global_position)
-			var grains := SandBurst.make(self, Vector2(0, -60), Vector2(20, 55), 90)
+			var grains := SandBurst.make(self, Vector2(0, -60) * tuning.size, Vector2(20, 55) * tuning.size, int(90 * tuning.size))
 			grains.finished.connect(grains.queue_free)
 			gone.emit()
 
@@ -138,6 +150,7 @@ func _pose(delta: float, lit: bool) -> void:
 	rig.windup = clampf(brain.time_in_state / tuning.windup_time * 1.4, 0.0, 1.0) if state == SusuzBrain.State.WINDUP else 0.0
 	rig.swing = clampf(brain.time_in_state / tuning.strike_time, 0.0, 1.0) if state == SusuzBrain.State.STRIKE else 1.0 if state == SusuzBrain.State.RECOVER and brain.time_in_state < 0.3 else -1.0
 	var burning := 1.0 if state in [SusuzBrain.State.STAGGER, SusuzBrain.State.DISSOLVE] else 0.6 if lit else 0.0
+	burning = maxf(burning, 0.55 * (1.0 - brain.health / float(tuning.health))) # wounds stay lit
 	rig.glow = move_toward(rig.glow, burning, delta * 3.0)
 	if state == SusuzBrain.State.DISSOLVE:
 		rig.fade = maxf(0.0, 1.0 - brain.time_in_state / tuning.dissolve_time)

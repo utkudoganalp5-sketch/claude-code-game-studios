@@ -1,0 +1,12 @@
+Reviewed-Content-Hash: src/chapters/chapter.gd fdab9682e10c40d557cfcc7ec0c49821bc72dd91
+Reviewed-Content-Hash: src/chapters/chapter_1.tscn 3c9a2f133e93a282675306ad2b0837a12b4323d9
+Reviewed-Content-Hash: assets/data/chapter_1.json 9410f5222e36e109734e23c62e998b66359bd5e9
+Reviewed-Content-Hash: assets/data/giant_tuning.tres f10bc0aafb2b161e20f697199cf778e69088c0d0
+Reviewed-Content-Hash: src/gameplay/world/crumble_slab.gd 5037aee1830a2b812fedc28aabefad53a51d2e55
+Reviewed-Content-Hash: src/gameplay/world/gust_zone.gd b27e5d9a829f2fc4ca5b7214843972d1484ff64b
+Reviewed-Content-Hash: src/gameplay/world/push_stone.gd d13c1c9229e974f9ac43f9daee2f9f5e1b8977f2
+Reviewed-Content-Hash: src/gameplay/world/weight_gate.gd 64bf616f9aff9c4166bdb901fead1112fb781e35
+Reviewed-Content-Hash: src/gameplay/enemies/shockwave.gd 44e73654052afa1b621ce5d3a24d699562f05b5e
+Reviewed-Content-Hash: src/gameplay/enemies/susuz.gd 1ac1c3e8a348e2506d4b2fadafc725167629121a
+Reviewed-Content-Hash: src/gameplay/enemies/susuz_brain.gd 18ed929ab89b8e2599f5c42480413c23e7d7f940
+Reviewed-Content-Hash: src/gameplay/enemies/susuz_tuning.gd d8e3f8218cb9cc3f515e0ac78372026c378379df

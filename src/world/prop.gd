@@ -3,7 +3,7 @@ class_name WorldProp
 extends Node2D
 ## One piece of scenery, drawn as a silhouette. It never collides.
 
-enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL }
+enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS }
 
 @export var kind: Kind = Kind.TENT:
 	set(value):
@@ -15,7 +15,7 @@ var _clock: float = 0.0
 
 
 func _process(delta: float) -> void:
-	if kind in [Kind.TENT, Kind.PALM, Kind.GRASS]:
+	if kind in [Kind.TENT, Kind.PALM, Kind.GRASS, Kind.BANNER] and OnScreen.near(self):
 		_clock += delta
 		queue_redraw()
 
@@ -82,3 +82,32 @@ func _draw() -> void:
 			for i: int in 5:
 				draw_arc(Vector2(-60 + i * 26, 4), 34.0 + 9.0 * sin(i * 0.8), -PI * 0.98, -PI * 0.42, 12, ink, 6.0, true)
 			_bar(Vector2(-90, -4), Vector2(70, -8), 9, 6)
+		Kind.WELL:
+			for i: int in 12:
+				var row := i / 4
+				draw_rect(Rect2(-62 + (i % 4) * 32 + (row % 2) * 6 - 3, -18.0 - row * 17.0, 29, 15), ink)
+			_bar(Vector2(-54, 0), Vector2(-50, -150), 10, 8)
+			_bar(Vector2(56, 0), Vector2(50, -150), 10, 8)
+			_bar(Vector2(-66, -146), Vector2(66, -152), 10, 10)
+			draw_line(Vector2(4, -148), Vector2(4, -78), ink, 2.5) # a rope, and no bucket
+		Kind.CART:
+			for x: float in [-58.0, 52.0]:
+				draw_arc(Vector2(x, -30), 29.0, 0, TAU, 28, ink, 6.0)
+				for i: int in 4:
+					draw_line(Vector2(x, -30) - Vector2.from_angle(i * PI / 4.0 + 0.3) * 28.0, Vector2(x, -30) + Vector2.from_angle(i * PI / 4.0 + 0.3) * 28.0, ink, 3.0)
+			draw_colored_polygon([Vector2(-98, -44), Vector2(-86, -78), Vector2(84, -92), Vector2(98, -56)], ink)
+			_bar(Vector2(94, -66), Vector2(172, -6), 8, 5)
+		Kind.ROCK:
+			draw_colored_polygon([Vector2(-84, 6), Vector2(-66, -42), Vector2(-26, -70), Vector2(18, -58), Vector2(52, -78), Vector2(80, -34), Vector2(92, 6)], ink)
+		Kind.BANNER:
+			_bar(Vector2(0, 6), Vector2(4, -250), 9, 6)
+			var cloth := PackedVector2Array([Vector2(4, -246), Vector2(4, -120)])
+			for i: int in 6:
+				cloth.append(Vector2(14 + i * 13, -124.0 + (i % 2) * 22.0 + sin(_clock * 2.0 + i * 0.7) * 5.0))
+			cloth.append(Vector2(84, -236 + sin(_clock * 2.0 + 4.0) * 5.0))
+			draw_colored_polygon(cloth, Color("7c2f3a"))
+		Kind.RIBS:
+			for i: int in 6:
+				var tall := 170.0 + 70.0 * sin(0.5 + i * 0.5)
+				draw_arc(Vector2(-190 + i * 80, 14), tall, -PI * 0.93, -PI * 0.52, 20, ink, 15.0)
+			_bar(Vector2(-330, 0), Vector2(230, -10), 22, 12)

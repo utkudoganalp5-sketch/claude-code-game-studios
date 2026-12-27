@@ -37,6 +37,7 @@ var _safe: float = 0.0
 var _unhurt: float = 0.0
 var _hit_done: bool = false
 var _step_phase: float = 0.0
+var _pushing: bool = false
 var _was_on_floor: bool = true
 
 @onready var rig: SilhouetteRig = $Rig
@@ -131,6 +132,7 @@ func _physics_process(delta: float) -> void:
 			_walk(axis, delta)
 	_fall(delta)
 	move_and_slide()
+	_shove(axis)
 	_land()
 	_pose(delta)
 
@@ -194,6 +196,17 @@ func _fall(delta: float) -> void:
 		velocity.y += tuning.gravity * (tuning.fall_gravity_scale if velocity.y > 0.0 else 1.0) * delta
 
 
+func _shove(axis: float) -> void:
+	_pushing = false
+	if absf(axis) < 0.1 or not is_on_floor():
+		return
+	for i: int in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_collider() is PushStone and absf(hit.get_normal().x) > 0.8 and hit.get_normal().x * axis < 0.0:
+			(hit.get_collider() as PushStone).shove(signf(axis))
+			_pushing = true
+
+
 func _land() -> void:
 	if is_on_floor() and not _was_on_floor:
 		sounded.emit(&"land")
@@ -223,7 +236,7 @@ func _pose(delta: float) -> void:
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
 	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
 	rig.spin = TAU * _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
-	rig.lean = -0.35 if state == State.HURT else 0.0
+	rig.lean = -0.35 if state == State.HURT else 0.42 if _pushing else 0.0
 	if state == State.DEAD:
 		rig.fade = maxf(0.0, 1.0 - _time_in_state * 1.4)
 	else:

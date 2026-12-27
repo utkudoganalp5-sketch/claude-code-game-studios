@@ -3,7 +3,8 @@ extends RefCounted
 ## The player's progress: the checkpoint and how each trace was read. Kept as JSON in user://.
 ## Usage: var save := SaveStore.new(); save.load_file(); save.checkpoint = 2; save.store()
 
-const VERSION := 1
+## Raise it when checkpoints move: an older save then starts afresh instead of landing wrong.
+const VERSION := 2
 
 var path: String
 var checkpoint: int = 0

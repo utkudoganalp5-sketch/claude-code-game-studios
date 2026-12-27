@@ -45,7 +45,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if OnScreen.near(self):
+		queue_redraw()
 
 
 ## Where the shaft's foot is now, relative to the node.
@@ -77,7 +78,7 @@ static func any_contains(shafts: Array[LightShaft], point: Vector2) -> bool:
 
 func _draw() -> void:
 	var x := offset_at(_time)
-	if get_child_count() > 0:
+	if get_child_count() > 0 and get_child(0) is CPUParticles2D:
 		(get_child(0) as Node2D).position.x = x - 30.0
 	var clear := Color(color, 0.0)
 	draw_set_transform(Vector2(x, 3.0), 0.0, Vector2(1.0, 0.045))

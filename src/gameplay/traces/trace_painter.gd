@@ -14,6 +14,9 @@ func _draw() -> void:
 		"bedside": _bedside()
 		"bridge": _bridge()
 		"lure": _lure()
+		"well": _well()
+		"caravan": _caravan()
+		"plate": _plate()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -97,3 +100,44 @@ func _lure() -> void:
 		_claw(Vector2(130 + i * 118, 312 - i * 24 + (20 if i % 2 else -14)), -0.2, 1.0 if i % 2 else -1.0)
 	for i: int in 4:
 		_claw(Vector2(90 + i * 125, 125 - i * 14 + (16 if i % 2 else -12)), -0.12, 1.0 if i % 2 else -1.0)
+
+
+## A camel's pad: two broad toes.
+func _pad(at: Vector2, heading: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		_press(_oval(at + Vector2.from_angle(heading + PI * 0.5) * 11.0 * side, Vector2(27, 13), heading), 0.6)
+
+
+func _well() -> void:
+	for i: int in 11: # the well's rim, seen from above
+		var angle := -1.25 + i * 0.25
+		draw_set_transform(Vector2(-60, 200) + Vector2.from_angle(angle) * 215.0, angle)
+		draw_rect(Rect2(-22, -24, 44, 47), Color("5b4a55"))
+		draw_rect(Rect2(-22, -24, 44, 5), Color("8d7a7c"))
+	draw_set_transform(Vector2.ZERO)
+	for y: float in [165.0, 235.0]: # two knees and two hands at the edge
+		_press(_oval(Vector2(262, y), Vector2(38, 21), 0.05), 0.85)
+		_press(_oval(Vector2(200, y), Vector2(13, 17)), 0.7)
+	_press(_oval(Vector2(330, 95), Vector2(36, 24), 0.4), 0.45) # the skin, laid down flat and empty
+	_steps(Vector2(385, 235), Vector2(725, 300), 6, 16.0, 0.95, 0.75)
+
+
+func _caravan() -> void:
+	for i: int in 4:
+		_pad(Vector2(90 + i * 190, 62 + (i % 2) * 26), 0.03)
+		_pad(Vector2(150 + i * 185, 350 - (i % 2) * 24), 0.03)
+	for side: float in [-1.0, 1.0]: # Kerem's feet, close together, and two big sandals facing them
+		_foot(Vector2(300, 205 + side * 17), 0.0, side, 0.95, 0.95)
+		_press(_oval(Vector2(478, 205 + side * 25), Vector2(50, 19), side * 0.06), 0.85)
+		_press(_oval(Vector2(452, 205 + side * 25), Vector2(20, 14)), 0.5)
+	_press(_oval(Vector2(480, 128), Vector2(9, 9)), 1.0) # a staff
+	_press(PackedVector2Array([Vector2(374, 196), Vector2(392, 196), Vector2(392, 188), Vector2(400, 188), Vector2(400, 222), Vector2(392, 222), Vector2(392, 214), Vector2(374, 214)]), 0.9) # a small bottle
+
+
+func _plate() -> void:
+	_steps(Vector2(50, 300), Vector2(330, 215), 5, 16.0, 0.95, 0.75)
+	_press(PackedVector2Array([Vector2(385, 95), Vector2(645, 88), Vector2(652, 318), Vector2(380, 324)]), 0.3)
+	draw_arc(Vector2(515, 205), 88, 0, TAU, 48, GROUND.lerp(Color("6b3c44"), 0.5), 4.0)
+	for turn: float in [-0.09, 0.0, 0.08]: # stood there long, shifting from foot to foot
+		_foot(Vector2(512, 182), turn, -1.0, 0.95, 0.95)
+		_foot(Vector2(512, 230), turn, 1.0, 0.95, 0.95)

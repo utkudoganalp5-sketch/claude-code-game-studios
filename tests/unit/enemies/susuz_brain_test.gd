@@ -57,3 +57,14 @@ func test_hits_in_light_dissolve_at_zero_health() -> void:
 func test_dissolved_allows_no_further_move() -> void:
 	_brain.go(SusuzBrain.State.DISSOLVE)
 	assert_bool(_brain.go(SusuzBrain.State.CHASE)).is_false()
+
+
+func test_giant_staggers_only_every_third_hit_in_light() -> void:
+	var tuning: SusuzTuning = load("res://assets/data/giant_tuning.tres")
+	var giant := SusuzBrain.new(tuning)
+	giant.go(SusuzBrain.State.CHASE)
+	for i: int in tuning.stagger_every - 1:
+		assert_bool(giant.take_hit(true)).is_true()
+		assert_int(giant.state).is_equal(SusuzBrain.State.CHASE)
+	giant.take_hit(true)
+	assert_int(giant.state).is_equal(SusuzBrain.State.STAGGER)

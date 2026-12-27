@@ -13,7 +13,7 @@ func test_round_trip_keeps_progress() -> void:
 
 
 func test_broken_data_gives_a_clean_save() -> void:
-	for broken: Variant in [null, 5, "x", {}, {"version": 99, "checkpoint": 4}]:
+	for broken: Variant in [null, 5, "x", {}, {"version": 99, "checkpoint": 4}, {"version": 1, "checkpoint": 4}]:
 		var save := SaveStore.new()
 		save.checkpoint = 2
 		save.from_dict(broken)
@@ -22,5 +22,5 @@ func test_broken_data_gives_a_clean_save() -> void:
 
 func test_negative_checkpoint_is_the_start() -> void:
 	var save := SaveStore.new()
-	save.from_dict({"version": 1, "checkpoint": -4})
+	save.from_dict({"version": SaveStore.VERSION, "checkpoint": -4})
 	assert_int(save.checkpoint).is_equal(0)

@@ -39,7 +39,8 @@ var _neck := Vector2(0, -80)
 
 func _process(delta: float) -> void:
 	_clock += delta
-	queue_redraw()
+	if is_visible_in_tree() and OnScreen.near(self):
+		queue_redraw()
 
 
 # With the body's steps, so the cloth and the figure are interpolated as one.

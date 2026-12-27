@@ -1,21 +1,31 @@
 extends SceneTree
 ## A robot that plays chapter 1 from the title to the end card through the input actions a
 ## player uses. Proves it can be finished. Exit code 0 when it reached the end.
-## Run: godot --fixed-fps 60 -s res://tests/integration/playthrough.gd -- [wrong] [shots=<dir>]
+## Run: godot --fixed-fps 60 -s res://tests/integration/playthrough.gd -- [wrong] [shots=<dir>] [from=<checkpoint>] [reckless]
+## reckless stands still before the giant until it dies once, to prove the retry.
 
-const LIMIT := 60 * 420
+const LIMIT := 60 * 900
+## Where a run needs a jump.
+const JUMPS: Array[float] = [1040.0, 2094.0, 2414.0, 3690.0, 4694.0, 4822.0, 4967.0, 5112.0, 7782.0, 10462.0, 12482.0, 14572.0]
 
 var main: Main
 var wrong: bool = false
 var shots: String = ""
 var frames: int = 0
 var deaths: int = 0
+var from: int = 0
+var reckless: bool = false
+var _best_x: float = 0.0
+var _best_at: int = 0
 var _taken: Dictionary[String, bool] = {}
 
 
 func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		wrong = wrong or arg == "wrong"
+		reckless = reckless or arg == "reckless"
+		if arg.begins_with("from="):
+			from = int(arg.trim_prefix("from="))
 		if arg.begins_with("shots="):
 			shots = arg.trim_prefix("shots=")
 	# Only shots are drawn, which is far faster. Needs --fixed-fps.
@@ -27,10 +37,12 @@ func _play() -> void:
 	main = (load("res://src/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	current_scene = main
-	main.save.path = "user://robot_save.json"
+	main.save.path = "user://robot_%d.json" % OS.get_process_id()
 	await _frames(20)
 	await _shot("00-title")
-	main.start(true)
+	if from > 0:
+		main.save.checkpoint = from
+	main.start(from == 0)
 	main.chapter.died.connect(func() -> void:
 		deaths += 1
 		print("died at x=%d" % main.chapter.player.global_position.x))
@@ -39,11 +51,18 @@ func _play() -> void:
 	await _shot("01-opening")
 	while not main._end.visible and frames < LIMIT:
 		await _step()
+		var x := main.chapter.player.global_position.x
+		if x > _best_x + 5.0:
+			_best_x = x
+			_best_at = frames
+		elif frames - _best_at > 60 * 100:
+			print("STUCK at %s, best x=%d" % [main.chapter.player.global_position, _best_x])
+			break
 	await _frames(30)
 	await _shot("09-end")
 	var done := main._end.visible
 	print("finished=%s time=%.0fs deaths=%d memory=\"%s\"" % [done, frames / 60.0, deaths, main.get_node("%Memory").text])
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://robot_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save.path))
 	quit(0 if done else 1)
 
 
@@ -96,11 +115,11 @@ func _step() -> void:
 	if chapter.cutscenes.playing:
 		_go(0.0)
 		await _frames(1)
-		if chapter.camera.global_position.x > 3400.0 and chapter.camera.global_position.x < 3500.0:
+		if chapter.camera.global_position.x > 7000.0 and chapter.camera.global_position.x < 7060.0:
 			await _shot("05-first-susuz")
-		if chapter.camera.global_position.x > 6540.0:
+		if chapter.camera.global_position.x > 17440.0:
 			await _shot("08-caravan")
-		if chapter.camera.global_position.x > 6890.0:
+		if chapter.camera.global_position.x > 17790.0:
 			await _shot("08b-kerem")
 		if chapter.cutscenes.ghost.visible and chapter.cutscenes.ghost.stride > 0.4:
 			await _shot("03-memory")
@@ -112,26 +131,99 @@ func _step() -> void:
 		await _tap(&"interact")
 		await _frames(4)
 		return
+	if x > 15110.0 and x < 16480.0 and chapter._giant:
+		await _fight_giant(chapter._giant)
+		return
 	var foe := _foe_near(190.0)
-	if foe:
+	if foe and x < 16500.0:
 		await _fight(foe)
 		return
-	if x > 1870.0 and x < 2420.0 and hero.is_on_floor():
+	if x > 5470.0 and x < 6020.0 and hero.is_on_floor():
 		# On the bridge it keeps to the light, as a player would.
-		var ahead := chapter._is_lit(hero.global_position + Vector2(70.0, 6.0))
-		_go(1.0 if ahead or x > 2390.0 else 0.0)
-		if x > 2100.0:
+		_go(1.0 if chapter._is_lit(hero.global_position + Vector2(70.0, 6.0)) or x > 5990.0 else 0.0)
+		if x > 5700.0:
 			await _shot("04-bridge")
 		await _frames(1)
 		return
-	if (x > 995.0 and x < 1050.0 or x > 5520.0 and x < 5580.0) and hero.is_on_floor():
-		_go(1.0)
-		Input.action_press(&"jump")
-		await _frames(24)
-		Input.action_release(&"jump")
+	var stone := chapter._stones.get_child(0) as PushStone
+	if x > 3200.0 and x < 3700.0 and hero.global_position.y > 440.0 and stone.position.x > 3645.0 and hero.is_on_floor() and stone.position.x - x < 64.0:
+		await _shot("10-stone")
+		await _hop(26, 1.0)
 		return
-	# Past sleepers on soft feet; past the first by running, to wake it into the light.
+	if x > 9400.0 and x < 10010.0 and chapter._gate.opened < 0.95:
+		_go(0.0 if x > 9950.0 else 1.0)
+		if chapter._holder.is_solid():
+			await _shot("11-holder")
+		await _frames(1)
+		return
+	if x > 9950.0 and x < 10010.0:
+		await _shot("12-gate")
+	if x > 10640.0 and x < 12480.0:
+		var blowing := chapter._gusts.strength > 0.6
+		_go(1.0 if blowing else 0.4)
+		if blowing:
+			await _shot("13-gust")
+		await _frames(1)
+		return
+	for edge: float in JUMPS:
+		if x > edge - 26.0 and x < edge + 12.0 and hero.is_on_floor():
+			if edge == 4822.0:
+				await _shot("14-slabs")
+			await _hop(24, 1.0)
+			return
+	if x > 8100.0 and x < 8500.0:
+		await _shot("15-rest")
+	if x > 2700.0 and x < 3000.0:
+		await _shot("16-well")
 	_go(1.0)
+	await _frames(1)
+
+
+func _hop(frames_held: int, way: float) -> void:
+	_go(way)
+	Input.action_press(&"jump")
+	await _frames(frames_held)
+	Input.action_release(&"jump")
+
+
+func _fight_giant(giant: Susuz) -> void:
+	var chapter := main.chapter
+	var hero := chapter.player
+	var gap := giant.global_position.x - hero.global_position.x
+	var way := signf(gap)
+	if reckless and deaths == 0 and giant.brain.state != SusuzBrain.State.DORMANT:
+		_go(0.0)
+		await _frames(1)
+		return
+	for wave: Shockwave in chapter._waves.get_children():
+		var to := wave.global_position.x - hero.global_position.x
+		if absf(to) < 105.0 and to * wave.way < 0.0 and hero.is_on_floor():
+			await _shot("18-wave")
+			await _hop(16, -way * 0.5)
+			return
+	if giant.brain.state == SusuzBrain.State.WINDUP and absf(gap) < 230.0:
+		await _shot("17-giant")
+		_go(-way)
+		await _frames(1)
+		return
+	var lit := chapter._is_lit(giant.global_position + Vector2(0, -50))
+	if giant.brain.state in [SusuzBrain.State.RECOVER, SusuzBrain.State.STAGGER] and lit:
+		if absf(gap) > 80.0:
+			_go(way)
+			await _frames(1)
+			return
+		_go(way * 0.5)
+		await _frames(2)
+		_go(0.0)
+		await _tap(&"attack")
+		await _frames(24)
+		return
+	# Otherwise it stays just out of reach, on the far side of the nearest light.
+	var goal := chapter._shafts[-2].global_position.x if absf(hero.global_position.x - 15420.0) < absf(hero.global_position.x - 16050.0) else 16050.0
+	if absf(gap) < 260.0 and absf(goal - hero.global_position.x) < 60.0:
+		_go(-way * 0.4 if giant.brain.state != SusuzBrain.State.CHASE else 0.0)
+	else:
+		_go(signf(goal - hero.global_position.x) if absf(goal - hero.global_position.x) > 25.0 else 0.0)
 	await _frames(1)
 
 

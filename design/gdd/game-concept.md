@@ -44,12 +44,16 @@ silen rüzgâr değildir: Kerem unutuluyor.
 
 | Bölüm | Olay | Yeni olan |
 | ---- | ---- | ---- |
-| 1. Kamp | Uyanış. Kerem yok. İlk Susuz. | Hareket, iz okuma, savaşın temeli |
+| 1. Kamp | Uyanış. Kerem yok. İlk Susuz. İlaç karşılığı pazarlık. İlk dev. | Hareket, iz okuma, savaşın temeli |
 | 2. Kervan Yolu | Satılmış gölgelerin pazarı; Kerem'in pazarlığı | Işığı yönlendirme |
 | 3. İlk Kuyu | Kerem'in bir anısına iniş | İki zamanlı bulmaca |
 | 4. Gömülü Şehir | Susuzların kökeni | Kum fırtınası, takip |
 | 5. Aynalar Sarayı | Kerem bulunur, seni tanımaz | Kendi gölgenle dövüş |
 | 6. Rüzgârdan Önce | Kervanbaşı ile karşılaşma | Kendi gölgeni verme kararı |
+
+**1. bölümün durakları:** kamp (yatak izi) · kuru dere ve kuyu (iz, itilen taş, çöken kabuk) · köprü (iz, ışık) ·
+ilk Susuz · kervanın konak yeri (iz, Kerem'in pazarlığı) · ağırlık kapısı (iz, bekleyen kum figür) · uyuyanlar
+(rüzgâr sesi gizler) · salon (iz, yem) · çukur avlu (bölüm sonu devi) · sırt (Gölge Kervanı).
 
 **Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
 
