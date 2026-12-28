@@ -328,7 +328,7 @@ func _pose(delta: float) -> void:
 	rig.stride = 0.0 if state == State.ROLL else move_toward(rig.stride, clampf(speed / (tuning.run_speed if running else tuning.sneak_speed * 1.9), 0.0, 1.0), delta * 7.0)
 	if is_on_floor():
 		rig.advance(delta * speed)
-	rig.crouch = move_toward(rig.crouch, 0.15 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.5)
+	rig.crouch = move_toward(rig.crouch, 0.0, delta * 3.5)
 	rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, delta * 9.0)
 	rig.over_ground = _gap_below() if not is_on_floor() else 0.0
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
@@ -339,7 +339,7 @@ func _pose(delta: float) -> void:
 	if state == State.ROLL:
 		rig.crouch = 0.75
 	rig.push = move_toward(rig.push, float(_pushing), delta * 7.0)
-	rig.lean = -0.35 if state == State.HURT else 0.0 if _pushing else clampf((velocity.x - _last_speed) * facing / 160.0, -0.16, 0.2)
+	rig.lean = -0.35 if state == State.HURT else 0.0 if _pushing else clampf((velocity.x - _last_speed) * facing / 300.0, -0.07, 0.08)
 	_last_speed = lerpf(_last_speed, velocity.x, 1.0 - exp(-delta * 9.0))
 	if state == State.DEAD:
 		rig.fade = maxf(0.0, 1.0 - _time_in_state * 1.4)

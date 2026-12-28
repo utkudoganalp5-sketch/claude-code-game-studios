@@ -21,6 +21,16 @@ const BOWS: Array[float] = [0.0, 0.34, -0.2, -0.08, 0.5]
 const HANDS: Array[float] = [0.6, 0.35, 1.0, 0.8, 0.9]
 ## How much higher the hips are when standing still, on legs that are almost straight.
 const TALLER := 4.2
+## The hips' height on the move: a walk goes on long legs, a run on softer knees.
+const WALK_HIP := 50.6
+const RUN_HIP := 48.6
+## The bones of a person's leg, how far the two may stretch, and the sole: toe length, ankle height.
+const BONE := 24.0
+const STRETCH := 46.4
+const SOLE := Vector2(10, 5)
+## How many moments of the cycle the hips look at, and how far to each side.
+const SPREAD := 7
+const SPREAD_WIDTH := 0.09
 const HUSKS: Array[Kind] = [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO]
 const ROBED: Array[Kind] = [Kind.MERCHANT, Kind.COLLECTOR]
 ## Sand and shadow have no lit side.
@@ -299,13 +309,18 @@ func _cycle(reach: float) -> float:
 
 ## The share of a cycle a foot is on the ground: long in a walk, short in a run.
 func _duty() -> float:
-	return lerpf(0.68, 0.42, clampf(stride, 0.0, 1.0))
+	return lerpf(0.61, 0.42, _running())
+
+
+## 0 while one foot is always down, 1 once both leave the ground between steps.
+func _running() -> float:
+	return smoothstep(0.55, 1.0, stride)
 
 
 ## How far before and behind the hip a foot lands.
 func _legs() -> float:
 	var run := clampf(stride, 0.0, 1.0)
-	return lerpf(11.0, 31.0, run) if kind in [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO] else lerpf(9.0, 25.0, run)
+	return lerpf(11.0, 31.0, run) if kind in [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO] else lerpf(18.0, 26.0, run)
 
 
 func _size_now() -> float:
@@ -315,7 +330,7 @@ func _size_now() -> float:
 ## Where a foot is in its cycle and how it is tipped: x, y and, in z, the angle of the sole.
 ## Below 0 the toe is up, as the heel strikes; above 0 the heel is up, as the toe pushes off.
 func step_at(cycle: float) -> Vector3:
-	var run := clampf(stride, 0.0, 1.0)
+	var run := _running()
 	var reach := _legs()
 	var duty := _duty()
 	var u := fposmod(cycle, 1.0)
@@ -323,7 +338,7 @@ func step_at(cycle: float) -> Vector3:
 		var t := u / duty
 		return Vector3(reach * (1.0 - 2.0 * t), 0.0, -0.42 * (1.0 - smoothstep(0.0, 0.2, t)) + 0.8 * smoothstep(0.55, 1.0, t))
 	var s := (u - duty) / (1.0 - duty)
-	var lift := lerpf(7.0, 21.0, run) * sin(PI * pow(s, 0.8))
+	var lift := lerpf(6.5, 18.0, run) * sin(PI * pow(s, 0.8))
 	return Vector3(lerpf(-reach, reach, smoothstep(-0.1, 1.05, s)), -lift, lerpf(0.8 + 0.5 * run, -0.42, smoothstep(0.1, 0.9, s)))
 
 
@@ -333,15 +348,40 @@ func _foot(i: int) -> Vector3:
 	return rest.lerp(step_at(phase / TAU + 0.5 * i), smoothstep(0.02, 0.22, stride)).lerp(tuck, airborne)
 
 
+## Where the ankle is over a foot that stands on its heel or its toe.
+func _ankle(foot: Vector3, sole: Vector2) -> Vector2:
+	if foot.z < 0.0:
+		return Vector2(foot.x - 4.0, foot.y) + Vector2(4, -sole.y).rotated(foot.z)
+	return Vector2(foot.x + sole.x, foot.y) + Vector2(-sole.x, -sole.y).rotated(foot.z)
+
+
+## How high the hips can be with both planted legs still reaching the ground. They ride over
+## the straight leg like a pendulum, and sink a little while the weight changes feet.
+## The dip is spread over the moments around it, so a landing foot never tugs at the body.
+func hip_height(at_x: float) -> float:
+	var sum := 0.0
+	for i: int in SPREAD:
+		sum += _reachable(at_x, phase / TAU + (i / float(SPREAD - 1) - 0.5) * 2.0 * SPREAD_WIDTH)
+	return sum / SPREAD
+
+
+func _reachable(at_x: float, cycle: float) -> float:
+	var best := lerpf(WALK_HIP, RUN_HIP, _running()) + _bob(cycle * TAU)
+	for i: int in 2:
+		if fposmod(cycle + 0.5 * i, 1.0) < _duty():
+			var ankle := _ankle(step_at(cycle + 0.5 * i), SOLE)
+			var side := at_x + 2.0 - 4.0 * i - ankle.x
+			best = minf(best, sqrt(maxf(0.0, STRETCH * STRETCH - side * side)) - ankle.y)
+	return best
+
+
 ## One leg down to its sole. Returns nothing; the foot turns on heel or toe.
 func _leg(hip: Vector2, foot: Vector3, bone: float, wide: Vector2, sole: Vector2, ink: Color) -> void:
 	var base := Vector2(foot.x, foot.y)
 	var toe := base + Vector2(sole.x, 0)
-	var ankle := toe + Vector2(-sole.x, -sole.y).rotated(foot.z)
+	var ankle := _ankle(foot, sole)
 	if foot.z < 0.0:
-		var heel := base + Vector2(-4, 0)
-		ankle = heel + Vector2(4, -sole.y).rotated(foot.z)
-		toe = heel + Vector2(sole.x + 4.0, 0).rotated(foot.z)
+		toe = base + Vector2(-4, 0) + Vector2(sole.x + 4.0, 0).rotated(foot.z)
 	_limb_to(hip, ankle, bone, 1.0, wide.x, wide.y, ink)
 	if LookSteps.has(2) and not _lit_pass and kind in [Kind.HERO, Kind.KEREM]: # cloth wound round the shin
 		var dir := (_joint - ankle).normalized()
@@ -353,23 +393,25 @@ func _leg(hip: Vector2, foot: Vector3, bone: float, wide: Vector2, sole: Vector2
 
 
 ## How the hips rise and sink: highest over a planted leg in a walk, in flight in a run.
-func _bob() -> float:
-	var run := clampf(stride, 0.0, 1.0)
-	return cos(2.0 * (phase - TAU * lerpf(0.33, 0.46, run))) * lerpf(1.6, 3.6, run) * smoothstep(0.02, 0.22, stride) * (1.0 - airborne)
+func _bob(at: float) -> float:
+	var run := _running()
+	return cos(2.0 * (at - TAU * lerpf(0.31, 0.46, run))) * lerpf(1.2, 2.6, run) * smoothstep(0.02, 0.22, stride) * (1.0 - airborne)
 
 
 func _draw_person(ink: Color, accent: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var breath := sin(_clock * 2.1) * 0.9 * (1.0 - run)
-	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 + 18.0 * low - _bob() - TALLER * (1.0 - low) * (1.0 - airborne) * (1.0 - smoothstep(0.0, 0.3, stride)))
+	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 - TALLER * (1.0 - airborne))
+	hip.y = lerpf(hip.y, -hip_height(hip.x), smoothstep(0.02, 0.3, stride) * (1.0 - airborne))
+	hip.y = lerpf(hip.y, -29.0, low)
 	# The staff's blow comes from the legs: weight back, then through and low.
 	var back_swing := smoothstep(0.0, 0.2, swing) * (1.0 - smoothstep(0.22, 0.38, swing))
 	var through := smoothstep(0.22, 0.42, swing) * (1.0 - smoothstep(0.68, 1.0, swing))
 	var strain := push * (sin(_clock * 31.0) * 0.5 if stride < 0.1 else 0.0)
 	hip += Vector2(-5.0 * back_swing + 8.0 * through - 21.0 * push + strain, 6.0 * through + 7.0 * push)
 	hip = hip.lerp(BALL + Vector2(-15, 7), tuck)
-	var tilt := lean + 0.17 * run + 0.35 * low - 0.24 * back_swing + 0.34 * through + 0.44 * push - 0.3 * jolt + 0.2 * _bow * (1.0 - low)
+	var tilt := lean + 0.02 + 0.08 * _running() * (1.0 - airborne) + 0.35 * low - 0.24 * back_swing + 0.34 * through + 0.44 * push - 0.3 * jolt + 0.2 * _bow * (1.0 - low)
 	tilt = lerpf(tilt, 1.0, tuck)
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * lerpf(35.0 + breath, 23.0, tuck)
@@ -382,7 +424,7 @@ func _draw_person(ink: Color, accent: Color) -> void:
 		if push > 0.0 and stride < 0.1: # planted wide against a weight that will not move
 			foot.x += (4.0 - 14.0 * i) * push
 		foot = foot.lerp(Vector3(BALL.x + 5.0 - 6.0 * i, BALL.y + 17.0 - 3.0 * i, 0.5), tuck)
-		_leg(hip + Vector2(2.0 - 4.0 * i, 0), foot, 24.0, Vector2(12.0, 6.5), Vector2(10, 5), ink)
+		_leg(hip + Vector2(2.0 - 4.0 * i, 0), foot, BONE, Vector2(12.0, 6.5), SOLE, ink)
 	var back := up.orthogonal() * -1.0
 	var flare := (9.0 * run + 5.0 * airborne + 2.0 * sin(_clock * 3.0 + 1.0) * wind) * (1.0 - tuck)
 	var hem := 1.0 - 0.7 * tuck # drawn in, so nothing drags
@@ -446,13 +488,13 @@ func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
 func _draw_arms(ink: Color, chest: Vector2, run: float, low: float, through: float) -> void:
 	var shoulder := chest + Vector2(0, 4)
 	# Arms go against the legs, and fold as the pace grows.
-	var sway := cos(phase - 0.25) * 19.0 * run
-	var hand := shoulder + Vector2(9.0 - sway * 0.75, 29.0 - 7.0 * run - maxf(0.0, -sway) * 0.3)
+	var sway := cos(phase - 0.25) * lerpf(14.0, 19.0, _running()) * smoothstep(0.02, 0.5, stride)
+	var hand := shoulder + Vector2(13.0 - sway * 0.75, 29.0 - 7.0 * run - maxf(0.0, -sway) * 0.3)
 	var other := shoulder + Vector2(-3.0 + sway, 30.0 - 6.0 * run - maxf(0.0, sway) * 0.55)
 	if low > 0.5:
 		hand = shoulder + Vector2(26, 22)
 		other = shoulder + Vector2(18, 30)
-	var staff := deg_to_rad(-78.0 + 16.0 * run)
+	var staff := deg_to_rad(-84.0 + 5.0 * run + 5.0 * _running())
 	if _gesture > 0.01 and low < 0.5: # the free hand speaks along
 		other = other.lerp(shoulder + Vector2(19.0 + 3.0 * talk, 12.0 - 5.0 * sin(_clock * 2.7) - 4.0 * talk), _gesture)
 	if tuck > 0.0:
@@ -524,7 +566,7 @@ func _draw_susuz(ink: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var shiver := sin(_clock * 23.0) * 1.2 * (glow + windup)
-	var hip := Vector2(-4.0 + shiver - 12.0 * jolt, -60.0 + 34.0 * low - _bob() * 1.2)
+	var hip := Vector2(-4.0 + shiver - 12.0 * jolt, -60.0 + 34.0 * low - _bob(phase) * 1.2)
 	var tilt := lean + 0.42 + 0.5 * low - 0.5 * windup - 0.75 * jolt
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * 46.0
