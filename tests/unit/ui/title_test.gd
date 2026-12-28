@@ -13,7 +13,7 @@ func _title(save: SaveStore) -> Main:
 
 
 func _offered(main: Main) -> Array:
-	return range(1, 7).filter(func(n: int) -> bool: return (main.get_node("%%Chapter%d" % n) as Button).visible)
+	return range(1, 7).filter(func(n: int) -> bool: return not (main.get_node("%%Chapter%d" % n) as Button).disabled)
 
 
 func test_a_beginner_can_only_begin() -> void:
@@ -30,6 +30,16 @@ func test_chapters_reached_can_be_played_again() -> void:
 	var main := _title(save)
 	assert_bool((main.get_node("%Chapters") as Button).visible).is_true()
 	assert_array(_offered(main)).contains_exactly([1, 2, 3])
+
+
+func test_the_other_chapters_show_locked_and_unnamed() -> void:
+	var save := SaveStore.new()
+	save.begin_chapter(3)
+	var main := _title(save)
+	for number: int in range(1, 7):
+		var button := main.get_node("%%Chapter%d" % number) as Button
+		assert_bool(button.visible).is_true()
+		assert_bool(button.text.contains(":")).is_equal(number <= 3)
 
 
 func test_starting_over_asks_once_more() -> void:

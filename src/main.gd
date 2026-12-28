@@ -67,7 +67,7 @@ func _ready() -> void:
 	_show_title()
 
 
-## A first visit offers one way in, the beginning. Chapters come up once they were reached.
+## A first visit offers one way in, the beginning. The chapter list comes up after the first, with the rest locked.
 func _show_title() -> void:
 	%Continue.visible = save.has_progress()
 	(%NewGame as Button).text = NEW_GAME if save.has_progress() else "Begin"
@@ -76,7 +76,7 @@ func _show_title() -> void:
 	(%SoundTest as Button).offset_left = -92.0 if alone else 5.0
 	(%SoundTest as Button).offset_right = 92.0 if alone else 190.0
 	for number: int in range(1, CHAPTERS.size() + 1):
-		(get_node("%%Chapter%d" % number) as Button).visible = number <= save.reached
+		_lock_chapter(number, number > save.reached)
 	_show_chapters(false)
 	var home := not save.endings.is_empty()
 	_stage.show_story(home)
@@ -97,6 +97,21 @@ func _show_title() -> void:
 	_backdrop.buried = 0.0
 	_sounds.set_loop(&"wind", -12.0)
 	_sounds.set_loop(&"music_calm", -12.0)
+
+
+## A chapter not reached yet shows its number and a padlock; its name would give the story away.
+func _lock_chapter(number: int, locked: bool) -> void:
+	var button := get_node("%%Chapter%d" % number) as Button
+	if not button.has_meta(&"name"):
+		button.set_meta(&"name", button.text)
+		button.draw.connect(func() -> void:
+			if button.disabled:
+				Padlock.paint(button, button.size * Vector2(0.5, 0.5) + Vector2(20.0, 0.0)))
+	button.visible = true
+	button.disabled = locked
+	button.modulate.a = 0.5 if locked else 1.0
+	button.text = "%d       " % number if locked else button.get_meta(&"name")
+	button.queue_redraw()
 
 
 func _show_chapters(on: bool) -> void:
