@@ -1738,5 +1738,371 @@
 "He was the bravest person in the whole desert.",
 "bark",
 "tender"
+],
+"d99a525455": [
+"narrator",
+"The ground is broken here. Jump across.",
+"guide",
+""
+],
+"bd793fbaad": [
+"narrator",
+"Sand only carries you in the light. Cross where the sun falls.",
+"guide",
+""
+],
+"fa0ca9ff02": [
+"narrator",
+"Go slowly. It can hear you.",
+"guide",
+""
+],
+"f9db5a3b50": [
+"narrator",
+"It won't fall in the dark. Lure it into the light, then strike.",
+"guide",
+""
+],
+"ee062561b9": [
+"narrator",
+"This bridge is lying. Read the trace again.",
+"guide",
+""
+],
+"3eacb9ce6e": [
+"narrator",
+"The stone with the eye can be moved. Push it, and climb.",
+"guide",
+""
+],
+"ded79ab175": [
+"narrator",
+"Dry crust won't hold you for long. Keep moving.",
+"guide",
+""
+],
+"0e5a0b0d99": [
+"narrator",
+"The gate needs weight on the stone. Eli stood there once. Read his tracks.",
+"guide",
+""
+],
+"9097fe0380": [
+"narrator",
+"The sand figure is in the wrong place. Read the trace again.",
+"guide",
+""
+],
+"eb954b9b33": [
+"narrator",
+"While the wind howls, nothing hears your steps. Walk then. Wait when it's quiet.",
+"guide",
+""
+],
+"bea1e288cb": [
+"narrator",
+"Wait until it steps into the light, then strike. When the ground shakes, jump.",
+"guide",
+""
+],
+"a8498b2d3b": [
+"narrator",
+"The Husks will chase Eli's sand figure. Let them pass, then go.",
+"guide",
+""
+],
+"a6e5967e07": [
+"narrator",
+"There are tracks here you haven't read. Go back to where the sand glows.",
+"guide",
+""
+],
+"b6dfc9c228": [
+"narrator",
+"Glowing tracks can be read.",
+"guide",
+""
+],
+"093ae05de9": [
+"narrator",
+"Strike the mirror with your staff. It turns the light.",
+"guide",
+""
+],
+"070b30db1c": [
+"narrator",
+"Sand only carries you in the light. Turn the mirror until it shines on the bridge.",
+"guide",
+""
+],
+"f34866e959": [
+"narrator",
+"Stay in the dark while it faces you. When it turns away, go.",
+"guide",
+""
+],
+"279dc09c8f": [
+"narrator",
+"It's pulling your shadow. Run for the dark!",
+"guide",
+""
+],
+"a5753e1b3b": [
+"narrator",
+"The gate stays open while light touches the seal.",
+"guide",
+""
+],
+"c1d3a9ed5a": [
+"narrator",
+"Light can leap from mirror to mirror. Strike them until it reaches the seal.",
+"guide",
+""
+],
+"15dfaa8441": [
+"narrator",
+"It won't fall in the dark. Turn the light on it.",
+"guide",
+""
+],
+"643670ccf8": [
+"narrator",
+"The Collector watches whoever stands in the light. Let him watch Eli's sand figure, and pass behind him.",
+"guide",
+""
+],
+"2eeaad02c5": [
+"narrator",
+"The sand figure hid in the dark. Read the trace again.",
+"guide",
+""
+],
+"5b53a8d4a1": [
+"narrator",
+"Turn the mirrors with your staff. When the Weigher stands in the light, strike.",
+"guide",
+""
+],
+"e589570aab": [
+"narrator",
+"Strike the bell with your staff. The well will remember.",
+"guide",
+""
+],
+"c8bf670af3": [
+"narrator",
+"Some things stand only in the memory. Some stand only now. Ring the bell to change between them.",
+"guide",
+""
+],
+"42ca954980": [
+"narrator",
+"The sand bridge needs the sun. Down here, the sun only rises when the bell rings.",
+"guide",
+""
+],
+"a118c4e0e4": [
+"narrator",
+"Ring the bell, and they remember who they were. Get past before the ringing fades.",
+"guide",
+""
+],
+"443b0831d4": [
+"narrator",
+"The water rises when the bell rings. Someone has to ring it while you stand on the raft.",
+"guide",
+""
+],
+"dc252825e1": [
+"narrator",
+"Eli's sand figure will ring the bell for you. Get on the raft.",
+"guide",
+""
+],
+"3526281e0f": [
+"narrator",
+"The sand figure couldn't find the bell. Read the trace again.",
+"guide",
+""
+],
+"9ded2c23d6": [
+"narrator",
+"The stone only moves in the memory. Ring the bell, then push.",
+"guide",
+""
+],
+"636e6d7cab": [
+"narrator",
+"The planks stand only in the memory. Ring the bell and cross them. The crust beyond stands only now.",
+"guide",
+""
+],
+"fc68c67546": [
+"narrator",
+"Ring the bell to bring the daylight. Only then can the Echo be hurt.",
+"guide",
+""
+],
+"dfe5b875a4": [
+"narrator",
+"Hide behind a wall while the wind blows. Run when it stops.",
+"guide",
+""
+],
+"8476d023e4": [
+"narrator",
+"Go slowly. They can hear you.",
+"guide",
+""
+],
+"c7f735bb9f": [
+"narrator",
+"Strike the shutter with your staff, and step into the wind. It will lift you.",
+"guide",
+""
+],
+"b654f80d00": [
+"narrator",
+"This shutter closes again. Strike it, and jump into the wind at once.",
+"guide",
+""
+],
+"1e980b2498": [
+"narrator",
+"Eli's sand figure is holding the shutter. Step into the wind.",
+"guide",
+""
+],
+"0cefbf834b": [
+"narrator",
+"The sand figure isn't holding the shutter. Read the trace again.",
+"guide",
+""
+],
+"0bb138ed7e": [
+"narrator",
+"Dry crust won't hold you for long.",
+"guide",
+""
+],
+"1624d3a990": [
+"narrator",
+"Someone has to hold this shutter open. The tracks will tell you who did.",
+"guide",
+""
+],
+"1ff35be70e": [
+"narrator",
+"The storm is right behind you. Run, and don't stop.",
+"guide",
+""
+],
+"801722e6c7": [
+"narrator",
+"Strike the mirrors with your staff. Send the light to the seal.",
+"guide",
+""
+],
+"fe2d2f666e": [
+"narrator",
+"Stand on the plate for a moment, then run to the gate. Your shadow will stand there after you.",
+"guide",
+""
+],
+"1842430dfc": [
+"narrator",
+"Nothing followed you. Read the tracks again.",
+"guide",
+""
+],
+"77b8c7c61e": [
+"narrator",
+"It walks exactly where you walked. Keep moving, and don't turn back into it.",
+"guide",
+""
+],
+"7bd1772427": [
+"narrator",
+"Your shadow walks in your footsteps. Go through the light, and wait on the other side. When the light holds it, strike.",
+"guide",
+""
+],
+"db1957a307": [
+"narrator",
+"Husks sleep under the lamps. Go slowly.",
+"guide",
+""
+],
+"88b017c5cd": [
+"narrator",
+"Now! Strike it!",
+"guide",
+""
+],
+"310c3829a1": [
+"narrator",
+"You can't hurt it in the dark. Lead it through the light first.",
+"guide",
+""
+],
+"774a44f05b": [
+"narrator",
+"One of the lights has gone out. Lead it through the one that still burns.",
+"guide",
+""
+],
+"3619f8aa00": [
+"narrator",
+"Eli follows you. His lamp shows the way, and makes sand solid.",
+"guide",
+""
+],
+"b9e3a17c68": [
+"narrator",
+"Walk slowly. The sand only holds in the light of Eli's lamp.",
+"guide",
+""
+],
+"32950f719e": [
+"narrator",
+"Husks can only be hurt in the light. Wait for Eli and his lamp.",
+"guide",
+""
+],
+"d134d3693a": [
+"narrator",
+"The wind blows the lamp out. Wait behind a wall until it stops.",
+"guide",
+""
+],
+"613d90fe5f": [
+"narrator",
+"Fight it where the sun falls. When the ground shakes, jump.",
+"guide",
+""
+],
+"4331936ace": [
+"narrator",
+"Step on the scales to give your shadow. Or go back to Eli, and take his hand.",
+"guide",
+""
+],
+"c9afe9dc96": [
+"narrator",
+"Give your shadow. Take Eli's hand. Or read the tracks that glow in the sand.",
+"guide",
+""
+],
+"4e668c47dc": [
+"narrator",
+"It can't be hurt in the dark.",
+"guide",
+""
+],
+"d91c937347": [
+"narrator",
+"The sand here is blank. There are still tracks of his you haven't read.",
+"guide",
+""
 ]
 }

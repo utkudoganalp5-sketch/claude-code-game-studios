@@ -224,24 +224,40 @@
 	},
 	"hints": {
 		"glass": "",
-		"mirror": "Strike the mirror with your staff. Send the light to the seal.",
-		"plate": "Stand on the plate for a moment, then run to the gate. Your shadow stands there after you.",
+		"mirror": "Strike the mirrors with your staff. Send the light to the seal.",
+		"plate": "Stand on the plate for a moment, then run to the gate. Your shadow will stand there after you.",
 		"plate_lie": "Nothing followed you. Read the tracks again.",
-		"hostile": "It walks exactly where you walked. Don't turn back into it.",
-		"fight": "It won't fall in the dark. Lure it into the light.",
-		"shadow": "Walk through the light. When your shadow steps into it, strike.",
+		"hostile": "It walks exactly where you walked. Keep moving, and don't turn back into it.",
+		"fight": "It won't fall in the dark. Lure it into the light, then strike.",
+		"shadow": "Your shadow walks in your footsteps. Go through the light, and wait on the other side. When the light holds it, strike.",
 		"lamps": "Husks sleep under the lamps. Go slowly.",
 		"light": "",
 		"bridge": "",
-		"lie": ""
+		"lie": "",
+		"shadow_now": "Now! Strike it!",
+		"shadow_dark": "You can't hurt it in the dark. Lead it through the light first.",
+		"shadow_moved": "One of the lights has gone out. Lead it through the one that still burns.",
+		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
+	"guide": [
+		{"x": 2090, "hint": "mirror"},
+		{"x": 3810, "hint": ""},
+		{"x": 4400, "hint": "plate"},
+		{"x": 6590, "hint": "hostile"},
+		{"x": 8350, "hint": ""},
+		{"x": 8600, "hint": "lamps"},
+		{"x": 9650, "hint": ""},
+		{"x": 9800, "hint": "fight"},
+		{"x": 10660, "hint": "shadow"},
+		{"x": 11950, "hint": ""}
+	],
 	"goals": [
 		{"x": 200, "text": "Find Eli in the palace"},
 		{"x": 4300, "text": "Open the gates"},
 		{"x": 6500, "text": "Keep moving"},
 		{"x": 8000, "text": "Follow the lamps"},
-		{"x": 10600, "text": "Face it"},
-		{"x": 12000, "text": "Go to him"}
+		{"x": 10600, "text": "Lead your shadow into the light"},
+		{"x": 11650, "text": "Go to him"}
 	],
 	"barks": [
 		{"x": 6250, "who": "hero", "text": "I'm so tired, Eli. But I'm not stopping.", "mood": "cry"}

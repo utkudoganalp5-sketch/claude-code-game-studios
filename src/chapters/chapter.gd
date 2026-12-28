@@ -36,6 +36,10 @@ const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 ## The world slows for an instant when a blow is rolled through: how much, and for how long.
 const SLIP_SCALE := 0.35
 const SLIP_TIME := 0.24
+## How far back an unread trace still counts as the way on.
+const UNREAD_REACH := 900.0
+## How far before an obstacle its own hint begins to count.
+const AHEAD := 200.0
 const FIRST_KEEPSAKE := "Eli carved this."
 
 ## How far below the arena floor the way out waits.
@@ -254,7 +258,10 @@ func _physics_process(delta: float) -> void:
 	for mark: Node in $Hints.get_children():
 		if x >= (mark as Marker2D).global_position.x:
 			_hint_once(String(mark.name).to_lower())
-	_say_hint(_hints.tick(delta, x))
+	if _hints.current() == "fight" and not is_hunted():
+		_hints.drop("fight")
+	if _hints.tick(delta, x):
+		_help()
 	if goal() != _goal:
 		_goal = goal()
 		goal_changed.emit(_goal)
@@ -283,12 +290,42 @@ func _hint_once(id: String) -> void:
 	if not _seen.has(id):
 		_seen[id] = true
 		if data["hints"].get(id, "") != "":
-			_say_hint(_hints.offer(id, player.global_position.x))
+			if _hints.offer(id, player.global_position.x):
+				hint_wanted.emit(data["hints"][id])
 
 
-func _say_hint(id: String) -> void:
-	if id != "":
-		hint_wanted.emit(data["hints"][id])
+## Says a hint now, and keeps it in mind for whoever stays stuck.
+func _hint_now(id: String) -> void:
+	_hints.offer(id, player.global_position.x)
+	hint_wanted.emit(data["hints"][id])
+
+
+## Everything that could help here, the likeliest first.
+func _guidance() -> Array[String]:
+	var x := player.global_position.x
+	var place := ""
+	for entry: Dictionary in data["guide"]:
+		if x + AHEAD >= float(entry["x"]):
+			place = entry["hint"]
+	var unread := ""
+	for spot: TraceSpot in _spots.values():
+		if not spot.done and not is_hunted() and x - spot.global_position.x > 60.0 and x - spot.global_position.x < UNREAD_REACH:
+			unread = "unread_near"
+	var all: Array[String] = []
+	for id: String in [_level_guide(), _hints.current(), unread, place]:
+		if data["hints"].get(id, "") != "" and data["hints"][id] not in all:
+			all.append(data["hints"][id])
+	return all
+
+
+## Helps whoever is stuck, each time with the next thing that could help. With nothing to say,
+## the goal shows again.
+func _help() -> void:
+	var all := _guidance()
+	if all.is_empty():
+		goal_changed.emit(goal())
+	else:
+		hint_wanted.emit(all[maxi(0, _hints.turn - 1) % all.size()])
 
 
 func _meet_boss() -> void:
@@ -395,6 +432,11 @@ func _level_targets() -> Array[Node2D]:
 ## What is left of a noise made at a place, 0..1.
 func _level_hearing(_at: Vector2) -> float:
 	return 1.0
+
+
+## The hint that fits this very moment, or "".
+func _level_guide() -> String:
+	return ""
 
 
 func _level_answered(_spot: TraceSpot, _right: bool) -> void:
@@ -505,6 +547,7 @@ func retry() -> void:
 	if lied and player.global_position.x < _bridge.global_position.x:
 		_bridge.sleep()
 		if data["hints"].get("lie", "") != "":
-			hint_wanted.emit(data["hints"]["lie"])
+			_hint_now("lie")
 			return
-	_say_hint(_hints.after_death(player.global_position.x))
+	_hints.after_death(player.global_position.x)
+	_help()

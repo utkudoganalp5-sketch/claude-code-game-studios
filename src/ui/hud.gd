@@ -78,13 +78,13 @@ func speaker(who: String) -> void:
 	_speaker.add_theme_color_override(&"font_color", known[1])
 
 
-func hint(text: String) -> void:
+func hint(text: String, seconds: float = 5.0) -> void:
 	if _hint_tween:
 		_hint_tween.kill()
 	_hint.text = text
 	_hint_tween = create_tween()
 	_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.4)
-	_hint_tween.tween_interval(5.0)
+	_hint_tween.tween_interval(seconds)
 	_hint_tween.tween_property(_hint, "modulate:a", 0.0, 0.8)
 
 

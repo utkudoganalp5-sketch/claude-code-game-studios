@@ -21,9 +21,11 @@ Yalnızca ilkeler örnek alındı; hiçbir oyunun sahnesi, karakteri veya bulmac
 
 ## Detailed Rules
 
-1. **Geciken ipucu** (`HintKeeper`): yeni bir şeyin önünde ipucu beklemeye alınır. Oyuncu ilerlerse hiç görünmez.
-   `PATIENCE` saniye ilerleyemezse veya ölürse görünür. Tahmin edilemeyecek kurallar (`AT_ONCE`) ve
-   ilk bölümün hareket ipucu beklemez.
+1. **Tekrarlayan ipucu** (`HintKeeper`): ilerleyen oyuncu ipucu duymaz. `PATIENCE` saniye ilerleyemeyen ya da ölen oyuncuya
+   anlatıcı yol gösterir, takılma sürdükçe her `AGAIN` saniyede yeniden söyler. Hiç kıpırdamayana en çok `IDLE_TURNS` kez.
+   Ne söyleneceğini yer belirler: `chapter_N.json` → `guide` her engelin ipucunu tutar. Sıra: o anın ipucu, önerilmiş ipucu,
+   geride okunmamış iz, yerin ipucu; birden çoksa her seferinde sıradaki. Hiçbiri yoksa hedef yeniden görünür.
+   Tahmin edilemeyecek kurallar (`AT_ONCE`) beklemez. Gölge dövüşü üç anı hemen söyler: tuttu, karanlıkta vurdun, ışık söndü.
 2. **Sessiz merhamet** (`Mercy`): aynı kayıt noktasında tekrar ölünürse düşman yavaşlar, darbesini daha uzun
    belli eder; yarı yoldan sonra kahraman bir darbe fazla kaldırır. Oyuncuya söylenmez, sonraki kayıt noktasında sıfırlanır.
 3. **İçinden geçilen darbe:** darbe indiği anda yuvarlanan oyuncu yaralanmaz, dünya kısa an yavaşlar,
@@ -53,10 +55,10 @@ Düşman: hız × lerp(1, 0.8, ease) · hazırlanma × lerp(1, 1.35, ease) · to
 
 ## Tuning Knobs
 
-`HintKeeper.PATIENCE` 9 s · `Mercy.FROM/FULL` · `SusuzTuning.off_balance` 0.7 s · `Chapter.SLIP_SCALE` 0.35, `SLIP_TIME` 0.24 s · `Keepsake.glint_reach` 330 px
+`HintKeeper.PATIENCE` 9 s, `PATIENCE_PLACE` 14 s, `AGAIN` 16 s · `ShadowSelf.stun_time` 2.6 s, `gentle_stun`, `gentle_delay` · `Mercy.FROM/FULL` · `SusuzTuning.off_balance` 0.7 s · `Chapter.SLIP_SCALE` 0.35, `SLIP_TIME` 0.24 s · `Keepsake.glint_reach` 330 px
 
 ## Acceptance Criteria
 
-- İlerleyen oyuncu ipucu görmez, 9 s takılan veya ölen görür (`tests/unit/core/quiet_guidance_test.gd`).
+- İlerleyen oyuncu ipucu duymaz; 9 s takılan veya ölen duyar ve takıldıkça yeniden duyar; her ipucu seslidir (`tests/unit/core/quiet_guidance_test.gd`).
 - 12 oyuncağın hepsine ulaşılır ve asayla çıkarılır (`tests/integration/keepsakes.gd`).
 - Durdurma ekranında hikâye bilgisi yoktur (`production/qa/evidence/quiet/`).

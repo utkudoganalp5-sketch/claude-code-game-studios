@@ -38,7 +38,7 @@ t.n('Shafts', 'Node2D')
 COLD = 'Color(0.66, 0.82, 1, 0.34)'
 for n, x, y, w, sweep, period in [('Door',330,460,280.,0.,9.),('Glass',900,460,240.,0.,9.),('Double',4300,460,240.,0.,9.),('Refuge',8110,460,230.,0.,9.),('Round',8330,460,170.,0.,9.),
   ('Between',9700,460,240.,0.,9.),('Hall',10120,460,230.,0.,9.),('Extra',10420,460,260.,0.,9.),('DuelA',10930,460,200.,0.,9.),('DuelB',11350,460,200.,0.,9.),('Swept',12300,460,250.,0.,9.),('Last',13280,460,420.,0.,9.)]:
-    t.n(n, 'Node2D', 'Shafts', script=G+'light/light_shaft.gd', position=v(x, y), width=w, sweep=sweep, sweep_period=period, **({} if n in ('Round', 'Extra', 'Last', 'Hall') else {'color': COLD}))
+    t.n(n, 'Node2D', 'Shafts', script=G+'light/light_shaft.gd', position=v(x, y), width=w, sweep=sweep, sweep_period=period, **({} if n in ('Round', 'Extra', 'Last', 'Hall', 'DuelA', 'DuelB') else {'color': COLD}))
 t.n('Ramp', 'StaticBody2D', script=C+'ground.gd', position=v(0, 0), surface=pts((-2000,3000),(-1900,3000)))
 t.n('Ground', 'Node2D')
 GROUND = [

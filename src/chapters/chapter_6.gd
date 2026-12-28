@@ -123,7 +123,7 @@ func _open_choice() -> void:
 	_stay.open = true
 	var last := _can_read_last()
 	_spots[LAST_TRACE].done = not last
-	hint_wanted.emit(data["hints"]["choose_all" if last else "choose"])
+	_hint_now("choose_all" if last else "choose")
 
 
 func _close_choice() -> void:

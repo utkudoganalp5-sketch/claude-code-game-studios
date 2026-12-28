@@ -65,7 +65,7 @@ func _level_answered(spot: TraceSpot, right: bool) -> void:
 			_holder.walk(spot.global_position, _gate.global_position.x - (0.0 if right else 92.0))
 			if not right: # he waits in the wrong place, so the trace stays open
 				_reopen(spot)
-				hint_wanted.emit(data["hints"]["plate_lie"])
+				_hint_now("plate_lie")
 		"lure":
 			var goal := _lure_goal.global_position.x if right else player.global_position.x - 60.0
 			var from := spot.global_position if right else Vector2(_lure_goal.global_position.x, player.global_position.y)

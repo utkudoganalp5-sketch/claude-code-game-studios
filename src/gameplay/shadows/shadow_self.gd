@@ -6,6 +6,10 @@ extends Node2D
 
 signal struck(left: int)
 signal beaten
+## Light took hold of it in the duel.
+signal caught
+## A blow went through it, out of the light.
+signal shrugged
 signal sounded(cue: StringName)
 
 enum Mode { AWAY, FOLLOW, HUNT, DUEL }
@@ -13,15 +17,20 @@ enum Mode { AWAY, FOLLOW, HUNT, DUEL }
 ## Steps of the past that are kept, at 60 a second.
 const KEPT := 480
 const RATE := 60.0
+## The size of the ring that shows how long it is held.
+const RING := 68.0
 
 ## Seconds behind the hero, while it follows and while it hunts.
 @export var follow_delay: float = 3.0
 @export var hunt_delay: float = 1.7
 ## And in the duel, before the first, the second and the third blow.
-@export var duel_delays: PackedFloat32Array = PackedFloat32Array([1.7, 1.45, 1.2])
+@export var duel_delays: PackedFloat32Array = PackedFloat32Array([1.8, 1.65, 1.5])
 ## How near it hurts.
 @export var touch: float = 32.0
-@export var stun_time: float = 1.7
+@export var stun_time: float = 2.6
+## What a player who keeps losing is given on top: seconds held, and seconds behind.
+@export var gentle_stun: float = 1.2
+@export var gentle_delay: float = 0.5
 ## How long light cannot hold it again after it let go.
 @export var stun_rest: float = 1.6
 @export var away_time: float = 1.5
@@ -29,6 +38,8 @@ const RATE := 60.0
 @export var catch_up: float = 1.5
 
 var hero: Player
+## 0 as designed, 1 as gentle as it gets.
+var gentle: float = 0.0
 ## Set by the chapter: takes a point in the world, returns whether it is lit.
 var is_lit: Callable = func(_point: Vector2) -> bool: return false
 var mode: Mode = Mode.AWAY
@@ -69,6 +80,7 @@ func _hide_for(seconds: float) -> void:
 	held = 0.0
 	_rest = 0.0
 	visible = false
+	queue_redraw()
 
 
 func delay() -> float:
@@ -76,7 +88,7 @@ func delay() -> float:
 		Mode.FOLLOW:
 			return follow_delay
 		Mode.DUEL:
-			return duel_delays[mini(hits, duel_delays.size() - 1)]
+			return duel_delays[mini(hits, duel_delays.size() - 1)] + gentle_delay * gentle
 	return hunt_delay
 
 
@@ -91,6 +103,7 @@ func strike(_from: Vector2) -> void:
 		return
 	if held <= 0.0:
 		sounded.emit(&"thud")
+		shrugged.emit()
 		return
 	hits += 1
 	sounded.emit(&"burn")
@@ -118,6 +131,7 @@ func _physics_process(delta: float) -> void:
 		held -= delta
 		_rest = stun_rest
 		rig.glow = 1.0
+		queue_redraw()
 		return
 	var wanted := delay() * RATE
 	if _behind < wanted and not visible:
@@ -145,8 +159,19 @@ func _physics_process(delta: float) -> void:
 			leave()
 			return
 		if _rest <= 0.0:
-			held = stun_time
+			held = stun_time + gentle_stun * gentle
 			sounded.emit(&"chain")
+			caught.emit()
 			return
 	if global_position.distance_to(hero.global_position) < touch and hero.take_hit(global_position):
 		_hide_for(1.0)
+
+
+## A ring that runs out while the light holds it: now is the time to strike.
+func _draw() -> void:
+	if mode != Mode.DUEL or held <= 0.0:
+		return
+	var left := clampf(held / (stun_time + gentle_stun * gentle), 0.0, 1.0)
+	var middle := Vector2(0, -48)
+	draw_arc(middle, RING, 0.0, TAU, 48, Color(1.0, 0.86, 0.5, 0.22), 9.0, true)
+	draw_arc(middle, RING, -PI * 0.5, -PI * 0.5 + TAU * left, 48, Color(1.0, 0.9, 0.62, 0.95), 6.0, true)

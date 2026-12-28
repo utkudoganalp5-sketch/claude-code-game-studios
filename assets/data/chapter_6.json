@@ -332,16 +332,27 @@
 	"hints": {
 		"move": "",
 		"lamp": "Eli follows you. His lamp shows the way, and makes sand solid.",
-		"bridge": "Walk slowly. The sand only holds in Eli's light.",
-		"sleepers": "Husks can only be hurt in the light. Let Eli catch up.",
-		"gust": "Wind blows the lamp out. Wait behind a wall until it stops.",
-		"giant": "Fight it where the sun falls. Jump when the ground shakes.",
+		"bridge": "Walk slowly. The sand only holds in the light of Eli's lamp.",
+		"sleepers": "Husks can only be hurt in the light. Wait for Eli and his lamp.",
+		"gust": "The wind blows the lamp out. Wait behind a wall until it stops.",
+		"giant": "Fight it where the sun falls. When the ground shakes, jump.",
 		"choose": "Step on the scales to give your shadow. Or go back to Eli, and take his hand.",
 		"choose_all": "Give your shadow. Take Eli's hand. Or read the tracks that glow in the sand.",
 		"fight": "It can't be hurt in the dark.",
 		"lie": "",
-		"unread": "The sand here is blank. There are still tracks of his you haven't read."
+		"unread": "The sand here is blank. There are still tracks of his you haven't read.",
+		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
+	"guide": [
+		{"x": 640, "hint": "lamp"},
+		{"x": 2020, "hint": "bridge"},
+		{"x": 3450, "hint": ""},
+		{"x": 3800, "hint": "sleepers"},
+		{"x": 4860, "hint": "gust"},
+		{"x": 6870, "hint": ""},
+		{"x": 8330, "hint": "giant"},
+		{"x": 9750, "hint": ""}
+	],
 	"goals": [
 		{"x": 200, "text": "Walk to the gate with Eli"},
 		{"x": 4900, "text": "Shelter his lamp from the wind"},

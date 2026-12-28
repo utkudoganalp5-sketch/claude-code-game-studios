@@ -20,6 +20,8 @@ const MEMORY: Array[String] = [
 
 var save := SaveStore.new()
 var chapter: Chapter
+## The hint that was spoken last.
+var _last_hint: String = ""
 var _page_hidden: JavaScriptObject # kept, or the page could not call it
 
 @onready var _backdrop: Backdrop = $Backdrop
@@ -144,7 +146,7 @@ func start(fresh: bool) -> void:
 	_world.add_child(chapter)
 	chapter.trace_near.connect(func(on: bool) -> void: _touch.trace_near = on)
 	chapter.trace_wanted.connect(_on_trace_wanted)
-	chapter.hint_wanted.connect(_hud.hint)
+	chapter.hint_wanted.connect(_on_hint)
 	chapter.died.connect(_on_died)
 	chapter.finished.connect(_on_finished)
 	chapter.ended.connect(_on_ended)
@@ -262,6 +264,15 @@ func _toggle_sound() -> void:
 
 func _show_sound() -> void:
 	(%Sound as Button).text = "Sound: off" if save.muted else "Sound: on"
+
+
+## The narrator says it as well, unless somebody else is speaking. A new hint cuts an old one short.
+func _on_hint(text: String) -> void:
+	var length := 0.0
+	if not _sounds.is_speaking() or _sounds.line == _last_hint:
+		length = _sounds.speak(text)
+		_last_hint = text
+	_hud.hint(text, maxf(5.0, length + 1.5))
 
 
 func _on_trace_wanted(trace: TraceData) -> void:

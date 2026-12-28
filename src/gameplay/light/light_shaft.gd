@@ -18,6 +18,14 @@ var out: bool = false:
 	set(value):
 		out = value
 		visible = not out
+## How much stronger the beam burns while it calls the hero.
+@export var call_strength: float = 1.9
+
+## True while it calls the hero: it burns brighter, before everything, and rings run out of its pool.
+var beckons: bool = false:
+	set(value):
+		beckons = value
+		z_index = 1 if value else -1
 var _time: float = 0.0
 
 
@@ -89,12 +97,16 @@ func _draw() -> void:
 		(get_child(0) as Node2D).position.x = x - 30.0
 	draw_set_transform(Vector2(x, 3.0), 0.0, Vector2(1.0, 0.045))
 	draw_circle(Vector2.ZERO, width * 0.62, Color(color.lerp(Color.WHITE, 0.4), 0.5)) # the pool where it lands
+	if beckons:
+		for i: int in 2:
+			var way := fposmod(_time * 0.55 + 0.5 * i, 1.0)
+			draw_arc(Vector2(0, 60), width * lerpf(0.3, 0.8, way), 0.0, TAU, 40, Color(1.0, 0.92, 0.7, sin(PI * way)), 16.0)
 	draw_set_transform(Vector2.ZERO)
 	var up := Vector2(x - slant, -TOP)
 	var down := Vector2(x, 6.0)
 	for layer: Array in [[1.0, 0.5], [0.6, 0.34], [0.26, 0.2]]: # soft at the sides, so no beam has a hard edge
 		var half: float = (width * 0.5 + 30.0) * float(layer[0]) * 1.12
-		var foot := Color(color, color.a * float(layer[1]) * 1.7)
+		var foot := Color(color, color.a * float(layer[1]) * 1.7 * (call_strength + 0.35 * sin(_time * 3.2) if beckons else 1.0))
 		var mid := Color(color, foot.a * 0.65)
 		var top := Color(color, 0.0) # fades out, for the wide shots that show where it begins
 		var bend := up.lerp(down, 0.45)

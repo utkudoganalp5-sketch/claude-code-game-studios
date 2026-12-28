@@ -173,7 +173,7 @@ func _level_answered(spot: TraceSpot, right: bool) -> void:
 	if spot.trace_id != "storm":
 		return
 	_holder.walk(spot.global_position, _raft_bell.global_position.x - (46.0 if right else 260.0))
-	hint_wanted.emit(data["hints"]["storm" if right else "storm_lie"])
+	_hint_now("storm" if right else "storm_lie")
 	if not right: # he stands lost in the wrong place, so the trace stays open
 		_reopen(spot)
 

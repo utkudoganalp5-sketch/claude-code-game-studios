@@ -26,6 +26,8 @@ const SILENT := -60.0
 ## dB a second a loop may move, so nothing starts or stops with a click.
 @export var glide: float = 30.0
 
+## The line spoken last.
+var line: String = ""
 var _clips: Dictionary[StringName, Array] = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _loops: Dictionary[StringName, AudioStreamPlayer] = {}
@@ -95,6 +97,7 @@ func speak(text: String) -> float:
 	if text.is_empty() or not ResourceLoader.exists(path):
 		return 0.0
 	_speech.stream = load(path)
+	line = text
 	_speech.volume_db = voice_db
 	_speech.play()
 	return _speech.stream.get_length()

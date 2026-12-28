@@ -2,39 +2,78 @@ extends GdUnitTestSuite
 ## Help comes only to whoever needs it. Design: design/gdd/quiet-guidance.md.
 
 
-func _wait(keeper: HintKeeper, seconds: float, x: float) -> String:
+## How often help comes within so many seconds.
+func _helps(keeper: HintKeeper, seconds: float, x: float, sway: float = 0.0) -> int:
+	var times := 0
 	for i: int in int(seconds * 10.0):
-		var said := keeper.tick(0.1, x)
-		if said != "":
-			return said
-	return ""
+		if keeper.tick(0.1, x - (sway if i % 40 < 20 else 0.0)):
+			times += 1
+	return times
 
 
 func test_a_hint_waits_until_the_player_is_stuck() -> void:
 	var keeper := HintKeeper.new()
-	assert_str(keeper.offer("mirror", 100.0)).is_empty()
-	assert_str(_wait(keeper, HintKeeper.PATIENCE - 1.0, 100.0)).is_empty()
-	assert_str(_wait(keeper, 2.0, 100.0)).is_equal("mirror")
-	assert_str(_wait(keeper, 30.0, 100.0)).is_empty()
+	assert_bool(keeper.offer("mirror", 100.0)).is_false()
+	assert_int(_helps(keeper, HintKeeper.PATIENCE - 1.0, 100.0)).is_equal(0)
+	assert_int(_helps(keeper, 2.0, 100.0)).is_equal(1)
+	assert_str(keeper.current()).is_equal("mirror")
 
 
-func test_who_gets_on_never_sees_the_hint() -> void:
+func test_a_hint_is_said_again_for_as_long_as_the_player_struggles() -> void:
+	var keeper := HintKeeper.new()
+	keeper.offer("shadow", 500.0)
+	assert_int(_helps(keeper, 60.0, 500.0, 200.0)).is_between(3, 5)
+
+
+func test_nobody_is_nagged_who_put_the_game_down() -> void:
+	var keeper := HintKeeper.new()
+	keeper.offer("mirror", 100.0)
+	assert_int(_helps(keeper, 200.0, 100.0)).is_equal(HintKeeper.IDLE_TURNS)
+
+
+func test_who_gets_on_never_hears_a_hint() -> void:
 	var keeper := HintKeeper.new()
 	keeper.offer("mirror", 100.0)
 	for x: int in range(100, 1000, 60):
-		assert_str(_wait(keeper, 1.0, x)).is_empty()
-	assert_str(_wait(keeper, 30.0, 1000.0)).is_empty()
+		assert_int(_helps(keeper, 1.0, x)).is_equal(0)
+	assert_str(keeper.current()).is_empty()
 
 
-func test_a_death_brings_the_hint_and_repeats_it() -> void:
+func test_a_place_without_an_offered_hint_helps_too() -> void:
+	var keeper := HintKeeper.new()
+	assert_int(_helps(keeper, HintKeeper.PATIENCE_PLACE + 1.0, 100.0)).is_equal(1)
+	assert_str(keeper.current()).is_empty()
+
+
+func test_after_a_death_help_goes_on() -> void:
 	var keeper := HintKeeper.new()
 	keeper.offer("slab", 100.0)
-	assert_str(keeper.after_death(50.0)).is_equal("slab")
-	assert_str(keeper.after_death(50.0)).is_equal("slab")
+	keeper.after_death(50.0)
+	assert_str(keeper.current()).is_equal("slab")
+	assert_int(_helps(keeper, HintKeeper.AGAIN + 1.0, 50.0)).is_equal(1)
 
 
 func test_a_rule_nobody_could_guess_is_said_at_once() -> void:
-	assert_str(HintKeeper.new().offer("fight", 0.0)).is_equal("fight")
+	assert_bool(HintKeeper.new().offer("fight", 0.0)).is_true()
+
+
+func test_every_chapter_knows_what_helps_where() -> void:
+	for n: int in range(1, 7):
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chapter_%d.json" % n))
+		assert_int((data["guide"] as Array).size()).is_greater(5)
+		var last := -INF
+		for entry: Dictionary in data["guide"]:
+			assert_float(entry["x"]).is_greater(last)
+			last = entry["x"]
+			assert_bool(entry["hint"] == "" or data["hints"].get(entry["hint"], "") != "").is_true()
+
+
+func test_every_hint_is_spoken() -> void:
+	for n: int in range(1, 7):
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chapter_%d.json" % n))
+		for id: String in data["hints"]:
+			if data["hints"][id] != "" and id != "move": # that one is about the screen, not the story
+				assert_bool(ResourceLoader.exists(SoundBank.voice_path(data["hints"][id]))).override_failure_message(id).is_true()
 
 
 func test_mercy_starts_after_a_few_deaths_and_leaves_the_file_alone() -> void:

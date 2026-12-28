@@ -122,6 +122,6 @@ func _level_answered(spot: TraceSpot, right: bool) -> void:
 	if spot.trace_id != "shutter":
 		return
 	_holder.walk(spot.global_position, _held.global_position.x - (0.0 if right else 120.0))
-	hint_wanted.emit(data["hints"]["shutter_right" if right else "shutter_lie"])
+	_hint_now("shutter_right" if right else "shutter_lie")
 	if not right: # he waits in the wrong place, so the trace stays open
 		_reopen(spot)

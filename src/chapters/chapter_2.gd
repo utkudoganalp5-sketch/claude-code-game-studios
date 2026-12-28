@@ -80,7 +80,7 @@ func _level_answered(spot: TraceSpot, right: bool) -> void:
 	if spot.trace_id != "decoy":
 		return
 	_holder.walk(spot.global_position, (_decoy_goal if right else _decoy_dark).global_position.x)
-	hint_wanted.emit(data["hints"]["decoy" if right else "decoy_lie"])
+	_hint_now("decoy" if right else "decoy_lie")
 	if not right:
 		_reopen(spot)
 
