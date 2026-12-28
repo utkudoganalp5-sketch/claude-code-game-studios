@@ -22,6 +22,8 @@ const TRANSITIONS: Dictionary = {
 var state: State = State.DORMANT
 var time_in_state: float = 0.0
 var health: int
+## Seconds longer it stands open after a blow that was rolled through.
+var opening: float = 0.0
 var _tuning: SusuzTuning
 
 
@@ -68,7 +70,8 @@ func tick(delta: float, heard: bool, distance: float) -> void:
 			if time_in_state >= _tuning.strike_time:
 				go(State.RECOVER)
 		State.RECOVER:
-			if time_in_state >= _tuning.recover_time:
+			if time_in_state >= _tuning.recover_time + opening:
+				opening = 0.0
 				go(State.CHASE if distance <= _tuning.lose_range else State.SEARCH)
 		State.STAGGER:
 			if time_in_state >= _tuning.stagger_time:

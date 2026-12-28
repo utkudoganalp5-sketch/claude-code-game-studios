@@ -146,7 +146,14 @@ func _strike(target: Node2D) -> void:
 		return
 	var gap := target.global_position - global_position
 	if absf(gap.y) < tuning.strike_height and gap.x * facing > -16.0 and absf(gap.x) < tuning.strike_reach:
-		_hit_done = (target as Player).take_hit(global_position)
+		var hero := target as Player
+		if hero.is_rolling_clear():
+			_hit_done = true
+			brain.opening = tuning.off_balance
+			rig.jolt = 0.8
+			hero.slipped.emit()
+			return
+		_hit_done = hero.take_hit(global_position)
 
 
 func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:

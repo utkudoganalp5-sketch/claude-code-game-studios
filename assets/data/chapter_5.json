@@ -1,5 +1,6 @@
 {
 	"title": "The Palace of Mirrors",
+	"keepsakes": [{"id": "goat_big", "x": 8750, "y": 460}, {"id": "goat_small", "x": 3250, "y": 460}],
 	"traces": [
 		{
 			"id": "glass",
@@ -236,11 +237,11 @@
 	},
 	"goals": [
 		{"x": 200, "text": "Find Eli in the palace"},
-		{"x": 4300, "text": "Use your shadow to open the gates"},
-		{"x": 6500, "text": "Keep ahead of your own shadow"},
-		{"x": 8000, "text": "Follow the lamps Eli lit"},
-		{"x": 10600, "text": "Face your shadow"},
-		{"x": 12000, "text": "Eli is close"}
+		{"x": 4300, "text": "Open the gates"},
+		{"x": 6500, "text": "Keep moving"},
+		{"x": 8000, "text": "Follow the lamps"},
+		{"x": 10600, "text": "Face it"},
+		{"x": 12000, "text": "Go to him"}
 	],
 	"barks": [
 		{"x": 6250, "who": "hero", "text": "I'm so tired, Eli. But I'm not stopping.", "mood": "cry"}

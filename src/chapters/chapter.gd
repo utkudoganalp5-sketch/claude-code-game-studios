@@ -33,6 +33,11 @@ const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 @export var storm_from: float = 6400.0
 @export var storm_to: float = 14500.0
 
+## The world slows for an instant when a blow is rolled through: how much, and for how long.
+const SLIP_SCALE := 0.35
+const SLIP_TIME := 0.24
+const FIRST_KEEPSAKE := "Eli carved this."
+
 ## How far below the arena floor the way out waits.
 const RAMP_DEPTH := 230.0
 
@@ -49,6 +54,8 @@ var _fires: Array[WorldProp] = []
 var _ending: bool = false
 var _dying: bool = false
 var _goal: String = ""
+var _hints := HintKeeper.new()
+var _mercy := Mercy.new()
 var _boss: Susuz
 var _ramp_home: float = 0.0
 
@@ -110,14 +117,52 @@ func _ready() -> void:
 		if prop is WorldProp and (prop as WorldProp).kind == WorldProp.Kind.FIRE:
 			_fires.append(prop as WorldProp)
 	player.dusted.connect(_on_dusted)
+	for entry: Dictionary in data.get("keepsakes", []):
+		if entry["id"] not in save.keepsakes:
+			_bury(entry)
 	_level_ready()
+	player.slipped.connect(_on_slipped)
 	player.noise_made.connect(_on_noise)
 	player.sounded.connect(sounds.play)
 	player.struck.connect(_on_struck)
 	player.died.connect(_on_player_died)
 	player.health_changed.connect(func(now: int, full: int) -> void:
 		if now < full:
-			camera.shake(9.0))
+			camera.shake(9.0)
+			Input.vibrate_handheld(60))
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _bury(entry: Dictionary) -> void:
+	var toy := Keepsake.new()
+	toy.id = entry["id"]
+	toy.hero = player
+	toy.position = Vector2(entry["x"], entry["y"])
+	toy.found.connect(_on_keepsake)
+	add_child(toy)
+
+
+func _on_keepsake(id: String) -> void:
+	if save.keepsakes.is_empty():
+		hint_wanted.emit(FIRST_KEEPSAKE)
+	save.keepsakes.append(id)
+	save.store()
+	sounds.play(&"chime", -3.0)
+	Input.vibrate_handheld(35)
+
+
+## A blow rolled through at the last moment: the world holds its breath, and the foe stands open.
+func _on_slipped() -> void:
+	if Engine.time_scale < 1.0:
+		return
+	Engine.time_scale = SLIP_SCALE
+	sounds.play(&"gust", -8.0)
+	Input.vibrate_handheld(20)
+	await get_tree().create_timer(SLIP_TIME, false, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 ## Starts at the saved checkpoint; the first one opens with its cutscene.
@@ -127,7 +172,8 @@ func begin() -> void:
 		if data["cutscenes"].has("prologue"):
 			await cutscenes.play(data["cutscenes"]["prologue"])
 		await cutscenes.play(data["cutscenes"]["opening"])
-		hint_wanted.emit(data["hints"].get("move", ""))
+		if data["hints"].get("move", "") != "":
+			hint_wanted.emit(data["hints"]["move"])
 
 
 func _is_lit(point: Vector2) -> bool:
@@ -136,6 +182,8 @@ func _is_lit(point: Vector2) -> bool:
 
 func _restore() -> void:
 	_dying = false
+	save.checkpoint = clampi(save.checkpoint, 0, _checkpoints.get_child_count() - 1)
+	player.spare_health = _mercy.spare_health(save.checkpoint)
 	var here := (_checkpoints.get_child(save.checkpoint) as Marker2D).global_position
 	player.revive(here)
 	camera.following = true
@@ -171,6 +219,7 @@ func _restore() -> void:
 			foe.shook.connect(_on_shook)
 			foe.gone.connect(_on_boss_gone)
 			_boss = foe
+		foe.tuning = _mercy.soften(foe.tuning, save.checkpoint)
 		foe.is_lit = _is_lit
 		foe.sounded.connect(_on_foe_sounded)
 		_foes.add_child(foe)
@@ -185,7 +234,7 @@ func _refresh_targets() -> void:
 		foe.targets = targets
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var x := player.global_position.x
 	backdrop.mood = cutscenes.mood_held if cutscenes.mood_held >= 0.0 else smoothstep(storm_from, storm_to, x)
 	SilhouetteRig.rim = backdrop.rim()
@@ -205,6 +254,7 @@ func _physics_process(_delta: float) -> void:
 	for mark: Node in $Hints.get_children():
 		if x >= (mark as Marker2D).global_position.x:
 			_hint_once(String(mark.name).to_lower())
+	_say_hint(_hints.tick(delta, x))
 	if goal() != _goal:
 		_goal = goal()
 		goal_changed.emit(_goal)
@@ -232,6 +282,12 @@ func _murmur(x: float) -> void:
 func _hint_once(id: String) -> void:
 	if not _seen.has(id):
 		_seen[id] = true
+		if data["hints"].get(id, "") != "":
+			_say_hint(_hints.offer(id, player.global_position.x))
+
+
+func _say_hint(id: String) -> void:
+	if id != "":
 		hint_wanted.emit(data["hints"][id])
 
 
@@ -437,6 +493,7 @@ func _on_foe_sounded(cue: StringName, at: Vector2) -> void:
 
 func _on_player_died() -> void:
 	_dying = true
+	_mercy.note(save.checkpoint)
 	died.emit()
 	SandBurst.make(player, Vector2(0, -45), Vector2(16, 42), 80)
 
@@ -447,4 +504,7 @@ func retry() -> void:
 	_restore()
 	if lied and player.global_position.x < _bridge.global_position.x:
 		_bridge.sleep()
-		hint_wanted.emit(data["hints"]["lie"])
+		if data["hints"].get("lie", "") != "":
+			hint_wanted.emit(data["hints"]["lie"])
+			return
+	_say_hint(_hints.after_death(player.global_position.x))

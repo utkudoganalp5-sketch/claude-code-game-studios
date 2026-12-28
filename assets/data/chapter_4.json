@@ -1,5 +1,6 @@
 {
 	"title": "The Buried City",
+	"keepsakes": [{"id": "hare_big", "x": 8080, "y": 160}, {"id": "hare_small", "x": 2900, "y": 460}],
 	"traces": [
 		{
 			"id": "doors",
@@ -231,9 +232,9 @@
 		"lie": ""
 	},
 	"goals": [
-		{"x": 200, "text": "Cross the buried city"},
-		{"x": 4300, "text": "The whole city sold its shadows. Don't wake them"},
-		{"x": 6500, "text": "Eli is forgetting your name. Hurry"},
+		{"x": 200, "text": "Cross the city"},
+		{"x": 4300, "text": "Don't wake them"},
+		{"x": 6500, "text": "Hurry"},
 		{"x": 10900, "text": "Outrun the storm"}
 	],
 	"barks": [

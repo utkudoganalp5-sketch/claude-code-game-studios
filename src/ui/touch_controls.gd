@@ -14,6 +14,10 @@ const PALE := Color(1.0, 0.93, 0.8)
 var trace_near: bool = false:
 	set(value):
 		trace_near = value
+		if not value: # its button is gone, so nothing may stay pressed
+			Input.action_release(&"interact")
+			for finger: int in _held.keys().filter(func(f: int) -> bool: return _held[f] == &"interact"):
+				_held.erase(finger)
 		queue_redraw()
 
 var _stick_finger: int = -1

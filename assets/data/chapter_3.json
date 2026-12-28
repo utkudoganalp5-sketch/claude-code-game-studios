@@ -1,5 +1,6 @@
 {
 	"title": "The First Well",
+	"keepsakes": [{"id": "bird_big", "x": 6700, "y": 240}, {"id": "bird_small", "x": 3150, "y": 460}],
 	"traces": [
 		{
 			"id": "hide",
@@ -284,8 +285,8 @@
 	},
 	"goals": [
 		{"x": 200, "text": "Find the voice in the well"},
-		{"x": 2300, "text": "This is a memory Eli sold. Follow it to its end"},
-		{"x": 11800, "text": "Silence the Echo"}
+		{"x": 2300, "text": "Follow the memory to its end"},
+		{"x": 11800, "text": "Silence the voice"}
 	],
 	"barks": [
 		{"x": 6300, "who": "hero", "text": "This is our house. This is what he gave away.", "mood": "sad"}

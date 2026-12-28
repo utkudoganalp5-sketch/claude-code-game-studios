@@ -10,6 +10,7 @@ const ENDINGS: Dictionary[String, Array] = {
 	"stay": ["Every Evening", "He remembers nothing. So you tell him."],
 	"all": ["Before the Wind", "Somebody read every track."],
 }
+const DATA := "res://assets/data/chapter_%d.json"
 const NEW_GAME := "New game"
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
@@ -19,6 +20,7 @@ const MEMORY: Array[String] = [
 
 var save := SaveStore.new()
 var chapter: Chapter
+var _page_hidden: JavaScriptObject # kept, or the page could not call it
 
 @onready var _backdrop: Backdrop = $Backdrop
 @onready var _sounds: SoundBank = $Sounds
@@ -40,6 +42,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	save.load_file()
+	AudioServer.set_bus_mute(0, save.muted)
+	_show_sound()
+	_watch_page()
 	%Continue.pressed.connect(start.bind(false))
 	%NewGame.pressed.connect(_new_game)
 	%Chapters.pressed.connect(_show_chapters.bind(true))
@@ -67,14 +72,15 @@ func _show_title() -> void:
 	%Continue.visible = save.has_progress()
 	(%NewGame as Button).text = NEW_GAME if save.has_progress() else "Begin"
 	%Chapters.visible = save.reached > 1
-	if save.reached < 2: # alone in its row
-		(%SoundTest as Button).offset_left = -92.0
-		(%SoundTest as Button).offset_right = 92.0
+	var alone := save.reached < 2 # in its row
+	(%SoundTest as Button).offset_left = -92.0 if alone else 5.0
+	(%SoundTest as Button).offset_right = 92.0 if alone else 190.0
 	for number: int in range(1, CHAPTERS.size() + 1):
 		(get_node("%%Chapter%d" % number) as Button).visible = number <= save.reached
 	_show_chapters(false)
 	var home := not save.endings.is_empty()
 	_stage.show_story(home)
+	_stage.show_keepsakes(save.keepsakes)
 	if home:
 		(%Sub as Label).text = "The sand remembers you both."
 	_title.visible = true
@@ -94,6 +100,7 @@ func _show_title() -> void:
 
 
 func _show_chapters(on: bool) -> void:
+	(%NewGame as Button).text = NEW_GAME if save.has_progress() else "Begin"
 	%Menu.visible = not on
 	%ChapterList.visible = on
 
@@ -142,7 +149,10 @@ func start(fresh: bool) -> void:
 
 
 ## Starts one chapter from its beginning. What was read in the others is kept.
+## This one is read afresh, so it can end otherwise.
 func start_chapter(number: int) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA % number))
+	save.forget((data["traces"] as Array).map(func(entry: Dictionary) -> String: return entry["id"]))
 	save.begin_chapter(number)
 	save.store()
 	start(false)
@@ -161,6 +171,8 @@ func _clear_chapter() -> void:
 
 
 func _test_sound() -> void:
+	if save.muted: # asking to hear it means wanting it on
+		_toggle_sound()
 	_sounds.play(&"chime", -9.0)
 	_sounds.speak(SOUND_LINE)
 	(%Sub as Label).text = "Can't hear it? Turn the volume up and silent mode off."
@@ -189,27 +201,52 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and chapter and not _end.visible:
+	if event.is_action_pressed(&"pause") and _can_pause():
 		_set_paused(not get_tree().paused)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED and chapter and not _reader.visible and not _end.visible:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_on_left()
+
+
+func _can_pause() -> bool:
+	return chapter != null and not _end.visible and not _reader.visible
+
+
+## The player went elsewhere: another app, or another page of the browser.
+func _on_left() -> void:
+	if is_node_ready() and _can_pause():
 		_set_paused(true)
+
+
+func _watch_page() -> void:
+	if OS.has_feature("web"):
+		_page_hidden = JavaScriptBridge.create_callback(func(_args: Array) -> void: _on_left())
+		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _page_hidden)
+		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _page_hidden)
 
 
 func _set_paused(on: bool) -> void:
 	get_tree().paused = on
 	_pause.visible = on
+	_sounds.hold_speech(on)
 	if on:
 		_touch.release()
-		(%Journal as Journal).fill(save, chapter.goal())
+		(%PauseGoal as Label).text = chapter.goal()
+		(%Keepsakes as KeepsakeRow).show_found(save.keepsakes)
 
 
 func _toggle_sound() -> void:
 	var off := not AudioServer.is_bus_mute(0)
 	AudioServer.set_bus_mute(0, off)
-	(%Sound as Button).text = "Sound: off" if off else "Sound: on"
+	save.muted = off
+	save.store()
+	_show_sound()
+
+
+func _show_sound() -> void:
+	(%Sound as Button).text = "Sound: off" if save.muted else "Sound: on"
 
 
 func _on_trace_wanted(trace: TraceData) -> void:
@@ -243,7 +280,9 @@ func _on_finished(right: int, total: int) -> void:
 	_skip.visible = false
 	_pause_button.visible = false
 	_sounds.play(&"heart")
-	(%Memory as Label).text = "You read %d of %d tracks right.\n%s" % [right, total, MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]]
+	(%Memory as Label).text = MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]
+	(%EndRow as MemoryRow).visible = true
+	(%EndRow as MemoryRow).show_count(right, total)
 	(%EndName as Label).text = "End of Chapter %s" % NAMES[save.chapter - 1]
 	_end.visible = true
 	var next := save.chapter < CHAPTERS.size()
@@ -263,6 +302,7 @@ func _on_ended(ending: String) -> void:
 		save.endings.append(ending)
 	save.store()
 	var left := ENDINGS.size() - save.endings.size()
+	(%EndRow as MemoryRow).visible = false
 	(%EndName as Label).text = "The End: %s" % ENDINGS[ending][0]
 	(%Memory as Label).text = "%s\n%s" % [ENDINGS[ending][1], "You have seen every ending. Thank you for reading." if left == 0 else "Endings seen: %d of %d." % [ENDINGS.size() - left, ENDINGS.size()]]
 	(%NextChapter as Button).visible = true

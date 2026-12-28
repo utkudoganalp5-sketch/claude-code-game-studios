@@ -8,6 +8,14 @@ extends Node2D
 @export var step: float = 34.0
 @export var steps: int = 26
 
+## Where the found animals stand, and how far apart.
+@export var toys_from: float = -92.0
+@export var toys_step: float = 29.0
+@export var toys_size: float = 0.55
+
+var _toys: Array = []
+
+@onready var _shelf: Node2D = $Toys
 @onready var _hero: SilhouetteRig = $Hero
 @onready var _eli: SilhouetteRig = $Eli
 
@@ -20,6 +28,16 @@ func show_story(home: bool) -> void:
 	queue_redraw()
 
 
+func _ready() -> void:
+	_shelf.draw.connect(_draw_toys)
+
+
+## The carved animals dug out so far, set up in the sand.
+func show_keepsakes(ids: Array) -> void:
+	_toys = ids
+	_shelf.queue_redraw()
+
+
 func _draw() -> void:
 	for i: int in steps:
 		var far := i / float(steps)
@@ -28,3 +46,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 7.5, Color(0.1, 0.05, 0.12, 0.9 * (1.0 - far)))
 		draw_circle(Vector2(-9.0, 0.0), 4.0, Color(0.1, 0.05, 0.12, 0.9 * (1.0 - far)))
 	draw_set_transform(Vector2.ZERO)
+
+
+## In front of the ground, small, in a line from the hero to the fire and past it.
+func _draw_toys() -> void:
+	for i: int in _toys.size():
+		var x := toys_from - i * toys_step
+		Keepsake.paint(_shelf, _toys[i], Vector2(x, 4.0 - WorldGround.swell(x)), 1.0, toys_size)

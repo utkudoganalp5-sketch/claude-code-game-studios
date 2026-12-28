@@ -3,6 +3,8 @@ extends CharacterBody2D
 ## The hero: runs, jumps, rolls and strikes with a staff. Two blows kill.
 ## Every number comes from its PlayerTuning. Design: design/gdd/game-concept.md, Combat.
 
+## A foe's blow went through the roll.
+signal slipped
 signal noise_made(at: Vector2, radius: float)
 signal health_changed(now: int, full: int)
 signal died
@@ -28,6 +30,8 @@ const TRANSITIONS: Dictionary = {
 var state: State = State.FREE
 var facing: float = 1.0
 var health: int = 2
+## Set by the chapter where the hero keeps dying.
+var spare_health: int = 0
 ## In a cutscene: -1..1, the way it walks.
 var script_direction: float = 0.0
 ## 1 moves freely; less while something holds the shadow. Set by a Collector each step.
@@ -80,18 +84,28 @@ func revive(at: Vector2) -> void:
 		go(State.FREE)
 	global_position = at
 	velocity = Vector2.ZERO
-	health = tuning.health
+	health = full_health()
 	_safe = tuning.safe_after_hit
 	rig.fade = 1.0
 	rig.pose = SilhouetteRig.Pose.STAND
 	rig.reset_scarf()
 	reset_physics_interpolation()
-	health_changed.emit(health, tuning.health)
+	health_changed.emit(health, full_health())
+
+
+## What the hero can take, with what mercy adds.
+func full_health() -> int:
+	return tuning.health + spare_health
+
+
+## True in the part of a roll that passes through a blow.
+func is_rolling_clear() -> bool:
+	return state == State.ROLL and _time_in_state < tuning.roll_safe_time
 
 
 ## True while a blow would do nothing.
 func is_safe() -> bool:
-	return _safe > 0.0 or state in [State.DEAD, State.SCRIPTED] or (state == State.ROLL and _time_in_state < tuning.roll_safe_time)
+	return _safe > 0.0 or state in [State.DEAD, State.SCRIPTED] or is_rolling_clear()
 
 
 ## A blow from a point in the world. Returns whether it landed.
@@ -101,7 +115,7 @@ func take_hit(from: Vector2) -> bool:
 	health -= 1
 	_unhurt = 0.0
 	_safe = tuning.safe_after_hit
-	health_changed.emit(health, tuning.health)
+	health_changed.emit(health, full_health())
 	sounded.emit(&"hurt")
 	if health <= 0:
 		die()
@@ -178,10 +192,10 @@ func _physics_process(delta: float) -> void:
 
 func _heal(delta: float) -> void:
 	_unhurt += delta
-	if health < tuning.health and state != State.DEAD and _unhurt >= tuning.heal_after:
+	if health < full_health() and state != State.DEAD and _unhurt >= tuning.heal_after:
 		health += 1
 		_unhurt = 0.0
-		health_changed.emit(health, tuning.health)
+		health_changed.emit(health, full_health())
 
 
 func _read_actions(delta: float) -> void:

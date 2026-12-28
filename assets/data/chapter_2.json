@@ -1,5 +1,6 @@
 {
 	"title": "The Caravan Road",
+	"keepsakes": [{"id": "fox_big", "x": 5900, "y": 460}, {"id": "fox_small", "x": 10300, "y": 460}],
 	"traces": [
 		{
 			"id": "trail",
@@ -239,9 +240,9 @@
 		"weigher": "Turn the mirrors. Strike when the Weigher steps into the light."
 	},
 	"goals": [
-		{"x": 200, "text": "Follow the caravan's wheels"},
-		{"x": 5600, "text": "Find out what Eli was paid for"},
-		{"x": 8000, "text": "Eli is losing his memories. Reach him before he forgets you"}
+		{"x": 200, "text": "Follow the wheels"},
+		{"x": 5600, "text": "Search the market"},
+		{"x": 8000, "text": "Keep going"}
 	],
 	"barks": [
 		{"x": 4700, "who": "hero", "text": "Eli, please. Remember me a little longer.", "mood": "cry"}

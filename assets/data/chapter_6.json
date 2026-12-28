@@ -1,5 +1,6 @@
 {
 	"title": "Before the Wind",
+	"keepsakes": [{"id": "turtle_big", "x": 1830, "y": 399}, {"id": "turtle_small", "x": 7200, "y": 460}],
 	"traces": [
 		{
 			"id": "beside",
@@ -343,9 +344,9 @@
 	},
 	"goals": [
 		{"x": 200, "text": "Walk to the gate with Eli"},
-		{"x": 4900, "text": "Shelter Eli's lamp from the wind"},
-		{"x": 8000, "text": "Protect Eli"},
-		{"x": 9800, "text": "The merchant is waiting"},
+		{"x": 4900, "text": "Shelter his lamp from the wind"},
+		{"x": 8000, "text": "Stay close to him"},
+		{"x": 9800, "text": "Walk on"},
 		{"x": 10200, "text": "Choose"}
 	],
 	"barks": [

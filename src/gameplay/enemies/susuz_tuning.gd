@@ -23,6 +23,8 @@ extends Resource
 @export var windup_time: float = 0.62
 @export var strike_time: float = 0.2
 @export var recover_time: float = 0.85
+## Seconds longer it stands open when the hero rolls through its blow.
+@export var off_balance: float = 0.7
 @export var strike_height: float = 80.0
 ## A strike also sends a ridge of sand along the ground.
 @export var shockwave: bool = false

@@ -29,7 +29,7 @@ func _flare(value: float) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	var text := "Eli still remembers you"
+	var text := "What Eli remembers of you"
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	var x := (size.x - width - 16.0 - _total * 24.0) * 0.5
 	draw_string(font, Vector2(x, size.y * 0.5 + 7.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e8d9c2"))

@@ -100,12 +100,18 @@ func speak(text: String) -> float:
 	return _speech.stream.get_length()
 
 
+## Holds the line being spoken while the game waits, and lets it go on after.
+func hold_speech(on: bool) -> void:
+	_speech.stream_paused = on
+
+
 ## True while a line is being spoken.
 func is_speaking() -> bool:
 	return _speech.playing
 
 
 func hush() -> void:
+	_speech.stream_paused = false
 	_speech.stop()
 
 

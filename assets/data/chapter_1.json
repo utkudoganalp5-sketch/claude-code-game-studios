@@ -1,5 +1,6 @@
 {
 	"title": "The Camp",
+	"keepsakes": [{"id": "camel_big", "x": 12300, "y": 460}, {"id": "camel_small", "x": 110, "y": 460}],
 	"traces": [
 		{
 			"id": "bedside",
@@ -291,7 +292,7 @@
 	"goals": [
 		{"x": 300, "text": "Find out where Eli went"},
 		{"x": 3300, "text": "Follow Eli's tracks east"},
-		{"x": 8900, "text": "Eli sold his shadow. Catch the Shadow Caravan"}
+		{"x": 8900, "text": "Follow the caravan"}
 	],
 	"barks": [
 		{"x": 2300, "who": "hero", "text": "He walked all this way in the heat. For me.", "mood": "sad"},

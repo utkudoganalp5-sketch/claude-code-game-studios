@@ -56,3 +56,26 @@ func test_only_first_right_readings_keep_a_memory() -> void:
 	var store := SaveStore.new("user://unused.json")
 	store.readings = {"doors": true, "queue": false}
 	assert_int(store.kept(["doors", "queue", "name"])).is_equal(1)
+
+
+func test_keepsakes_and_sound_survive_and_junk_is_dropped() -> void:
+	var save := SaveStore.new()
+	save.keepsakes = ["fox_big"]
+	save.muted = true
+	var copy := SaveStore.new()
+	copy.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	assert_array(copy.keepsakes).is_equal(["fox_big"])
+	assert_bool(copy.muted).is_true()
+	copy.from_dict({"version": SaveStore.VERSION, "keepsakes": ["dragon", 4], "endings": "x", "muted": "x"})
+	assert_array(copy.keepsakes).is_empty()
+	assert_array(copy.endings).is_empty()
+	assert_bool(copy.muted).is_false()
+
+
+func test_a_chapter_played_again_can_end_otherwise() -> void:
+	var save := SaveStore.new()
+	save.readings = {"bridge": false, "name": true}
+	save.truths = ["bridge"]
+	save.forget(["bridge"])
+	assert_dict(save.readings).is_equal({"name": true})
+	assert_array(save.truths).is_equal(["bridge"])

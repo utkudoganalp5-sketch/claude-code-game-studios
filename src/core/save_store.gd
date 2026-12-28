@@ -19,6 +19,9 @@ var truths: Array[String] = []
 var endings: Array[String] = []
 ## The furthest chapter played to, which the title offers again. A new game keeps it.
 var reached: int = 1
+## The carved animals dug out so far. A new game keeps them.
+var keepsakes: Array[String] = []
+var muted: bool = false
 
 
 func _init(file_path: String = "user://save.json") -> void:
@@ -45,8 +48,19 @@ func begin_chapter(number: int) -> void:
 	reached = maxi(reached, number)
 
 
+## Forgets how these traces were read, so a chapter played again can end otherwise. What was
+## found out about them stays known.
+func forget(ids: Array) -> void:
+	for id: String in ids:
+		readings.erase(id)
+
+
+static func _words(stored: Variant) -> Array:
+	return (stored as Array).map(func(id: Variant) -> String: return str(id)) if stored is Array else []
+
+
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate(), "reached": reached}
+	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate(), "reached": reached, "keepsakes": keepsakes.duplicate(), "muted": muted}
 
 
 ## Reads a dictionary made by to_dict(). Anything malformed leaves a clean save.
@@ -61,7 +75,9 @@ func from_dict(data: Variant) -> void:
 	if stored is Dictionary:
 		for id: Variant in stored:
 			readings[String(id)] = bool(stored[id])
-	endings.assign((data.get("endings", []) as Array).map(func(id: Variant) -> String: return String(id)))
+	endings.assign(_words(data.get("endings")))
+	keepsakes.assign(_words(data.get("keepsakes")).filter(func(id: String) -> bool: return id in Keepsake.ALL))
+	muted = data.get("muted") is bool and data["muted"]
 	var found: Variant = data.get("truths", [])
 	if found is Array and not found.is_empty():
 		for id: Variant in found:
