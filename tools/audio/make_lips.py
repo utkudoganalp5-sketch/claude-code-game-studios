@@ -9,7 +9,7 @@ VOICE, OUT = Path('assets/audio/voice'), Path('assets/data/lips.json')
 
 
 def lips(item):
-    key, (_who, text, _scene) = item
+    key, (_who, text, *_rest) = item
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(['ffmpeg', '-v', 'error', '-i', VOICE / f'{key}.ogg', '-ar', '16000', '-ac', '1', f'{t}/a.wav'], check=True)
         Path(f'{t}/a.txt').write_text(text)

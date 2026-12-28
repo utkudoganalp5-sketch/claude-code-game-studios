@@ -383,7 +383,7 @@ shape = SubResource("s2")
 script = ExtResource("e6")
 position = Vector2(2140, 460)
 length = 680.0
-sag = 30.0
+sag = 18.0
 linger = 0.8
 
 [node name="Traces" type="Node2D" parent="."]

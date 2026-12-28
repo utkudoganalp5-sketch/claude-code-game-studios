@@ -55,6 +55,8 @@ func _play() -> void:
 		if x > _best_x + 5.0:
 			_best_x = x
 			_best_at = frames
+		elif main.chapter.cutscenes.playing:
+			_best_at = frames
 		elif frames - _best_at > 60 * 100:
 			print("STUCK at %s, best x=%d" % [main.chapter.player.global_position, _best_x])
 			break

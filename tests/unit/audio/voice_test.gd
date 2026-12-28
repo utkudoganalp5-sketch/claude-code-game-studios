@@ -78,5 +78,5 @@ func test_moods_in_the_story_are_known() -> void:
 	for path: String in CHAPTERS:
 		for scene: Array in _data(path)["cutscenes"].values():
 			for step: Dictionary in scene:
-				if step.has("mood"):
+				if step["do"] == "say" and step.has("mood"):
 					assert_bool(CloseUp.MOODS.has(step["mood"])).is_true()

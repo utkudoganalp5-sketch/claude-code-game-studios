@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/chapters/chapter_6.gd b83fa02680ec624144470be2e9bb97d5b9d57dfc
+Reviewed-Content-Hash: src/chapters/chapter_6.tscn 71e9a0c5dac653a7209f23df647281cfb169cf12
+Reviewed-Content-Hash: assets/data/chapter_6.json 59cc3621b821adc5e4508b4a457e9b134abe04e6
