@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/main.tscn" id="e1"]
+[ext_resource type="Script" path="res://src/studio/studio_panel.gd" id="e2"]
+
+[sub_resource type="StyleBoxFlat" id="s1"]
+bg_color = Color(0.07, 0.05, 0.11, 0.72)
+border_color = Color(1, 0.86, 0.6, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="s2"]
+bg_color = Color(0.07, 0.05, 0.11, 0.95)
+border_color = Color(1, 0.86, 0.6, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxEmpty" id="s3"]
+
+[sub_resource type="Theme" id="s4"]
+Button/colors/font_color = Color(1, 0.93, 0.8, 1)
+Button/font_sizes/font_size = 20
+Button/styles/normal = SubResource("s1")
+Button/styles/hover = SubResource("s1")
+Button/styles/pressed = SubResource("s2")
+Button/styles/disabled = SubResource("s1")
+Button/styles/focus = SubResource("s3")
+Label/colors/font_color = Color(1, 0.94, 0.84, 1)
+Label/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
+Label/constants/shadow_offset_y = 2
+Label/constants/shadow_outline_size = 8
+
+[node name="Root" type="Node"]
+
+[node name="Main" parent="." instance=ExtResource("e1")]
+
+[node name="Studio" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 50
+script = ExtResource("e2")
+
+[node name="StudioOpen" type="Button" parent="Studio"]
+unique_name_in_owner = true
+theme = SubResource("s4")
+modulate = Color(1, 1, 1, 0.75)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+offset_left = -134.0
+offset_top = 88.0
+offset_right = -24.0
+offset_bottom = 134.0
+text = "Stüdyo"
+focus_mode = 0
+
+[node name="StudioPanel" type="Control" parent="Studio"]
+unique_name_in_owner = true
+visible = false
+theme = SubResource("s4")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Studio/StudioPanel"]
+color = Color(0.05, 0.03, 0.08, 0.93)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Studio/StudioPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 28.0
+offset_top = 20.0
+offset_right = -28.0
+offset_bottom = -20.0
+theme_override_constants/separation = 12
+
+[node name="Top" type="HBoxContainer" parent="Studio/StudioPanel/Rows"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Studio/StudioPanel/Rows/Top"]
+size_flags_horizontal = 3
+text = "Nereye gitmek istersin?"
+theme_override_font_sizes/font_size = 28
+
+[node name="StudioClose" type="Button" parent="Studio/StudioPanel/Rows/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 50)
+text = "Kapat"
+focus_mode = 0
+
+[node name="StudioChapters" type="HBoxContainer" parent="Studio/StudioPanel/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="StudioPlaces" type="GridContainer" parent="Studio/StudioPanel/Rows"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+columns = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="StudioEndings" type="HBoxContainer" parent="Studio/StudioPanel/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="StudioMoves" type="HBoxContainer" parent="Studio/StudioPanel/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="StudioAgain" type="Button" parent="Studio/StudioPanel/Rows/StudioMoves"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+size_flags_horizontal = 3
+text = "Burayı baştan"
+focus_mode = 0
+
+[node name="StudioNext" type="Button" parent="Studio/StudioPanel/Rows/StudioMoves"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+size_flags_horizontal = 3
+text = "Sonraki yer"
+focus_mode = 0
+
+[node name="StudioSwitches" type="HBoxContainer" parent="Studio/StudioPanel/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="StudioTough" type="Button" parent="Studio/StudioPanel/Rows/StudioSwitches"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+size_flags_horizontal = 3
+text = ""
+focus_mode = 0
+
+[node name="StudioRead" type="Button" parent="Studio/StudioPanel/Rows/StudioSwitches"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+size_flags_horizontal = 3
+text = ""
+focus_mode = 0
+
