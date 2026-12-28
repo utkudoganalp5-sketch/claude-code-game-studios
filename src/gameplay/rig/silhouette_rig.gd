@@ -40,10 +40,12 @@ var _clock: float = 0.0
 var _limb := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 var _neck := Vector2(0, -80)
 var _lit_pass: bool = false
+var _side: float = 1.0
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_side = move_toward(_side, signf(facing), delta * 14.0)
 	if is_visible_in_tree() and OnScreen.near(self):
 		queue_redraw()
 
@@ -57,12 +59,13 @@ func _physics_process(delta: float) -> void:
 ## Puts the scarf back at the neck, after the figure was moved somewhere else at once.
 func reset_scarf() -> void:
 	_scarf.clear()
+	_side = signf(facing)
 
 
 func height_scale() -> float:
 	match kind:
 		Kind.KEREM, Kind.SAND_KEREM:
-			return 0.74
+			return 0.96
 		Kind.SAND_CHILD:
 			return 0.55
 	return 1.0
@@ -124,7 +127,7 @@ func _draw() -> void:
 	ink.a *= fade
 	if kind in SCARVED:
 		_draw_scarf(Color(accent, fade))
-	var size := Vector2(signf(facing), 1.0) * height_scale()
+	var size := Vector2(_way(), 1.0) * height_scale()
 	if kind == Kind.SAND_KEREM or kind == Kind.SAND_CHILD: # a dark edge, so sand reads against a golden sky
 		var edge := Color(0.3, 0.12, 0.1, fade)
 		for i: int in 6:
@@ -180,28 +183,87 @@ func _taper(a: Vector2, b: Vector2, wa: float, wb: float, ink: Color) -> void:
 	draw_circle(b, wb * 0.5, ink)
 
 
-func _foot(at: float) -> Vector2:
+## Moves the walk cycle on by a distance on the ground, so a planted foot stays where it is.
+func advance(distance: float) -> void:
+	var legs := _legs()
+	phase += absf(distance) / (_size_now() * _cycle(legs)) * TAU
+
+
+## Ground covered by both steps of a cycle, for legs that reach so far.
+func _cycle(reach: float) -> float:
+	return 2.0 * reach / _duty()
+
+
+## The share of a cycle a foot is on the ground: long in a walk, short in a run.
+func _duty() -> float:
+	return lerpf(0.68, 0.42, clampf(stride, 0.0, 1.0))
+
+
+## How far before and behind the hip a foot lands.
+func _legs() -> float:
 	var run := clampf(stride, 0.0, 1.0)
-	var ground := Vector2(sin(phase + at) * 27.0 * run + (6.0 if at == 0.0 else -6.0) * (1.0 - run), -maxf(0.0, cos(phase + at)) * 19.0 * run)
-	var tuck := Vector2(15.0 if at == 0.0 else -12.0, -20.0 if at == 0.0 else -4.0 + 8.0 * minf(0.0, rise))
-	return ground.lerp(tuck, airborne)
+	return lerpf(11.0, 31.0, run) if kind in [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO] else lerpf(9.0, 25.0, run)
+
+
+func _size_now() -> float:
+	return height_scale()
+
+
+## Where a foot is in its cycle and how it is tipped: x, y and, in z, the angle of the sole.
+## Below 0 the toe is up, as the heel strikes; above 0 the heel is up, as the toe pushes off.
+func step_at(cycle: float) -> Vector3:
+	var run := clampf(stride, 0.0, 1.0)
+	var reach := _legs()
+	var duty := _duty()
+	var u := fposmod(cycle, 1.0)
+	if u < duty:
+		var t := u / duty
+		return Vector3(reach * (1.0 - 2.0 * t), 0.0, -0.42 * (1.0 - smoothstep(0.0, 0.2, t)) + 0.8 * smoothstep(0.55, 1.0, t))
+	var s := (u - duty) / (1.0 - duty)
+	var lift := lerpf(7.0, 21.0, run) * sin(PI * pow(s, 0.8))
+	return Vector3(lerpf(-reach, reach, smoothstep(-0.1, 1.05, s)), -lift, lerpf(0.8 + 0.5 * run, -0.42, smoothstep(0.1, 0.9, s)))
+
+
+func _foot(i: int) -> Vector3:
+	var rest := Vector3(6.0 - 13.0 * i, 0.0, 0.0)
+	var tuck := Vector3(15.0 - 27.0 * i, -20.0 + 16.0 * i + 8.0 * i * minf(0.0, rise), 0.15 + 0.5 * i)
+	return rest.lerp(step_at(phase / TAU + 0.5 * i), smoothstep(0.02, 0.22, stride)).lerp(tuck, airborne)
+
+
+## One leg down to its sole. Returns nothing; the foot turns on heel or toe.
+func _leg(hip: Vector2, foot: Vector3, bone: float, wide: Vector2, sole: Vector2, ink: Color) -> void:
+	var base := Vector2(foot.x, foot.y)
+	var toe := base + Vector2(sole.x, 0)
+	var ankle := toe + Vector2(-sole.x, -sole.y).rotated(foot.z)
+	if foot.z < 0.0:
+		var heel := base + Vector2(-4, 0)
+		ankle = heel + Vector2(4, -sole.y).rotated(foot.z)
+		toe = heel + Vector2(sole.x + 4.0, 0).rotated(foot.z)
+	_limb_to(hip, ankle, bone, 1.0, wide.x, wide.y, ink)
+	var down := Vector2(0, sole.y - 1.0).rotated(foot.z)
+	draw_colored_polygon([ankle + Vector2(-wide.y * 0.62, -1).rotated(foot.z), ankle + Vector2(wide.y * 0.55, -1).rotated(foot.z), toe + Vector2(0, -3).rotated(foot.z), toe, ankle + down + Vector2(-wide.y * 0.7, 1).rotated(foot.z)], ink)
+
+
+## How the hips rise and sink: highest over a planted leg in a walk, in flight in a run.
+func _bob() -> float:
+	var run := clampf(stride, 0.0, 1.0)
+	return cos(2.0 * (phase - TAU * lerpf(0.33, 0.46, run))) * lerpf(1.6, 3.6, run) * smoothstep(0.02, 0.22, stride) * (1.0 - airborne)
 
 
 func _draw_person(ink: Color, accent: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var breath := sin(_clock * 2.1) * 0.9 * (1.0 - run)
-	var hip := Vector2(-3.0 * low, -43.0 + 17.0 * low + absf(sin(phase)) * 3.5 * run)
+	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 + 18.0 * low - _bob())
 	var tilt := lean + 0.17 * run + 0.35 * low
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * (35.0 + breath)
 	_neck = chest + up * 5.0
-	var feet: Array[Vector2] = [_foot(0.0), _foot(PI)]
-	if pose == Pose.KNEEL:
-		feet = [Vector2(13, 0), Vector2(-22, -2)]
 	for i: int in [1, 0]:
-		_limb_to(hip + Vector2(2.0 - 4.0 * i, 0), feet[i] + Vector2(0, -4), 22.0, -1.0, 11.0, 6.5, ink)
-		_taper(feet[i] + Vector2(-2, -3.5), feet[i] + Vector2(8, -2.5), 6.5, 5.0, ink)
+		var foot := _foot(i)
+		if pose == Pose.KNEEL:
+			foot = Vector3(13.0 - 35.0 * i, -2.0 * i, 0.9 * i)
+		_leg(hip + Vector2(2.0 - 4.0 * i, 0), foot, 24.0, Vector2(12.0, 6.5), Vector2(10, 5), ink)
 	var back := up.orthogonal() * -1.0
 	var flare := 9.0 * run + 5.0 * airborne + 2.0 * sin(_clock * 3.0 + 1.0) * wind
 	draw_colored_polygon([
@@ -231,9 +293,10 @@ func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
 
 func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
 	var shoulder := chest + Vector2(0, 4)
-	var sway := sin(phase) * 17.0 * run
-	var hand := shoulder + Vector2(10.0 - sway, 29.0 - 5.0 * run)
-	var other := shoulder + Vector2(-5.0 + sway, 30.0 - 5.0 * run)
+	# Arms go against the legs, and fold as the pace grows.
+	var sway := cos(phase - 0.25) * 19.0 * run
+	var hand := shoulder + Vector2(9.0 - sway * 0.75, 29.0 - 7.0 * run - maxf(0.0, -sway) * 0.3)
+	var other := shoulder + Vector2(-3.0 + sway, 30.0 - 6.0 * run - maxf(0.0, sway) * 0.55)
 	if low > 0.5:
 		hand = shoulder + Vector2(26, 22)
 		other = shoulder + Vector2(18, 30)
@@ -254,12 +317,12 @@ func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
 				trail.append(shoulder + Vector2.from_angle(a) * 86.0)
 				shades.append(Color(1.0, 0.86, 0.6, 0.55 * i / 8.0 * fade))
 			draw_polyline_colors(trail, shades, 7.0, true)
-	_limb_to(shoulder, other, 17.0, 1.0, 8.0, 5.5, ink)
+	_limb_to(shoulder, other, 17.0, -1.0, 8.0, 5.5, ink)
 	if has_staff and kind == Kind.HERO and pose != Pose.LIE:
 		var dir := Vector2.from_angle(staff)
 		_taper(hand - dir * 26.0, hand + dir * 60.0, 4.0, 5.0, ink)
 		draw_arc(hand + dir * 65.0 + dir.orthogonal() * 4.0, 7.0, staff - 2.4, staff + 1.6, 12, ink, 4.0, true)
-	_limb_to(shoulder, hand, 17.0, 1.0, 8.5, 6.0, ink)
+	_limb_to(shoulder, hand, 17.0, -1.0, 8.5, 6.0, ink)
 
 
 func _draw_scarf(accent: Color) -> void:
@@ -275,16 +338,14 @@ func _draw_susuz(ink: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var shiver := sin(_clock * 23.0) * 1.2 * (glow + windup)
-	var hip := Vector2(-4.0 + shiver, -58.0 + 34.0 * low + absf(sin(phase)) * 4.0 * run)
+	var hip := Vector2(-4.0 + shiver, -60.0 + 34.0 * low - _bob() * 1.2)
 	var tilt := lean + 0.42 + 0.5 * low - 0.5 * windup
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * 46.0
 	if kind == Kind.ECHO:
 		_neck = chest + up * 6.0
 	for i: int in [1, 0]:
-		var foot := Vector2(sin(phase + PI * i) * 30.0 * run + 8.0 - 18.0 * i, -maxf(0.0, cos(phase + PI * i)) * 16.0 * run)
-		_limb_to(hip, foot + Vector2(0, -3), 30.0, -1.0, 9.0, 4.0, ink)
-		_taper(foot + Vector2(-3, -2), foot + Vector2(13, -1.5), 4.5, 2.5, ink)
+		_leg(hip, _foot(i), 32.0, Vector2(9.5, 4.5), Vector2(14, 5), ink)
 	draw_colored_polygon([chest + Vector2(-9, -6), chest + Vector2(9, -7), chest + Vector2(12, 9), hip + Vector2(5, 0), hip + Vector2(-5, 2), chest + Vector2(-13, 10)], ink)
 	for i: int in 5: # torn cloth hanging from the back
 		var root := chest.lerp(hip, i / 5.0) + Vector2(-9, 2)
@@ -296,13 +357,13 @@ func _draw_susuz(ink: Color) -> void:
 		draw_line(head + Vector2(5, -1), head + Vector2(12, 2), Color(1.0, 0.72, 0.4, fade * (0.55 + 0.45 * windup)), 3.0) # one slit where eyes were
 	var raise := windup * (1.0 - ease(clampf(swing, 0.0, 1.0), 0.4))
 	for i: int in [1, 0]:
-		var hang := chest + Vector2(20.0 - 9.0 * i + sin(phase + PI * i) * 14.0 * run, 58.0 - 30.0 * low)
+		var hang := chest + Vector2(20.0 - 9.0 * i + -cos(phase + PI * i) * 14.0 * run, 58.0 - 30.0 * low)
 		var high := chest + Vector2(-6.0 + 22.0 * i, -52.0)
 		var hit := chest + Vector2(66.0 - 9.0 * i, 26.0)
 		var hand := hang.lerp(high, raise)
 		if swing >= 0.0:
 			hand = high.lerp(hit, ease(clampf(swing, 0.0, 1.0), 0.4))
-		_limb_to(chest + Vector2(2, 0), hand, 38.0, 1.0, 7.0, 3.5, ink)
+		_limb_to(chest + Vector2(2, 0), hand, 38.0, -1.0, 7.0, 3.5, ink)
 		var out := (hand - chest).normalized()
 		for claw: float in [-0.45, 0.0, 0.45]:
 			draw_line(hand, hand + out.rotated(claw) * 13.0, ink, 2.6, true)
@@ -338,7 +399,7 @@ func _draw_robed(ink: Color) -> void:
 			draw_line(head + Vector2(-2 + i * 4, 1), head + Vector2(-1 + i * 4 + sin(_clock * 3.0 + i) * 1.5, 17), Color(0.62, 0.42, 1.0, 0.85 * fade), 1.6)
 	var shoulder := neck + Vector2(9, 11)
 	var hand := shoulder.lerp(shoulder + Vector2(30, 14), 0.75 + 0.25 * windup) + Vector2(sway * 0.4, 8.0 - 14.0 * windup)
-	_limb_to(shoulder, hand, 19.0, 1.0, 13.0, 6.0, ink)
+	_limb_to(shoulder, hand, 19.0, -1.0, 13.0, 6.0, ink)
 	if kind == Kind.MERCHANT:
 		draw_line(hand, hand + Vector2(3, 15), ink, 2.0)
 		draw_circle(hand + Vector2(3, 24), 17.0, Color(1.0, 0.7, 0.35, 0.16 * fade))
@@ -350,8 +411,12 @@ func _draw_robed(ink: Color) -> void:
 		draw_arc(hand + dir * 62.0 + dir.orthogonal() * -11.0, 11.0, dir.angle() - 0.4 * PI, dir.angle() + 0.62 * PI, 14, ink, 4.0, true)
 
 
+func _way() -> float:
+	return _side if absf(_side) > 0.3 else 0.3 * signf(facing)
+
+
 func _figure() -> Transform2D:
-	return Transform2D(0.0, Vector2.ZERO).scaled(Vector2(signf(facing), 1.0) * height_scale()) * _body_transform()
+	return Transform2D(0.0, Vector2.ZERO).scaled(Vector2(_way(), 1.0) * height_scale()) * _body_transform()
 
 
 ## The Weigher carries its balance across the shoulders; the pans swing with it.

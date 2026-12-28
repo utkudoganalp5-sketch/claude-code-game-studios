@@ -69,6 +69,16 @@ suyla yükselen sal) · anıda itilen, şimdi üstüne çıkılan taş · önce 
 düşüş) · karanlıktaki Susuz · Yankı (bölüm sonu) · duvarın dibi (iz) · verilen söz ve Gömülü Şehir'in kapısı.
 Bölümün anısı, Kerem'in kervana sattığı ilk anıdır: kardeşini fırtınadan önce, izlerinden bulduğu gün.
 
+**4. bölümün durakları (The Buried City):** açık kapılar (iz: herkes gölgesini satmaya kendi çıkmış) · isim silen büyük
+rüzgâr, duvardan duvara siper alma · gölge tezgâhı (iz) · Kerem'in kuma üç kez yazdığı isim (iz) · rüzgâr kuyuları ve
+kepenkler: asayla açılır, rüzgâr seni çatıya taşır (iz; doğru okursan kum Kerem kepengi tutar) · fırtına kapısı (iz) ve
+arkadan gelen fırtınadan kaçış · Aynalar Sarayı görünür.
+
+**İzlerin sonucu her zaman söylenir:** oyuncu bir cevap verince resim açılır, her işaretin ne anlattığı üstüne yazılır,
+"You read it right / That's not what happened" denir, gerçekte ne olduğu ve bunun oyunda neyi değiştirdiği söylenir.
+Yanlış okuyan isterse yeniden bakar; ama Kerem'in belleğini yalnızca ilk okuma korur (alevler bunu gösterir).
+Öğrenilenler ve sıradaki iş duraklatma ekranında durur.
+
 **Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
 
 ## Player Experience Analysis (MDA Framework)

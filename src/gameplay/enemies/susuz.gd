@@ -168,7 +168,7 @@ func _pose(delta: float, lit: bool) -> void:
 	rig.pose = SilhouetteRig.Pose.STAND
 	rig.crouch = move_toward(rig.crouch, 1.0 if down else 0.55 if state == SusuzBrain.State.STAGGER else 0.0, delta * (1.2 if down else 2.4))
 	rig.stride = move_toward(rig.stride, clampf(absf(velocity.x) / tuning.chase_speed, 0.0, 1.0), delta * 4.0)
-	rig.phase += delta * absf(velocity.x) / 17.0
+	rig.advance(delta * velocity.x)
 	rig.windup = clampf(brain.time_in_state / tuning.windup_time * 1.4, 0.0, 1.0) if state == SusuzBrain.State.WINDUP else 0.0
 	rig.swing = clampf(brain.time_in_state / tuning.strike_time, 0.0, 1.0) if state == SusuzBrain.State.STRIKE else 1.0 if state == SusuzBrain.State.RECOVER and brain.time_in_state < 0.3 else -1.0
 	var burning := 1.0 if state in [SusuzBrain.State.STAGGER, SusuzBrain.State.DISSOLVE] else 0.6 if lit else 0.0

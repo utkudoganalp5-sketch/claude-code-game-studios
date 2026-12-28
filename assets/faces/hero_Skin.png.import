@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "ccc0321f88f7da19b2c94c6b2223c736"
+"md5": "4316f36c279b813e97cad561c0233867"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/hero_Skin.png-9b289ce4c124d084ecd585ba2eeb5ca
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

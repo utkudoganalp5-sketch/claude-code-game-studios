@@ -12,13 +12,17 @@ const BAR := 78.0
 @onready var _wound: ColorRect = %Wound
 @onready var _haze: ColorRect = %Haze
 @onready var _memory: ColorRect = %MemoryGlow
+@onready var _goal: Label = %Goal
+@onready var _card: Control = %Card
 var _hint_tween: Tween
+var _goal_tween: Tween
 var _clock: float = 0.0
 var _wind_way: float = 0.0
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_fade.visible = _fade.color.a > 0.002 # a clear sheet still costs a pass over every pixel
 	if _memory.modulate.a > 0.0:
 		(_memory.material as ShaderMaterial).set_shader_parameter(&"clock", _clock)
 
@@ -44,6 +48,9 @@ func bars(on: bool) -> void:
 	tween.tween_property(_bottom, "offset_top", -BAR if on else 0.0, 0.6)
 	if on:
 		_hint.modulate.a = 0.0
+		_goal.visible = false
+	else:
+		_goal.visible = true
 
 
 func say(text: String, seconds: float) -> void:
@@ -66,8 +73,28 @@ func hint(text: String) -> void:
 	_hint_tween.tween_property(_hint, "modulate:a", 0.0, 0.8)
 
 
+## What to do next, small in the corner; it stays a while and fades.
+func goal(text: String) -> void:
+	if _goal_tween:
+		_goal_tween.kill()
+	_goal.text = text
+	_goal_tween = create_tween()
+	_goal_tween.tween_property(_goal, "modulate:a", 1.0, 0.8)
+	_goal_tween.tween_interval(7.0)
+	_goal_tween.tween_property(_goal, "modulate:a", 0.0, 1.5)
+
+
+## The chapter's number and name over the dark.
+func card(title: String, chapter_name: String) -> void:
+	if title != "":
+		(%CardTitle as Label).text = title
+		(%CardName as Label).text = chapter_name
+	create_tween().tween_property(_card, "modulate:a", 1.0 if title != "" else 0.0, 0.9)
+
+
 ## 1 is black. 0 seconds sets it at once.
 func fade(to: float, seconds: float) -> void:
+	_fade.visible = true
 	if seconds <= 0.0:
 		_fade.color.a = to
 	else:

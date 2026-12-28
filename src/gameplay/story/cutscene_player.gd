@@ -9,6 +9,8 @@ signal line_wanted(text: String, seconds: float)
 signal speaker_wanted(who: String, text: String, mood: String)
 signal fade_wanted(to: float, seconds: float)
 signal cue_wanted(cue: String)
+## A chapter card over the dark: its number and its name. Empty puts it away.
+signal card_wanted(title: String, name: String)
 ## A memory opens or closes: the screen warms.
 signal memory_wanted(on: bool)
 
@@ -45,6 +47,7 @@ func play(steps: Array) -> void:
 	for step: Dictionary in steps:
 		await _run(step)
 	line_wanted.emit("", 0.0)
+	card_wanted.emit("", "")
 	speaker_wanted.emit("", "", "")
 	player.script_direction = 0.0
 	player.rig.pose = SilhouetteRig.Pose.STAND
@@ -84,6 +87,9 @@ func _run(step: Dictionary) -> void:
 			if not _skip:
 				speaker_wanted.emit(step.get("who", "narrator"), step["text"], step.get("mood", ""))
 			await _wait(seconds)
+		"card":
+			card_wanted.emit(step.get("title", ""), step.get("name", ""))
+			await _wait(1.0 if step["on"] and not _skip else 0.0)
 		"wait":
 			await _wait(seconds)
 		"walk":
@@ -146,7 +152,7 @@ func _figure_walk(who: SilhouetteRig, to: float, seconds: float) -> void:
 		var delta := get_physics_process_delta_time()
 		time += delta
 		var x := lerpf(from, to, clampf(time / seconds, 0.0, 1.0))
-		who.phase += absf(x - who.global_position.x) / 15.0
+		who.advance(x - who.global_position.x)
 		who.stride = move_toward(who.stride, clampf(absf(to - from) / seconds / 235.0, 0.45, 1.0), delta * 3.0)
 		who.global_position.x = x
 	who.global_position.x = to

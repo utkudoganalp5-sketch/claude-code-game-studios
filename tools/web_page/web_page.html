@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Before the Wind</title>
-<meta name="claude:search" content="A playable side-view adventure set in a desert. Read footprints in the sand, wake sand figures that turn solid in light, and face a few dangerous enemies while searching for a lost brother. Cinematic platformer with voice acting, three chapters, touch controls.">
+<meta name="claude:search" content="A playable side-view adventure set in a desert. Read footprints in the sand, wake sand figures that turn solid in light, and face a few dangerous enemies while searching for a lost brother. Cinematic platformer with voice acting, four chapters, touch controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#120d1c;color:#ffe9c9;font:18px/1.4 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -32,6 +32,24 @@ const wake = () => {
 };
 for (const on of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(on, wake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => document.hidden ? quiet.pause() : wake());
+}</script>
+<script>{
+// Sharpness follows the device: it starts at 1.5 pixels a point at most and steps down for good
+// when the picture stays below 48 a second. The game asks for devicePixelRatio every frame.
+const real = window.devicePixelRatio || 1, steps = [1.5, 1.25, 1, .8].filter(s => s <= real);
+if (!steps.length) steps.push(real);
+let at = 0, from = 0, frames = 0, slow = 0;
+Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => steps[at] });
+const beat = t => {
+  requestAnimationFrame(beat);
+  if (document.getElementById('wait') || document.hidden || t - from > 4000) { from = t; frames = 0; slow = 0; return; }
+  frames++;
+  if (t - from < 2000) return;
+  slow = frames * 1000 / (t - from) < 48 ? slow + 1 : 0;
+  from = t; frames = 0;
+  if (slow > 1 && at < steps.length - 1) { at++; slow = 0; console.log('sharpness', steps[at]); }
+};
+requestAnimationFrame(beat);
 }</script>
 <script src="index.js"></script>
 <script>{

@@ -9,6 +9,14 @@ var options: PackedStringArray
 var correct: int
 ## The marks that must be uncovered before it can be read, in patch units.
 var marks: PackedVector2Array
+## Notes pinned to the marks once it is read right: x, y, text.
+var clues: Array
+## What happened here, in plain words.
+var truth: String
+## What knowing it changes.
+var gain: String
+## For each wrong answer, the mark that speaks against it.
+var against: PackedStringArray
 
 
 static func from_dict(data: Dictionary) -> TraceData:
@@ -19,4 +27,8 @@ static func from_dict(data: Dictionary) -> TraceData:
 	trace.correct = int(data["correct"])
 	for mark: Array in data["marks"]:
 		trace.marks.append(Vector2(mark[0], mark[1]))
+	trace.clues = data["clues"]
+	trace.truth = data["truth"]
+	trace.gain = data["gain"]
+	trace.against = PackedStringArray(data["no"])
 	return trace

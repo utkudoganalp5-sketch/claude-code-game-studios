@@ -8,7 +8,7 @@ metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "e0737bb497384fcd93740577975224fd"
+"md5": "18b05937b2c82f39625ccb6d8986482d"
 }
 
 [deps]
@@ -18,9 +18,9 @@ dest_files=["res://.godot/imported/merchant_Skin.png-5d077f8fbff048d0d100d42624d
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

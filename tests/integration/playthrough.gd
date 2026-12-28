@@ -313,6 +313,9 @@ func _read() -> void:
 	if wrong and not main.save.readings.has(id):
 		choice = (choice + 1) % 3
 	reader._answer(choice)
+	await _frames(230)
+	await _shot("02d-outcome-%s" % id)
+	reader._go_on()
 	await _frames(40)
 	if id == "lure":
 		await _shot("07-lure")

@@ -6,42 +6,66 @@
 			"title": "Tracks by your bed",
 			"correct": 1,
 			"options": ["He ran away", "He sat with me, then slipped away", "Someone dragged him off"],
-			"marks": [[250, 130], [255, 275], [390, 240], [500, 200], [610, 155]]
+			"marks": [[250, 130], [255, 275], [390, 240], [500, 200], [610, 155]],
+			"clues": [[250, 130, "Knees, pressed deep: he sat here for hours"], [430, 195, "Small, careful steps"]],
+			"truth": "Eli sat by your bed for three days. When your fever broke, he slipped away, quietly, so you could sleep.",
+			"gain": "The sand gives Eli's shape back. It will show you the way.",
+			"no": ["Someone running away doesn't kneel by a bed for hours.", "", "There is only one pair of feet here."]
 		},
 		{
 			"id": "well",
 			"title": "Tracks at the well",
 			"correct": 0,
 			"options": ["He knelt, looked in, left with nothing", "He filled his waterskin and rested", "He slipped and fell in"],
-			"marks": [[262, 165], [262, 235], [330, 95], [453, 248], [589, 274], [725, 300]]
+			"marks": [[262, 165], [262, 235], [330, 95], [453, 248], [589, 274], [725, 300]],
+			"clues": [[262, 200, "Knees at the rim"], [330, 95, "Where a waterskin lay. Dry sand"], [600, 275, "Dragging feet"]],
+			"truth": "Eli came looking for water, for you. The well was dry, so he went on, further into the desert.",
+			"gain": "Now you know why he left the camp: you needed water and medicine.",
+			"no": ["", "If he had filled the waterskin, the sand under it would be dark.", "His tracks lead away from the well again."]
 		},
 		{
 			"id": "bridge",
 			"title": "Tracks at the edge",
 			"correct": 2,
 			"options": ["He took a run and jumped", "He gave up and turned back", "He held the rope and went plank by plank"],
-			"marks": [[130, 200], [260, 200], [390, 205], [520, 200], [640, 200], [380, 85]]
+			"marks": [[130, 200], [260, 200], [390, 205], [520, 200], [640, 200], [380, 85]],
+			"clues": [[390, 205, "One foot on every plank"], [380, 85, "The rope is worn where a hand held it"]],
+			"truth": "The bridge was already breaking. Eli held on to the rope and crossed it one plank at a time.",
+			"gain": "The sand rebuilds the bridge just as he crossed it. It holds only in the light.",
+			"no": ["A jump leaves deep toes and no tracks on the planks.", "The tracks go all the way across.", ""]
 		},
 		{
 			"id": "caravan",
 			"title": "Where the caravan camped",
 			"correct": 2,
 			"options": ["He hid from the caravan", "He fought the merchant", "He stood face to face and took something"],
-			"marks": [[300, 188], [300, 222], [478, 180], [478, 230], [388, 205], [480, 128]]
+			"marks": [[300, 188], [300, 222], [478, 180], [478, 230], [388, 205], [480, 128]],
+			"clues": [[300, 205, "Eli's feet, close together"], [478, 205, "Someone in a long robe, right in front of him"], [388, 205, "The mark of a small bottle"]],
+			"truth": "Eli met the merchant of the Shadow Caravan here. He was given a bottle: your medicine. He had no money to pay for it.",
+			"gain": "The medicine that saved you came from here. So what did it cost him?",
+			"no": ["They stood one step apart. Nobody was hiding.", "No sign of a struggle: both of them stood still.", ""]
 		},
 		{
 			"id": "plate",
 			"title": "Tracks on the stone",
 			"correct": 1,
 			"options": ["He tried to push it", "He stood on it for a long time", "He walked around it"],
-			"marks": [[190, 258], [330, 215], [512, 182], [512, 230], [430, 120], [610, 290]]
+			"marks": [[190, 258], [330, 215], [512, 182], [512, 230], [430, 120], [610, 290]],
+			"clues": [[512, 205, "Print on top of print: he stood here for a long time"], [330, 240, "He walked straight up to it"]],
+			"truth": "The stone sinks under weight. Eli stood on it to hold the gate open for the caravan.",
+			"gain": "The sand Eli will stand there again and hold the gate for you, as long as he is in the light.",
+			"no": ["Pushing leaves deep toes behind the stone, not on top of it.", "", "The tracks go onto the stone, not around it."]
 		},
 		{
 			"id": "lure",
 			"title": "Many, many tracks",
 			"correct": 0,
 			"options": ["He ran, and drew the Husks after him", "He hid until they passed", "The Husks caught him"],
-			"marks": [[110, 225], [270, 190], [430, 180], [600, 140], [330, 300], [200, 110]]
+			"marks": [[110, 225], [270, 190], [430, 180], [600, 140], [330, 300], [200, 110]],
+			"clues": [[230, 215, "Long strides: he was running"], [200, 110, "Claws, always behind him"]],
+			"truth": "Husks were closing in on the caravan. Eli ran, and drew them all after himself.",
+			"gain": "The sand Eli will run again. Let the Husks follow him, then slip past.",
+			"no": ["", "Long, open strides. He wasn't hiding.", "His tracks go on. They never caught him."]
 		}
 	],
 	"cutscenes": {
@@ -57,11 +81,14 @@
 			{"do": "pose", "who": "player", "pose": "kneel"},
 			{"do": "wait", "time": 1.1},
 			{"do": "pose", "who": "player", "pose": "stand"},
+			{"do": "say", "text": "This morning, the fever is gone. And so is Eli.", "time": 3.0},
 			{"do": "wait", "time": 0.4},
-			{"do": "say", "text": "Eli? ... Eli, where are you?", "time": 1.4, "who": "hero"},
+			{"do": "say", "text": "Eli? Eli! Where are you?", "mood": "afraid", "time": 2.4, "who": "hero"},
 			{"do": "wait", "time": 0.5},
 			{"do": "drift", "x": 620, "y": 380, "zoom": 1.15, "time": 3.2},
 			{"do": "say", "text": "Only the wind answered.", "time": 2.6},
+			{"do": "say", "text": "In this desert, the wind takes every track by nightfall.", "time": 3.0},
+			{"do": "say", "text": "Read them before it does. It's the only way to find out what happened to him.", "time": 3.6},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
 		],
@@ -71,6 +98,8 @@
 			{"do": "say", "text": "This used to be a person.", "time": 2.0},
 			{"do": "drift", "x": 7040, "y": 410, "zoom": 1.9, "time": 2.6},
 			{"do": "say", "text": "Someone who sold their shadow.", "time": 2.6},
+			{"do": "say", "text": "Without a shadow, the world forgets you. Then you forget yourself.", "time": 3.4},
+			{"do": "say", "text": "What's left is called a Husk.", "time": 2.2},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
 		],
@@ -82,10 +111,11 @@
 			{"do": "say", "text": "The Shadow Caravan.", "time": 2.4},
 			{"do": "drift", "x": 17800, "y": 280, "zoom": 1.5, "time": 3.6},
 			{"do": "say", "text": "And there, among them... a red scarf.", "time": 2.8},
-			{"do": "say", "text": "Eli!", "time": 1.4, "who": "hero"},
+			{"do": "say", "text": "Eli! Eli, it's me!", "mood": "afraid", "time": 1.4, "who": "hero"},
 			{"do": "wait", "time": 0.8},
 			{"do": "drift", "x": 17850, "y": 310, "zoom": 1.8, "time": 3.0},
 			{"do": "say", "text": "Everyone down there casts a shadow. Everyone... but him.", "time": 3.2},
+			{"do": "say", "text": "I'll bring you back. I swear it.", "mood": "stern", "time": 2.4, "who": "hero"},
 			{"do": "fade", "to": 1, "time": 2.4}
 		],
 		"memory_bedside_right": [
@@ -99,6 +129,7 @@
 			{"do": "drift", "x": 640, "y": 395, "zoom": 1.3, "time": 4.6},
 			{"do": "ghost_walk", "to": 780, "time": 3.6},
 			{"do": "say", "text": "Then he walked east, and was careful not to wake you.", "time": 2.8},
+			{"do": "say", "text": "He never left my side. So why would he go without a word?", "mood": "sad", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -126,6 +157,7 @@
 			{"do": "drift", "x": 3190, "y": 400, "zoom": 1.35, "time": 3.4},
 			{"do": "ghost_walk", "to": 3280, "time": 2.8},
 			{"do": "say", "text": "He couldn't bear to come back with nothing.", "time": 2.4},
+			{"do": "say", "text": "He went out there to find water... for me.", "mood": "sad", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -147,12 +179,14 @@
 			{"do": "ghost", "x": 8560, "facing": 1},
 			{"do": "other", "x": 8640, "facing": -1},
 			{"do": "camera", "x": 8600, "y": 405, "zoom": 1.65, "time": 1.4},
-			{"do": "say", "text": "Please. My brother's burning up. I need medicine.", "mood": "sad", "time": 2.4, "who": "kerem"},
-			{"do": "say", "text": "Medicine has a price, little one.", "time": 2.4, "who": "merchant"},
-			{"do": "say", "text": "But... I don't have any money.", "mood": "sad", "time": 1.6, "who": "kerem"},
+			{"do": "say", "text": "Please, sir. My brother's burning up. He won't wake. I need medicine!", "mood": "sad", "time": 2.4, "who": "kerem"},
+			{"do": "say", "text": "Medicine? Oh, I have medicine, little one. But everything has a price.", "time": 2.4, "who": "merchant"},
+			{"do": "say", "text": "But I don't have any money. I don't have anything!", "mood": "sad", "time": 1.6, "who": "kerem"},
 			{"do": "drift", "x": 8612, "y": 425, "zoom": 2.0, "time": 3.2},
-			{"do": "say", "text": "Oh, I don't want your money.", "time": 1.8, "who": "merchant"},
+			{"do": "say", "text": "Money? No, no. I don't want your money.", "time": 1.8, "who": "merchant"},
 			{"do": "say", "text": "The merchant wasn't looking at Eli. He was looking at his shadow.", "time": 3.2},
+			{"do": "say", "text": "And so Eli sold his shadow, for the medicine that saved your life.", "time": 3.4},
+			{"do": "say", "text": "His shadow... He sold his shadow. For me.", "mood": "sad", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -190,5 +224,23 @@
 			{"do": "camera_follow", "time": 0.8}
 		]
 	},
-	"hints": {"move": "Drag on the left to move. A small push walks quietly.", "jump": "Jump", "light": "Sand only carries you in the light.", "quiet": "Go slowly. It can hear you.", "fight": "It won't fall in the dark. Lure it into the light.", "lie": "This bridge is lying. Read the trace again.", "stone": "Stones marked with an eye can be pushed.", "slab": "Dry crust won't hold you for long.", "plate": "Weight opens the gate.", "plate_lie": "The sand figure is in the wrong place. Read the trace again.", "gust": "While the wind howls, nothing hears your steps.", "giant": "Wait for it to step into the light. Jump when the ground shakes."}
+	"hints": {
+		"move": "Drag on the left to move. A small push walks quietly.",
+		"jump": "Jump",
+		"light": "Sand only carries you in the light.",
+		"quiet": "Go slowly. It can hear you.",
+		"fight": "It won't fall in the dark. Lure it into the light.",
+		"lie": "This bridge is lying. Read the trace again.",
+		"stone": "Stones marked with an eye can be pushed.",
+		"slab": "Dry crust won't hold you for long.",
+		"plate": "Weight opens the gate.",
+		"plate_lie": "The sand figure is in the wrong place. Read the trace again.",
+		"gust": "While the wind howls, nothing hears your steps.",
+		"giant": "Wait for it to step into the light. Jump when the ground shakes."
+	},
+	"goals": [
+		{"x": 300, "text": "Find out where Eli went"},
+		{"x": 3300, "text": "Follow Eli's tracks east"},
+		{"x": 8900, "text": "Eli sold his shadow. Catch the Shadow Caravan"}
+	]
 }

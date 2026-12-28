@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 			_pull(delta)
 	_rig.facing = facing
 	_rig.stride = move_toward(_rig.stride, 0.4 if speed > 0.0 else 0.0, delta * 2.0)
-	_rig.phase += delta * speed / 22.0
+	_rig.advance(delta * speed)
 	_rig.windup = move_toward(_rig.windup, 1.0 if state == State.PULL else 0.0, delta * 4.0)
 
 

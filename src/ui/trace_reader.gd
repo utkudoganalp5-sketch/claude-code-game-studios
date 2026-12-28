@@ -1,8 +1,12 @@
 class_name TraceReader
 extends Control
 ## The close-up of a trace: sweep the sand with a finger, then say what happened there.
-## The world waits while it is open. It reports the answer and never says whether it is right.
+## Then it shows what the marks say, whether the reading was right, and what it changes.
+## The world waits while it is open.
 
+## The first thing the player believes about a trace, before any second look.
+signal believed(trace: TraceData, choice: int)
+## What the player goes on with.
 signal answered(trace: TraceData, choice: int)
 signal closed
 signal sweeping(active: bool)
@@ -11,6 +15,14 @@ const PATCH := Vector2(760, 400)
 const CELL := 4.0
 const BRUSH := 44.0
 const NEEDED := 0.8
+const RIGHT := Color("9fe8c9")
+const WRONG := Color("ff9d85")
+const PLAIN := Color("fff0d6")
+## Seconds between two notes.
+const NOTE_PAUSE := 0.75
+## How the patch makes room for the outcome, on a wide screen and on a tall one.
+const SMALL := 0.84
+const TALL := 880.0
 
 var trace: TraceData
 var mask: SandMask
@@ -21,25 +33,47 @@ var _finger: int = -1
 var _last := Vector2.ZERO
 var _known: bool = false
 var _dirty: bool = false
+var _choice: int = -1
+var _ids: Array = []
+var _save: SaveStore
 
 @onready var _patch: ColorRect = %Patch
 @onready var _title: Label = %Title
 @onready var _options: HBoxContainer = %Options
 @onready var _viewport: SubViewport = %Viewport
 @onready var _painter: TracePainter = %Painter
+@onready var _stage: Control = %Stage
+@onready var _clues: TraceClues = %Clues
+@onready var _outcome: Control = %Outcome
+@onready var _truth: Label = %Truth
+@onready var _gain: Label = %Gain
+@onready var _kept: MemoryRow = %Kept
+@onready var _again: Button = %LookAgain
+@onready var _go: Button = %GoOn
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	(%Close as Button).pressed.connect(_close)
+	_again.pressed.connect(_look_again)
+	_go.pressed.connect(_go_on)
 	for i: int in _options.get_child_count():
 		(_options.get_child(i) as Button).pressed.connect(_answer.bind(i))
 
 
-## Opens over the game, with fresh sand on the trace.
-func open(data: TraceData) -> void:
+## Opens over the game, with fresh sand on the trace. ids are the traces of this chapter.
+func open(data: TraceData, save: SaveStore, ids: Array) -> void:
 	trace = data
+	_save = save
+	_ids = ids
+	_choice = -1
+	_clues.clues = []
+	_clues.shown = 0.0
+	_outcome.visible = false
+	_options.visible = true
+	_stage.scale = Vector2.ONE
+	(%Close as Button).visible = true
 	mask = SandMask.new(PATCH, CELL)
 	_image = Image.create_from_data(mask.size.x, mask.size.y, false, Image.FORMAT_L8, mask.bytes)
 	_texture = ImageTexture.create_from_image(_image)
@@ -50,7 +84,7 @@ func open(data: TraceData) -> void:
 	sand.set_shader_parameter(&"swept", _texture)
 	sand.set_shader_parameter(&"trace", _viewport.get_texture())
 	_known = false
-	_title.text = "Sweep the sand with your finger"
+	_say_title("Sweep the sand with your finger", PLAIN)
 	for i: int in _options.get_child_count():
 		(_options.get_child(i) as Button).text = data.options[i]
 	_options.modulate.a = 0.0
@@ -67,7 +101,7 @@ func sweep(from: Vector2, to: Vector2) -> void:
 	_dirty = true
 	if not _known and mask.bare_share(trace.marks) >= NEEDED:
 		_known = true
-		_title.text = "What happened here?"
+		_say_title("What happened here?", PLAIN)
 		_set_options(true)
 		create_tween().tween_property(_options, "modulate:a", 1.0, 0.35)
 
@@ -79,6 +113,7 @@ func is_known() -> bool:
 func _set_options(on: bool) -> void:
 	for button: Button in _options.get_children():
 		button.disabled = not on
+		button.modulate.a = 1.0
 
 
 func _process(_delta: float) -> void:
@@ -91,7 +126,7 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed(&"pause"):
+	if event.is_action_pressed(&"pause") and not _outcome.visible:
 		_close()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenTouch:
@@ -105,7 +140,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _press(index: int, at: Vector2, down: bool) -> void:
-	if down and _finger < 0 and _patch.get_global_rect().grow(24.0).has_point(at):
+	if down and _choice < 0 and _finger < 0 and _patch.get_global_rect().grow(24.0).has_point(at):
 		_finger = index
 		_last = at - _patch.global_position
 		sweep(_last, _last)
@@ -121,9 +156,57 @@ func _drag(at: Vector2) -> void:
 	_last = now
 
 
+func _say_title(text: String, tint: Color) -> void:
+	_title.text = text
+	_title.add_theme_color_override("font_color", tint)
+
+
 func _answer(choice: int) -> void:
+	_choice = choice
+	var right := choice == trace.correct
+	believed.emit(trace, choice)
+	_finger = -1
+	sweeping.emit(false)
+	mask.sweep(Vector2(0, PATCH.y * 0.5), Vector2(PATCH.x, PATCH.y * 0.5), PATCH.y)
+	_dirty = true
+	_set_options(false)
+	_options.visible = false
+	(%Close as Button).visible = false
+	_say_title("You read it right." if right else "That's not what happened.", RIGHT if right else WRONG)
+	_truth.text = trace.truth if right else trace.against[choice]
+	_gain.text = trace.gain if right else "If you go on like this, the sand will repeat your mistake."
+	_gain.add_theme_color_override("font_color", RIGHT if right else WRONG)
+	_kept.show_count(_save.kept(_ids), _ids.size(), right and _save.readings.get(trace.id, false))
+	_again.visible = not right
+	_go.text = "Go on" if right else "Go on anyway"
+	_outcome.visible = true
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	var roomy := size.y >= TALL
+	_outcome.offset_top = 166.0 if roomy else 86.0
+	_outcome.offset_bottom = _outcome.offset_top + 260.0
+	tween.tween_property(_stage, "scale", Vector2.ONE * (1.0 if roomy else SMALL), 0.35)
+	var wait := _clues.unfold(trace.clues, NOTE_PAUSE) if right else 0.2
+	for part: Control in [_truth, _gain, _kept]:
+		part.modulate.a = 0.0
+		create_tween().tween_property(part, "modulate:a", 1.0, 0.4).set_delay(wait)
+		wait += 0.45
+
+
+## Back to the marks. The answer that was wrong stays crossed out.
+func _look_again() -> void:
+	_outcome.visible = false
+	_options.visible = true
+	_set_options(true)
+	var button := _options.get_child(_choice) as Button
+	button.disabled = true
+	button.modulate.a = 0.35
+	_say_title("Look at the marks again. What happened here?", PLAIN)
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_stage, "scale", Vector2.ONE, 0.3)
+
+
+func _go_on() -> void:
 	_close()
-	answered.emit(trace, choice)
+	answered.emit(trace, _choice)
 
 
 func _close() -> void:

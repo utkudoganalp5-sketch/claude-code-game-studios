@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		global_position.x += signf(gap) * minf(speed * delta, absf(gap))
 		rig.facing = signf(gap)
-		rig.phase += delta * speed / 12.0
+		rig.advance(delta * speed)
 	rig.stride = move_toward(rig.stride, 0.6 if moving else 0.0, delta * 5.0)
 	_solid = is_lit.call(global_position + Vector2(0, -20))
 	rig.fade = move_toward(rig.fade, 1.0 if _solid else 0.3, delta * 3.0)

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/ui/trace_reader.gd" id="e1"]
 [ext_resource type="Shader" path="res://assets/shaders/sand_cover.gdshader" id="e2"]
 [ext_resource type="Script" path="res://src/gameplay/traces/trace_painter.gd" id="e3"]
+[ext_resource type="Script" path="res://src/ui/trace_clues.gd" id="e4"]
+[ext_resource type="Script" path="res://src/ui/memory_row.gd" id="e5"]
 
 [sub_resource type="StyleBoxFlat" id="s1"]
 bg_color = Color(0.07, 0.05, 0.11, 0.72)
@@ -81,36 +83,48 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -400.0
-offset_top = -300.0
+offset_top = -330.0
 offset_right = 400.0
-offset_bottom = -250.0
-theme_override_font_sizes/font_size = 30
+offset_bottom = -280.0
+theme_override_font_sizes/font_size = 36
 
-[node name="Frame" type="ColorRect" parent="."]
-color = Color(1, 0.86, 0.6, 0.55)
+[node name="Stage" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -384.0
-offset_top = -234.0
+offset_top = -270.0
 offset_right = 384.0
-offset_bottom = 174.0
+offset_bottom = 138.0
+pivot_offset = Vector2(384, 0)
 
-[node name="Patch" type="ColorRect" parent="."]
+[node name="Frame" type="ColorRect" parent="Stage"]
+mouse_filter = 2
+color = Color(1, 0.86, 0.6, 0.55)
+offset_right = 768.0
+offset_bottom = 408.0
+
+[node name="Patch" type="ColorRect" parent="Stage"]
 unique_name_in_owner = true
 mouse_filter = 2
 material = SubResource("s5")
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -380.0
-offset_top = -230.0
-offset_right = 380.0
-offset_bottom = 170.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 764.0
+offset_bottom = 404.0
+
+[node name="Clues" type="Control" parent="Stage"]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("e4")
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 764.0
+offset_bottom = 404.0
 
 [node name="Options" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -122,27 +136,86 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -560.0
-offset_top = 196.0
+offset_top = 166.0
 offset_right = 560.0
-offset_bottom = 290.0
+offset_bottom = 270.0
 
 [node name="Option1" type="Button" parent="Options"]
 custom_minimum_size = Vector2(330, 84)
 size_flags_horizontal = 3
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 
 [node name="Option2" type="Button" parent="Options"]
 custom_minimum_size = Vector2(330, 84)
 size_flags_horizontal = 3
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 
 [node name="Option3" type="Button" parent="Options"]
 custom_minimum_size = Vector2(330, 84)
 size_flags_horizontal = 3
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
+
+[node name="Outcome" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = 86.0
+offset_right = 560.0
+offset_bottom = 346.0
+
+[node name="Truth" type="Label" parent="Outcome"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+offset_top = 0.0
+offset_right = 1120.0
+offset_bottom = 82.0
+theme_override_font_sizes/font_size = 29
+
+[node name="Gain" type="Label" parent="Outcome"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+offset_top = 84.0
+offset_right = 1120.0
+offset_bottom = 150.0
+theme_override_font_sizes/font_size = 25
+
+[node name="Kept" type="Control" parent="Outcome"]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("e5")
+offset_top = 152.0
+offset_right = 1120.0
+offset_bottom = 180.0
+
+[node name="Buttons" type="HBoxContainer" parent="Outcome"]
+alignment = 1
+theme_override_constants/separation = 24
+offset_top = 190.0
+offset_right = 1120.0
+offset_bottom = 252.0
+
+[node name="LookAgain" type="Button" parent="Outcome/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 60)
+text = "Look again"
+
+[node name="GoOn" type="Button" parent="Outcome/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 60)
+text = "Go on"
 
 [node name="Close" type="Button" parent="."]
 unique_name_in_owner = true

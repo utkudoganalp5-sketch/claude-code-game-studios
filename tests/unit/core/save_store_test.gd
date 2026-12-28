@@ -41,3 +41,18 @@ func test_the_next_chapter_starts_fresh_and_remembers_readings() -> void:
 	assert_int(save.checkpoint).is_equal(0)
 	assert_bool(save.has_progress()).is_true()
 	assert_dict(save.readings).is_equal({"well": true})
+
+
+func test_truths_are_learned_once_and_survive_a_save() -> void:
+	var store := SaveStore.new("user://unused.json")
+	store.learn("doors")
+	store.learn("doors")
+	var other := SaveStore.new("user://unused.json")
+	other.from_dict(store.to_dict())
+	assert_array(other.truths).contains_exactly(["doors"])
+
+
+func test_only_first_right_readings_keep_a_memory() -> void:
+	var store := SaveStore.new("user://unused.json")
+	store.readings = {"doors": true, "queue": false}
+	assert_int(store.kept(["doors", "queue", "name"])).is_equal(1)

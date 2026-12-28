@@ -8,6 +8,7 @@ signal trace_wanted(trace: TraceData)
 signal hint_wanted(text: String)
 signal died
 signal checkpoint_reached(index: int)
+signal goal_changed(text: String)
 signal finished(remembered: int, total: int)
 
 const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
@@ -19,6 +20,8 @@ const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 @export var night: float = 0.0
 ## 1 at the bottom of a well.
 @export var deep: float = 0.0
+## 1 in the city under the desert.
+@export var buried: float = 0.0
 @export var boss_tuning: SusuzTuning
 ## Names its cutscenes and its hint in the chapter's data.
 @export var boss_name: String = "giant"
@@ -41,6 +44,7 @@ var _seen: Dictionary[String, bool] = {}
 var _fires: Array[WorldProp] = []
 var _ending: bool = false
 var _dying: bool = false
+var _goal: String = ""
 var _boss: Susuz
 var _ramp_home: float = 0.0
 
@@ -87,6 +91,7 @@ func _ready() -> void:
 	cutscenes.cue_wanted.connect(_on_cue)
 	backdrop.night = night
 	backdrop.deep = deep
+	backdrop.buried = buried
 	for slab: CrumbleSlab in _slabs.get_children():
 		slab.hero = player
 		slab.sounded.connect(sounds.play)
@@ -168,7 +173,7 @@ func _refresh_targets() -> void:
 func _physics_process(_delta: float) -> void:
 	var x := player.global_position.x
 	backdrop.mood = smoothstep(storm_from, storm_to, x)
-	SilhouetteRig.rim = Color("ffb870").lerp(Color("ff7a4a"), backdrop.mood).lerp(Color("8fb4e8").lerp(Color("78d6cc"), deep), night)
+	SilhouetteRig.rim = backdrop.rim()
 	if _dying or _ending or cutscenes.playing:
 		return
 	if player.global_position.y > fall_y:
@@ -185,6 +190,9 @@ func _physics_process(_delta: float) -> void:
 	for mark: Node in $Hints.get_children():
 		if x >= (mark as Marker2D).global_position.x:
 			_hint_once(String(mark.name).to_lower())
+	if goal() != _goal:
+		_goal = goal()
+		goal_changed.emit(_goal)
 	_level_tick(x)
 	if _dying or _ending or cutscenes.playing:
 		return
@@ -258,7 +266,7 @@ func _on_cue(cue: String) -> void:
 
 
 func _dust_tint() -> Color:
-	return Color(0.95, 0.72, 0.46, 0.5).lerp(Color(0.6, 0.66, 0.85, 0.42), night)
+	return Color(0.95, 0.72, 0.46, 0.5).lerp(Color(0.6, 0.66, 0.85, 0.42), night).lerp(Color(0.86, 0.78, 0.66, 0.45), buried)
 
 
 func _on_dusted(at: Vector2, amount: int) -> void:
@@ -308,13 +316,24 @@ func _level_answered(_spot: TraceSpot, _right: bool) -> void:
 	pass
 
 
+## The traces of this chapter, in order.
+func trace_ids() -> Array:
+	return _traces.keys()
+
+
+## What the hero is after here.
+func goal() -> String:
+	var now: String = data["goals"][0]["text"]
+	for entry: Dictionary in data["goals"]:
+		if player.global_position.x >= float(entry["x"]):
+			now = entry["text"]
+	return now
+
+
 func _finish() -> void:
 	_ending = true
 	await cutscenes.play(data["cutscenes"]["ending"])
-	var right := 0
-	for id: String in _traces:
-		right += int(save.readings.get(id, false))
-	finished.emit(right, _traces.size())
+	finished.emit(save.kept(trace_ids()), _traces.size())
 
 
 func _on_spot_reached(spot: TraceSpot) -> void:
@@ -335,16 +354,23 @@ func _on_spot_left(spot: TraceSpot) -> void:
 		trace_near.emit(false)
 
 
-## What the hero believes happened. The first belief is the one Kerem's memory keeps.
-func answer(trace: TraceData, choice: int) -> void:
+## What the hero believes at first sight. The first belief is the one Eli's memory keeps.
+func believe(trace: TraceData, choice: int) -> void:
 	var right := choice == trace.correct
 	if not save.readings.has(trace.id):
 		save.readings[trace.id] = right
-		save.store()
+	if right:
+		save.learn(trace.id)
+	save.store()
+	sounds.play(&"chime" if right else &"wrong", -4.0)
+
+
+## The hero goes on with this reading, and the sand with him.
+func answer(trace: TraceData, choice: int) -> void:
+	var right := choice == trace.correct
 	var spot := _spots[trace.id]
 	spot.done = true
 	_on_spot_left(spot)
-	sounds.play(&"chime" if right else &"wrong", -4.0)
 	if trace.id == bridge_trace:
 		_bridge.wake(right)
 		_hint_once("light" if data["hints"].has("light") else "bridge")

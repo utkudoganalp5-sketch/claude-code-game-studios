@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 	if not _halted:
 		kerem.position.x = 215.0 + _way
 		kerem.stride = 0.45
-		kerem.phase += pace * delta / 9.0
+		kerem.advance(pace * delta)
 	queue_redraw()
 
 

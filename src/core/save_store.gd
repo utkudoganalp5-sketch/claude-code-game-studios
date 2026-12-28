@@ -13,6 +13,8 @@ var chapter: int = 1
 var checkpoint: int = 0
 ## Trace id -> true when read right, false when read wrong. A trace never read is absent.
 var readings: Dictionary = {}
+## The traces whose truth the player has found, on the first try or a later one.
+var truths: Array[String] = []
 
 
 func _init(file_path: String = "user://save.json") -> void:
@@ -29,6 +31,7 @@ func clear() -> void:
 	chapter = 1
 	checkpoint = 0
 	readings = {}
+	truths = []
 
 
 ## Puts the player at the start of a chapter. What was read before is kept.
@@ -38,7 +41,7 @@ func begin_chapter(number: int) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate()}
+	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate()}
 
 
 ## Reads a dictionary made by to_dict(). Anything malformed leaves a clean save.
@@ -52,6 +55,25 @@ func from_dict(data: Variant) -> void:
 	if stored is Dictionary:
 		for id: Variant in stored:
 			readings[String(id)] = bool(stored[id])
+	var found: Variant = data.get("truths", [])
+	if found is Array and not found.is_empty():
+		for id: Variant in found:
+			learn(String(id))
+	else: # a save from before the journal
+		for id: String in readings:
+			if readings[id]:
+				learn(id)
+
+
+## Notes that the truth of a trace is known.
+func learn(id: String) -> void:
+	if id not in truths:
+		truths.append(id)
+
+
+## How many of these traces were read right the first time: what Eli still remembers.
+func kept(ids: Array) -> int:
+	return ids.reduce(func(sum: int, id: String) -> int: return sum + int(readings.get(id, false)), 0)
 
 
 func store() -> void:

@@ -32,6 +32,8 @@ var health: int = 2
 var script_direction: float = 0.0
 ## 1 moves freely; less while something holds the shadow. Set by a Collector each step.
 var drag: float = 1.0
+## What the wind adds to its way, in pixels a second. Set by a GreatWind each step.
+var wind: float = 0.0
 
 var _time_in_state: float = 0.0
 var _coyote: float = 0.0
@@ -42,6 +44,7 @@ var _unhurt: float = 0.0
 var _hit_done: bool = false
 var _step_phase: float = 0.0
 var _pushing: bool = false
+var _last_speed: float = 0.0
 var _was_on_floor: bool = true
 
 @onready var rig: SilhouetteRig = $Rig
@@ -63,6 +66,7 @@ func go(to: State) -> bool:
 
 ## Puts the hero somewhere, whole again.
 func revive(at: Vector2) -> void:
+	wind = 0.0
 	if state != State.FREE:
 		go(State.FREE)
 	global_position = at
@@ -135,7 +139,9 @@ func _physics_process(delta: float) -> void:
 		_:
 			_walk(axis, delta)
 	_fall(delta)
+	velocity.x += wind
 	move_and_slide()
+	velocity.x -= wind if not is_on_wall() else 0.0
 	_shove(axis)
 	_land()
 	_pose(delta)
@@ -216,6 +222,7 @@ func _shove(axis: float) -> void:
 func _land() -> void:
 	if is_on_floor() and not _was_on_floor:
 		sounded.emit(&"land")
+		rig.crouch = 0.75
 		dusted.emit(global_position, 12)
 		noise_made.emit(global_position, tuning.noise_land)
 	_was_on_floor = is_on_floor()
@@ -245,13 +252,15 @@ func _pose(delta: float) -> void:
 	var running := speed > tuning.sneak_speed * 1.3
 	rig.facing = facing
 	rig.stride = move_toward(rig.stride, clampf(speed / (tuning.run_speed if running else tuning.sneak_speed * 1.9), 0.0, 1.0), delta * 7.0)
-	rig.phase += delta * (speed / 21.0 if running else speed / 15.0)
-	rig.crouch = move_toward(rig.crouch, 0.35 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.0)
+	if is_on_floor():
+		rig.advance(delta * speed)
+	rig.crouch = move_toward(rig.crouch, 0.15 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.5)
 	rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, delta * 9.0)
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
 	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
 	rig.spin = TAU * _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
-	rig.lean = -0.35 if state == State.HURT else 0.42 if _pushing else 0.0
+	rig.lean = -0.35 if state == State.HURT else 0.42 if _pushing else clampf((velocity.x - _last_speed) * facing / 160.0, -0.16, 0.2)
+	_last_speed = lerpf(_last_speed, velocity.x, 1.0 - exp(-delta * 9.0))
 	if state == State.DEAD:
 		rig.fade = maxf(0.0, 1.0 - _time_in_state * 1.4)
 	else:

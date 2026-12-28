@@ -1,0 +1,239 @@
+{
+	"title": "The Buried City",
+	"traces": [
+		{
+			"id": "doors",
+			"title": "Behind every door",
+			"correct": 1,
+			"options": ["The houses were robbed", "They locked themselves in", "They had all moved away"],
+			"marks": [[150, 205], [330, 130], [330, 280], [560, 205]],
+			"clues": [[350, 205, "Hands, all pushing against the door"], [150, 205, "Bare feet, toes toward the street"], [590, 205, "The bar is on the inside"]],
+			"truth": "When the great wind came, the people of this city barred their doors from the inside. The wind doesn't knock. It takes your name.",
+			"gain": "Stay behind walls when the wind blows. It's still looking for names.",
+			"no": ["The bar is on the inside. Thieves come from outside.", "", "Nobody packed. Nobody ever came out again."]
+		},
+		{
+			"id": "queue",
+			"title": "The longest line",
+			"correct": 2,
+			"options": ["They were running from a fire", "They stood in line for bread", "They stood in line to sell their shadows"],
+			"marks": [[80, 205], [250, 205], [430, 205], [600, 205], [680, 120]],
+			"clues": [[110, 205, "Before the table: deep, heavy steps"], [500, 205, "After it: hardly any weight at all"], [680, 110, "A long robe, seated"]],
+			"truth": "The first merchant sat here. He promised that the wind can't find you if you have no shadow. So they stood in line, the whole city, and sold them.",
+			"gain": "This is where the Husks come from. The whole city is still here, asleep.",
+			"no": ["Nobody runs in a line this straight.", "Bread doesn't make your footsteps lighter.", ""]
+		},
+		{
+			"id": "name",
+			"title": "Something written, over and over",
+			"correct": 2,
+			"options": ["He was counting the days", "He was drawing a map of the city", "He was writing your name, so he wouldn't forget"],
+			"marks": [[190, 90], [190, 200], [190, 310], [560, 205]],
+			"clues": [[190, 90, "A word, clear and firm"], [190, 200, "The same word, shaking"], [190, 310, "The same word. It stops halfway"]],
+			"truth": "Eli wrote your name in the sand, again and again, so he wouldn't lose it. The last time, he couldn't finish it.",
+			"gain": "He's fighting to keep you. But he is running out of time.",
+			"no": ["Days are counted in lines. These are letters.", "There are no streets here. It's one word, three times.", ""]
+		},
+		{
+			"id": "shutter",
+			"title": "At the wind gate",
+			"correct": 1,
+			"options": ["He was trying to break it", "He held it open so others could get up", "He slept beside it"],
+			"marks": [[250, 180], [250, 235], [420, 205], [620, 150], [620, 260]],
+			"clues": [[260, 235, "Feet dug in, pushing hard"], [420, 205, "The handle, worn smooth by two hands"], [620, 205, "Other feet, going up. None of them his"]],
+			"truth": "The wind lifts whoever stands above an open shutter, but someone has to hold it. Eli held it, so the others could get up to the roofs.",
+			"gain": "The sand Eli will hold the shutter. Step into the wind, and let it carry you.",
+			"no": ["The wood isn't broken. It's worn smooth.", "", "You don't sleep standing up, with your heels dug in."]
+		},
+		{
+			"id": "gate",
+			"title": "The last run",
+			"correct": 2,
+			"options": ["He walked out with the caravan", "He turned around and fought the storm", "He ran from the storm and held the gate for the others"],
+			"marks": [[90, 260], [260, 150], [420, 250], [600, 205]],
+			"clues": [[230, 268, "Huge strides: he ran for his life"], [600, 262, "Then he stopped, and leaned on the gate"], [640, 100, "Many feet went through before him"]],
+			"truth": "The storm came down on the city, and everybody ran. Eli reached the gate first, and he held it open until the last one was through.",
+			"gain": "Run, and don't look back. The sand Eli is holding the gate for you.",
+			"no": ["These are the longest strides he ever left. Nobody walks like that.", "He never turned around until he reached the gate.", ""]
+		}
+	],
+	"cutscenes": {
+		"opening": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 900, "y": 60, "zoom": 0.75, "time": 0},
+			{"do": "card", "title": "Chapter Four", "name": "The Buried City", "on": true},
+			{"do": "say", "text": "In the well, you found a memory Eli had sold: the day he saved your life.", "time": 3.0},
+			{"do": "say", "text": "He doesn't remember it any more. You do.", "time": 3.0},
+			{"do": "card", "on": false},
+			{"do": "fade", "to": 0, "time": 3.0},
+			{"do": "drift", "x": 420, "y": 330, "zoom": 1.2, "time": 9.0},
+			{"do": "say", "text": "Under the desert lies a city that no map remembers.", "time": 3.0},
+			{"do": "say", "text": "No birds. No voices. Only the wind, going from door to door.", "time": 3.4},
+			{"do": "drift", "x": 420, "y": 390, "zoom": 1.45, "time": 3.0},
+			{"do": "say", "text": "It's so quiet. Where did everyone go?", "mood": "afraid", "time": 2.4, "who": "hero"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"wind": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 2060, "y": 300, "zoom": 0.85, "time": 2.0},
+			{"do": "say", "text": "The great wind still walks these streets.", "time": 2.6},
+			{"do": "say", "text": "When it blows, get behind a wall. When it rests, run.", "time": 3.0},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"sleepers": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 4900, "y": 380, "zoom": 1.3, "time": 2.0},
+			{"do": "say", "text": "They're all still here. An entire city of Husks.", "time": 3.0},
+			{"do": "say", "text": "Don't wake them.", "time": 1.8},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_doors_right": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 940, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "They barred their doors and waited for the wind to pass.", "time": 3.0},
+			{"do": "say", "text": "It never did.", "time": 1.8},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_doors_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 940, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "If they left, then who barred the doors from the inside?", "time": 3.0},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_queue_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 3960, "facing": 1},
+			{"do": "camera", "x": 4000, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "other", "x": 4090, "facing": -1},
+			{"do": "say", "text": "No shadow, no name. No name, and the wind can't find you. Who's next?", "time": 3.4, "who": "merchant"},
+			{"do": "say", "text": "One by one, they stepped up. And one by one, they were safe. And nobody at all.", "time": 4.4},
+			{"do": "say", "text": "The Husks... They were all just trying to survive.", "mood": "sad", "time": 2.4, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_queue_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 4000, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "They were waiting for something. Something that made them lighter.", "time": 3.2},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_name_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 6260, "facing": 1},
+			{"do": "camera", "x": 6300, "y": 100, "zoom": 1.6, "time": 1.3},
+			{"do": "ghost_pose", "pose": "kneel"},
+			{"do": "say", "text": "I have a brother. I have a brother, and his name is... his name is...", "mood": "afraid", "time": 4.0, "who": "kerem"},
+			{"do": "wait", "time": 0.6},
+			{"do": "say", "text": "He wrote it until his fingers bled. And then he looked at it, and couldn't read it.", "time": 4.4},
+			{"do": "say", "text": "It's all right, Eli. I'll remember for both of us.", "mood": "tender", "time": 2.4, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_name_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 6300, "y": 100, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "It's one word. Always the same word.", "time": 2.4},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_shutter_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 8900, "facing": 1},
+			{"do": "camera", "x": 8940, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Go! I've got it! Go on, up, all of you!", "mood": "stern", "time": 2.4, "who": "kerem"},
+			{"do": "say", "text": "He didn't know their names. He'd almost lost his own. He helped them anyway.", "time": 4.0},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_shutter_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 8940, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Somebody stood here for a long time. What for?", "time": 2.6},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_gate_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 10760, "facing": 1},
+			{"do": "camera", "x": 10800, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Run! Don't look back! I'll hold the gate!", "mood": "afraid", "time": 2.4, "who": "kerem"},
+			{"do": "say", "text": "Then hold it for me, too!", "mood": "stern", "time": 2.4, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_gate_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 10800, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Whatever he did here, he did it in a hurry.", "time": 2.6},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"chase": [
+			{"do": "bars", "on": true},
+			{"do": "cue", "name": "storm"},
+			{"do": "camera", "x": 10900, "y": 240, "zoom": 0.72, "time": 1.6},
+			{"do": "say", "text": "The wind has learned your name.", "time": 2.4},
+			{"do": "cue", "name": "roar"},
+			{"do": "say", "text": "Run.", "time": 1.2},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.5}
+		],
+		"ending": [
+			{"do": "bars", "on": true},
+			{"do": "cue", "name": "shut"},
+			{"do": "wait", "time": 1.2},
+			{"do": "walk", "who": "player", "to": 16560, "slow": true},
+			{"do": "say", "text": "Behind you, the storm beat against the gate, and then it was still.", "time": 3.4},
+			{"do": "cue", "name": "scarf"},
+			{"do": "camera", "x": 16640, "y": 290, "zoom": 1.7, "time": 2.4},
+			{"do": "wait", "time": 1.6},
+			{"do": "say", "text": "The wind had left one thing behind. A scrap of red cloth.", "time": 3.2},
+			{"do": "say", "text": "His scarf... He took off his scarf.", "mood": "sad", "time": 2.4, "who": "hero"},
+			{"do": "say", "text": "Eli no longer remembers who gave it to him.", "time": 3.0},
+			{"do": "camera", "x": 17500, "y": 120, "zoom": 0.72, "time": 4.2},
+			{"do": "say", "text": "And there, at the end of the road, stood a palace made of mirrors.", "time": 3.6},
+			{"do": "say", "text": "Then I'll go in there and remind you.", "mood": "stern", "time": 2.4, "who": "hero"},
+			{"do": "fade", "to": 1, "time": 2.8}
+		]
+	},
+	"hints": {
+		"doors": "Glowing tracks can be read.",
+		"gust": "Hide behind a wall while the wind blows. Run when it stops.",
+		"sleepers": "Go slowly. They can hear you.",
+		"fight": "It won't fall in the dark. Lure it into the light.",
+		"shutter": "Strike the shutter with your staff. The wind will lift you.",
+		"timed": "This shutter closes again. Be quick.",
+		"shutter_right": "Eli's sand figure is holding the shutter. Step into the wind.",
+		"shutter_lie": "The sand figure isn't holding the shutter. Read the trace again.",
+		"slab": "Dry crust won't hold you for long.",
+		"light": "",
+		"bridge": "",
+		"lie": ""
+	},
+	"goals": [
+		{"x": 200, "text": "Cross the buried city"},
+		{"x": 4300, "text": "The whole city sold its shadows. Don't wake them"},
+		{"x": 6500, "text": "Eli is forgetting your name. Hurry"},
+		{"x": 10900, "text": "Outrun the storm"}
+	]
+}

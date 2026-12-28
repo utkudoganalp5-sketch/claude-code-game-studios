@@ -27,6 +27,11 @@ func _draw() -> void:
 		"storm": _storm()
 		"fall": _fall()
 		"climb": _climb()
+		"doors": _doors()
+		"queue": _queue()
+		"name": _name()
+		"shutter": _shutter()
+		"gate": _gate()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -288,3 +293,76 @@ func _climb() -> void:
 	_press(_oval(Vector2(80, 330), Vector2(44, 26), 0.2), 0.55) # where the small one had lain
 	for i: int in 3:
 		_hand(Vector2(672, 95 + i * 100), 1.0 if i % 2 else -1.0)
+
+
+func _doors() -> void:
+	draw_rect(Rect2(420, 40, 190, 330), Color("5b3f36")) # a door, fallen on its face
+	for x: float in [458.0, 496.0, 534.0, 572.0]:
+		draw_line(Vector2(x, 40), Vector2(x, 370), Color("3a2630"), 4.0)
+	draw_rect(Rect2(576, 20, 30, 372), Color("8a6a4c")) # and its bar, on this side
+	draw_rect(Rect2(576, 20, 6, 372), Color("c49a6c"))
+	for i: int in 3:
+		for side: float in [-1.0, 1.0]:
+			_hand(Vector2(350 + (i % 2) * 24, 100 + i * 105 + side * 24), side)
+			_foot(Vector2(170 - (i % 2) * 50, 100 + i * 105 + side * 18), 0.0, side, 0.9, 0.95)
+
+
+func _queue() -> void:
+	for y: float in [150.0, 260.0]:
+		_steps(Vector2(30, y), Vector2(370, y), 6, 12.0, 0.9, 1.0)
+		_steps(Vector2(420, y), Vector2(740, y), 5, 12.0, 0.9, 0.22) # the same feet, weighing nothing
+	_press(PackedVector2Array([Vector2(378, 60), Vector2(410, 60), Vector2(410, 345), Vector2(378, 345)]), 0.8) # a table's foot
+	_press(_oval(Vector2(680, 88), Vector2(62, 26)), 0.85) # somebody seated, in a long robe
+	_press(_oval(Vector2(620, 66), Vector2(16, 34), 0.5), 0.6)
+
+
+## A word nobody else can read, three times; the last one breaks off.
+func _name() -> void:
+	for row: int in 3:
+		var at := Vector2(75, 90 + row * 110)
+		var shake := row * 3.2
+		var strokes: Array[PackedVector2Array] = [
+			[Vector2(0, 26), Vector2(6, -26), Vector2(30, 20), Vector2(38, -28)], [Vector2(62, -24), Vector2(58, 24), Vector2(92, 26)],
+			[Vector2(112, 26), Vector2(130, -28), Vector2(150, 26)], [Vector2(118, 6), Vector2(144, 6)],
+			[Vector2(172, -26), Vector2(172, 26)], [Vector2(172, -24), Vector2(204, -14), Vector2(174, 2), Vector2(208, 27)],
+		]
+		for i: int in strokes.size() - (3 if row == 2 else 0):
+			var line := PackedVector2Array()
+			for k: int in strokes[i].size():
+				line.append(at + strokes[i][k] + Vector2(sin(k * 5.0 + row * 3.0 + i), cos(k * 7.0 + i * 2.0)) * shake)
+			_groove(line, 9.0 - row, 0.95 - row * 0.2)
+	_groove([Vector2(190, 312), Vector2(214, 322), Vector2(262, 366)], 6.0, 0.4) # where the finger slid away
+	for side: float in [-1.0, 1.0]: # he knelt here a long time
+		_press(_oval(Vector2(560, 205 + side * 28), Vector2(56, 21), side * 0.07), 0.95)
+		_press(_oval(Vector2(652, 205 + side * 26), Vector2(20, 12)), 0.6)
+	_hand(Vector2(446, 268), 1.0)
+
+
+func _shutter() -> void:
+	for side: float in [-1.0, 1.0]: # heels dug in, sand thrown up behind them
+		_foot(Vector2(260, 205 + side * 30), 0.0, side, 1.0, 1.0)
+		_press(_oval(Vector2(208, 205 + side * 30), Vector2(26, 17)), 0.95)
+		_groove([Vector2(192, 205 + side * 30), Vector2(96, 205 + side * 40)], 8.0, 0.35)
+	draw_arc(Vector2(420, 205), 78, 0, TAU, 40, Color("6a4a3a"), 15.0) # the wheel, lying where it fell
+	draw_arc(Vector2(420, 205), 74, 0, TAU, 40, Color("a87c52"), 3.0)
+	for i: int in 4:
+		draw_line(Vector2(420, 205), Vector2(420, 205) + Vector2.from_angle(0.4 + i * PI * 0.5) * 74.0, Color("6a4a3a"), 10.0)
+	for angle: float in [2.7, 3.6]: # worn bright by two hands
+		draw_arc(Vector2(420, 205), 78, angle - 0.17, angle + 0.17, 8, Color("f3cf95"), 15.0)
+	for row: int in 3:
+		_steps(Vector2(545, 100 + row * 100), Vector2(735, 60 + row * 100), 4, 9.0, [0.8, 0.55, 0.95][row], 0.7)
+
+
+func _gate() -> void:
+	for i: int in 3: # many feet, all through before him
+		_steps(Vector2(450, 70 + i * 22), Vector2(745, 74 + i * 24), 5, 9.0, [0.6, 0.85, 0.7][i], 0.35)
+	for i: int in 4: # and his: four strides across half the picture, toes deep
+		var side := -1.0 if i % 2 else 1.0
+		var at := Vector2(60 + i * 125, 268 + side * 20)
+		_foot(at, 0.0, side, 0.95, 0.9)
+		_press(_oval(at + Vector2(22, 0), Vector2(15, 14)), 1.0)
+		_groove([at + Vector2(-40, 0), at + Vector2(-88, side * 5)], 6.0, 0.3)
+	for side: float in [-1.0, 1.0]: # then he stood, back against the stone
+		_foot(Vector2(600, 262 + side * 24), PI, side, 0.95, 1.0)
+	draw_rect(Rect2(636, 170, 40, 200), Color("4a3b48"))
+	draw_rect(Rect2(636, 170, 6, 200), Color("8d7a7c"))

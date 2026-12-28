@@ -6,48 +6,72 @@
 			"title": "Wheel tracks",
 			"correct": 0,
 			"options": ["He was worn out, and they put him on the cart", "He jumped off the cart and ran", "He pushed the cart from behind"],
-			"marks": [[110, 262], [250, 250], [385, 232], [480, 205], [610, 120], [610, 300]]
+			"marks": [[110, 262], [250, 250], [385, 232], [480, 205], [610, 120], [610, 300]],
+			"clues": [[395, 230, "Knees: he fell"], [486, 206, "Big feet came to him"], [640, 200, "After that, only the wheels"]],
+			"truth": "Eli hadn't slept for three days, and he collapsed. The caravan put him on a cart, like cargo.",
+			"gain": "Follow the wheels, not the footprints. Eli is on the cart.",
+			"no": ["", "There are no tracks leading away from the cart.", "Someone pushing would leave tracks behind the wheels, all the way."]
 		},
 		{
 			"id": "ledge",
 			"title": "Tracks at the cliff",
 			"correct": 1,
 			"options": ["He ran and jumped", "He held the ropes and crawled", "He hid under the cart"],
-			"marks": [[130, 165], [130, 245], [330, 165], [330, 245], [540, 165], [540, 245]]
+			"marks": [[130, 165], [130, 245], [330, 165], [330, 245], [540, 165], [540, 245]],
+			"clues": [[200, 205, "Hands, then knees, again and again"], [380, 70, "Ropes, pulled tight"]],
+			"truth": "The wind here can throw a man into the gorge. Eli crawled across, holding on to the ropes.",
+			"gain": "The sand remembers his bridge. It holds only where light falls.",
+			"no": ["Hands and knees. Nobody jumps from their knees.", "", "The wheels are long gone. Only the ropes are here."]
 		},
 		{
 			"id": "scales",
 			"title": "Where the scales stood",
 			"correct": 2,
 			"options": ["He knocked the scales over and ran", "He hid behind the scales", "He stood on the scales, and his shadow was weighed"],
-			"marks": [[230, 205], [195, 205], [530, 205], [380, 120], [530, 130], [380, 320]]
+			"marks": [[230, 205], [195, 205], [530, 205], [380, 120], [530, 130], [380, 320]],
+			"clues": [[212, 205, "Two feet, pressed deep into the pan"], [545, 205, "The other pan stayed light"], [540, 65, "The merchant leaned in to read it"]],
+			"truth": "This is the price. The merchant put Eli on the scales and weighed his shadow. A shadow holds everything you remember.",
+			"gain": "Eli paid with his memories. Every day he forgets more of you.",
+			"no": ["The pans left clean, round marks. Nobody knocked them over.", "He is standing in the pan, not behind it.", ""]
 		},
 		{
 			"id": "decoy",
 			"title": "Tracks inside the light",
 			"correct": 0,
 			"options": ["He stood in the light and waited", "He ran into the dark", "He fought the Collector"],
-			"marks": [[380, 180], [380, 228], [180, 90], [200, 310], [590, 110], [600, 290]]
+			"marks": [[380, 180], [380, 228], [180, 90], [200, 310], [590, 110], [600, 290]],
+			"clues": [[385, 205, "He stood in the brightest spot"], [385, 55, "The Collector circled him, and never came closer"]],
+			"truth": "A Collector hunts shadows. Eli has none left, so it only circled him, puzzled. He used that to let others escape.",
+			"gain": "Put the sand Eli in the light, and the Collector will stare at him instead of you.",
+			"no": ["", "The tracks stand still, right in the middle of the light.", "The robe never came close enough to touch him."]
 		},
 		{
 			"id": "mouth",
 			"title": "Tracks at the well's mouth",
 			"correct": 1,
 			"options": ["Someone pushed him", "He climbed down by himself", "He drew water from the well"],
-			"marks": [[262, 170], [262, 232], [395, 205], [500, 215], [640, 225], [180, 205]]
+			"marks": [[262, 170], [262, 232], [395, 205], [500, 215], [640, 225], [180, 205]],
+			"clues": [[240, 218, "Calm, even steps"], [500, 205, "He knelt at the rim"], [590, 120, "A red thread, tied on purpose"]],
+			"truth": "Eli heard a voice calling from the well, and climbed down on his own. He tied a red thread so you could find him.",
+			"gain": "He left that thread for you. Some part of him still knows you're coming.",
+			"no": ["His steps are calm right up to the edge, and there is only one pair.", "", "There is no bucket, and the rope goes down. It never came back up."]
 		}
 	],
 	"cutscenes": {
 		"opening": [
 			{"do": "bars", "on": true},
 			{"do": "camera", "x": 900, "y": 150, "zoom": 0.8, "time": 0},
+			{"do": "card", "title": "Chapter Two", "name": "The Caravan Road", "on": true},
+			{"do": "say", "text": "Eli sold his shadow to pay for your medicine.", "time": 3.0},
+			{"do": "say", "text": "Now the Shadow Caravan is taking him east, and with every mile he remembers less.", "time": 3.0},
+			{"do": "card", "on": false},
 			{"do": "fade", "to": 0, "time": 3.0},
 			{"do": "drift", "x": 300, "y": 330, "zoom": 1.2, "time": 9.0},
 			{"do": "say", "text": "The caravan travels by night.", "time": 2.4},
 			{"do": "say", "text": "Because at night, nobody looks down to see what's missing.", "time": 3.6},
 			{"do": "wait", "time": 0.6},
 			{"do": "drift", "x": 420, "y": 390, "zoom": 1.4, "time": 3.0},
-			{"do": "say", "text": "Hold on, Eli. I'm coming.", "mood": "stern", "time": 2.2, "who": "hero"},
+			{"do": "say", "text": "Hold on, Eli. I'm coming for you.", "mood": "stern", "time": 2.2, "who": "hero"},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
 		],
@@ -77,7 +101,7 @@
 			{"do": "cue", "name": "weigher"},
 			{"do": "drift", "x": 13660, "y": 380, "zoom": 1.35, "time": 4.6},
 			{"do": "wait", "time": 1.2},
-			{"do": "say", "text": "Ahh... another shadow. Heavy. So very heavy.", "time": 3.0, "who": "weigher"},
+			{"do": "say", "text": "Another shadow... Oh, this one is heavy. So very heavy.", "time": 3.0, "who": "weigher"},
 			{"do": "say", "text": "Your brother's weighed no more than a feather.", "time": 2.6, "who": "weigher"},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
@@ -101,18 +125,18 @@
 			{"do": "walk", "who": "player", "to": 15130, "slow": true},
 			{"do": "camera", "x": 15420, "y": 270, "zoom": 0.9, "time": 3.4},
 			{"do": "cue", "name": "caravan"},
-			{"do": "say", "text": "Eli!", "time": 1.4, "who": "hero"},
+			{"do": "say", "text": "Eli! Up here! It's me!", "mood": "afraid", "time": 1.4, "who": "hero"},
 			{"do": "wait", "time": 1.0},
 			{"do": "drift", "x": 15700, "y": 300, "zoom": 1.6, "time": 3.6},
 			{"do": "cue", "name": "turn"},
 			{"do": "say", "text": "Eli turned his head.", "time": 1.8},
-			{"do": "say", "text": "He looked toward the sound. Not at you.", "time": 2.8},
+			{"do": "say", "text": "He looked right at you. And he didn't know who you were.", "time": 3.2},
 			{"do": "wait", "time": 0.6},
 			{"do": "camera", "x": 15190, "y": 310, "zoom": 1.7, "time": 2.8},
 			{"do": "cue", "name": "whisper"},
-			{"do": "say", "text": "I'm here... I'm down here...", "time": 2.6, "who": "whisper"},
+			{"do": "say", "text": "I'm here, brother. I'm down here. Come and find me.", "time": 2.6, "who": "whisper"},
 			{"do": "wait", "time": 0.5},
-			{"do": "say", "text": "The voice at the bottom of the well... was Eli's.", "time": 3.2},
+			{"do": "say", "text": "And from the bottom of the well... came Eli's voice.", "time": 3.2},
 			{"do": "fade", "to": 1, "time": 2.8}
 		],
 		"memory_trail_right": [
@@ -124,6 +148,7 @@
 			{"do": "say", "text": "He fell to his knees. He hadn't slept in three days.", "time": 3.2},
 			{"do": "drift", "x": 1000, "y": 380, "zoom": 1.3, "time": 3.0},
 			{"do": "say", "text": "They lifted him onto the cart. Goods must arrive undamaged.", "time": 3.4},
+			{"do": "say", "text": "They carried him off like a sack of grain.", "mood": "stern", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -146,12 +171,14 @@
 			{"do": "other", "x": 6410, "facing": -1},
 			{"do": "camera", "x": 6365, "y": 400, "zoom": 1.6, "time": 1.4},
 			{"do": "say", "text": "One shadow. One bottle. A fair trade.", "time": 2.8, "who": "merchant"},
-			{"do": "say", "text": "When my brother gets better, he'll come and find me.", "mood": "tender", "time": 2.4, "who": "kerem"},
+			{"do": "say", "text": "It doesn't matter. When my brother gets better, he'll come and find me.", "mood": "tender", "time": 2.4, "who": "kerem"},
 			{"do": "drift", "x": 6375, "y": 420, "zoom": 2.0, "time": 5.0},
-			{"do": "say", "text": "Oh, he will. I'm sure he'll find you.", "time": 2.0, "who": "merchant"},
-			{"do": "say", "text": "But you... you won't know who he is.", "mood": "stern", "time": 2.4, "who": "merchant"},
+			{"do": "say", "text": "Oh, I'm sure he will. He'll look everywhere for you.", "time": 2.0, "who": "merchant"},
+			{"do": "say", "text": "But when he finds you, boy... you won't know who he is.", "mood": "stern", "time": 2.4, "who": "merchant"},
 			{"do": "wait", "time": 0.5},
 			{"do": "say", "text": "Eli laughed. He thought it was a joke.", "time": 2.6},
+			{"do": "say", "text": "But a shadow holds everything you remember. Sell it, and it all goes, piece by piece.", "time": 4.0},
+			{"do": "say", "text": "He's forgetting me. I have to hurry!", "mood": "afraid", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -178,6 +205,7 @@
 			{"do": "drift", "x": 15130, "y": 335, "zoom": 2.0, "time": 4.0},
 			{"do": "say", "text": "He heard someone calling from below.", "time": 2.4},
 			{"do": "say", "text": "And the voice he heard... was yours.", "time": 2.0},
+			{"do": "say", "text": "But I never called him. So who did?", "mood": "afraid", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -195,5 +223,24 @@
 			{"do": "camera_follow", "time": 0.9}
 		]
 	},
-	"hints": {"trail": "Glowing tracks can be read.", "mirror": "Strike a mirror with your staff to turn the light.", "bridge": "Sand only carries you in the light.", "lie": "This bridge is lying. Read the trace again.", "collector": "Stay out of the light while it faces you. Pass when it turns away.", "pull": "It's pulling your shadow. Run for the dark!", "lock": "A sun-sealed gate stays open while light touches it.", "chain": "Light can leap from mirror to mirror.", "fight": "It won't fall in the dark. Turn the light on it.", "decoy": "If Eli's sand figure stands in the light, the Collector watches him instead.", "decoy_lie": "The sand figure hid in the dark. Read the trace again.", "slab": "Dry crust won't hold you for long.", "weigher": "Turn the mirrors. Strike when the Weigher steps into the light."}
+	"hints": {
+		"trail": "Glowing tracks can be read.",
+		"mirror": "Strike a mirror with your staff to turn the light.",
+		"bridge": "Sand only carries you in the light.",
+		"lie": "This bridge is lying. Read the trace again.",
+		"collector": "Stay out of the light while it faces you. Pass when it turns away.",
+		"pull": "It's pulling your shadow. Run for the dark!",
+		"lock": "A sun-sealed gate stays open while light touches it.",
+		"chain": "Light can leap from mirror to mirror.",
+		"fight": "It won't fall in the dark. Turn the light on it.",
+		"decoy": "If Eli's sand figure stands in the light, the Collector watches him instead.",
+		"decoy_lie": "The sand figure hid in the dark. Read the trace again.",
+		"slab": "Dry crust won't hold you for long.",
+		"weigher": "Turn the mirrors. Strike when the Weigher steps into the light."
+	},
+	"goals": [
+		{"x": 200, "text": "Follow the caravan's wheels"},
+		{"x": 5600, "text": "Find out what Eli was paid for"},
+		{"x": 8000, "text": "Eli is losing his memories. Reach him before he forgets you"}
+	]
 }

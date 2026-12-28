@@ -18,16 +18,19 @@ def tone(pitch, speed=1.0, extra=''):
 
 
 ROOM = 'aecho=0.95:0.25:31|67:0.07|0.04'   # a hint of space, so nobody sounds shut in a booth
-SPEAKER = { # the voices are left as they are, apart from a child's size and the two that are not human
+# What a voice booth would do: body, a clear top, soft s sounds, and quiet words brought up to the loud ones.
+BOOTH = 'highpass=f=75,equalizer=f=170:t=q:w=0.9:g=2.2,equalizer=f=400:t=q:w=1.1:g=-1.8,equalizer=f=3000:t=q:w=1.0:g=2.6,deesser=i=0.35,acompressor=threshold=0.09:ratio=3:attack=8:release=140:makeup=1.8'
+SPEAKER = { # the voices are left at their own pitch, apart from the two that are not human
     'narrator': 'atempo=0.93,' + ROOM,
-    'hero': ROOM,
-    'kerem': tone(1.13) + ',' + ROOM,
-    'merchant': tone(0.97) + ',' + ROOM,
+    'hero': BOOTH + ',' + ROOM,
+    'kerem': BOOTH + ',' + ROOM,
+    'merchant': tone(0.96) + ',' + BOOTH + ',' + ROOM,
     'weigher': tone(0.8, 0.94, 'bass=g=4:f=110,aecho=0.9:0.4:70|150:0.2|0.12'),
     'echo': tone(1.08, 0.94, 'chorus=0.7:0.6:38|55:0.3|0.25:0.3|0.25:2|2.4,aecho=0.9:0.5:210|420:0.26|0.15'),
-    'whisper': tone(1.12, 0.92, 'highpass=f=220,aecho=0.85:0.6:180|390|700:0.28|0.2|0.13'),
+    'whisper': tone(1.04, 0.92, 'highpass=f=220,aecho=0.85:0.6:180|390|700:0.28|0.2|0.13'),
 }
-LOUD = 0.125  # the level of every line where it is spoken
+LOUD = {'narrator': 0.125}  # the level of every line where it is spoken
+CLOSE = 0.145  # people in the scene stand a little nearer than the narrator
 for key, (who, text, _scene) in LINES.items():
     d, r = sf.read(RAW / f'{key}.wav')
     w = r // 100
@@ -40,7 +43,7 @@ for key, (who, text, _scene) in LINES.items():
         sf.write(f'{t}/a.wav', np.concatenate([d, np.zeros(int(0.35 * r))]), r)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{t}/a.wav', '-af', SPEAKER[who] + ',highpass=f=70', '-ar', str(R), '-ac', '1', f'{t}/b.wav'], check=True)
         d, r = sf.read(f'{t}/b.wav')
-    e = np.sqrt((d[:len(d) // 441 * 441].reshape(-1, 441) ** 2).mean(1)); d *= LOUD / np.sqrt((e[e > e.max() * .12] ** 2).mean())
+    e = np.sqrt((d[:len(d) // 441 * 441].reshape(-1, 441) ** 2).mean(1)); d *= LOUD.get(who, CLOSE) / np.sqrt((e[e > e.max() * .12] ** 2).mean())
     d = np.where(np.abs(d) > .6, np.sign(d) * (.6 + .3 * np.tanh((np.abs(d) - .6) / .3)), d)
     d[-int(0.12 * r):] *= np.linspace(1, 0, int(0.12 * r))
     with sf.SoundFile(OUT / f'{key}.ogg', 'w', r, 1, format='OGG', subtype='VORBIS') as f:

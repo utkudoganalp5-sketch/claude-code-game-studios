@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://src/ui/trace_reader.tscn" id="e7"]
 [ext_resource type="Script" path="res://src/ui/close_up.gd" id="e10"]
 [ext_resource type="Shader" path="res://assets/shaders/close_up.gdshader" id="e11"]
+[ext_resource type="Script" path="res://src/ui/journal.gd" id="e12"]
+[ext_resource type="Texture2D" path="res://assets/art/land/noise.png" id="e13"]
 
 [sub_resource type="ShaderMaterial" id="s9"]
 shader = ExtResource("e11")
@@ -62,9 +64,6 @@ Label/colors/font_shadow_color = Color(0.05, 0.02, 0.08, 0.9)
 Label/constants/shadow_offset_y = 2
 Label/constants/shadow_outline_size = 8
 
-[sub_resource type="ShaderMaterial" id="s5"]
-shader = ExtResource("e1")
-
 [sub_resource type="ShaderMaterial" id="s6"]
 shader = ExtResource("e1")
 shader_parameter/tint = Color(0.75, 0.1, 0.06, 0.9)
@@ -72,6 +71,7 @@ shader_parameter/from = 0.3
 
 [sub_resource type="ShaderMaterial" id="s7"]
 shader = ExtResource("e8")
+shader_parameter/noise = ExtResource("e13")
 
 [sub_resource type="ShaderMaterial" id="s8"]
 shader = ExtResource("e9")
@@ -116,15 +116,6 @@ unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0)
 mouse_filter = 2
 material = SubResource("s8")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Vignette" type="ColorRect" parent="Screen/Hud"]
-mouse_filter = 2
-material = SubResource("s5")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -189,6 +180,47 @@ anchor_right = 1.0
 offset_top = 92.0
 offset_bottom = 130.0
 theme_override_font_sizes/font_size = 26
+
+[node name="Goal" type="Label" parent="Screen/Hud"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+offset_left = 32.0
+offset_top = 26.0
+offset_right = 900.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.74, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 23
+
+[node name="Card" type="Control" parent="Screen/Hud"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardTitle" type="Label" parent="Screen/Hud/Card"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -100.0
+offset_bottom = -60.0
+theme_override_colors/font_color = Color(0.86, 0.74, 0.58, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="CardName" type="Label" parent="Screen/Hud/Card"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -62.0
+offset_bottom = 20.0
+theme_override_font_sizes/font_size = 60
 
 [node name="Touch" type="Control" parent="Screen"]
 unique_name_in_owner = true
@@ -301,9 +333,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -308.0
+offset_left = -466.0
 offset_top = 184.0
-offset_right = -8.0
+offset_right = -158.0
 offset_bottom = 248.0
 
 [node name="Chapter3" type="Button" parent="Screen/Title"]
@@ -314,9 +346,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 8.0
+offset_left = -150.0
 offset_top = 184.0
-offset_right = 308.0
+offset_right = 158.0
+offset_bottom = 248.0
+
+[node name="Chapter4" type="Button" parent="Screen/Title"]
+unique_name_in_owner = true
+text = "4: The Buried City"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 166.0
+offset_top = 184.0
+offset_right = 474.0
 offset_bottom = 248.0
 
 [node name="SoundTest" type="Button" parent="Screen/Title"]
@@ -360,9 +405,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
+offset_left = -580.0
 offset_top = -190.0
-offset_right = 300.0
+offset_right = -240.0
 offset_bottom = -120.0
 
 [node name="Resume" type="Button" parent="Screen/Pause"]
@@ -373,9 +418,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -560.0
 offset_top = -90.0
-offset_right = 150.0
+offset_right = -260.0
 offset_bottom = -26.0
 
 [node name="Sound" type="Button" parent="Screen/Pause"]
@@ -386,9 +431,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -560.0
 offset_top = -10.0
-offset_right = 150.0
+offset_right = -260.0
 offset_bottom = 54.0
 
 [node name="ToTitle" type="Button" parent="Screen/Pause"]
@@ -399,10 +444,29 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
+offset_left = -560.0
 offset_top = 70.0
-offset_right = 150.0
+offset_right = -260.0
 offset_bottom = 134.0
+
+[node name="Journal" type="ScrollContainer" parent="Screen/Pause"]
+unique_name_in_owner = true
+script = ExtResource("e12")
+horizontal_scroll_mode = 0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -280.0
+offset_right = 590.0
+offset_bottom = 300.0
+
+[node name="JournalList" type="VBoxContainer" parent="Screen/Pause/Journal"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="End" type="Control" parent="Screen"]
 unique_name_in_owner = true
@@ -448,9 +512,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -500.0
-offset_top = -50.0
+offset_top = -78.0
 offset_right = 500.0
-offset_bottom = 0.0
+offset_bottom = 10.0
 
 [node name="Again" type="Button" parent="Screen/End"]
 unique_name_in_owner = true

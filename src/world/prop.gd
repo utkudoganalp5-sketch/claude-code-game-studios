@@ -3,7 +3,7 @@ class_name WorldProp
 extends Node2D
 ## One piece of scenery, drawn as a silhouette. It never collides.
 
-enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN, HOUSE, RUIN, CITY }
+enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN, HOUSE, RUIN, CITY, PALACE, SCREEN }
 
 @export var kind: Kind = Kind.TENT:
 	set(value):
@@ -11,11 +11,41 @@ enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BON
 		queue_redraw()
 @export var ink: Color = Color("120d1c")
 
+## Draws the bare shape instead of the painted picture. For tools/art/dump_props.gd.
+@export var raw: bool = false
+## How much of the air's colour lies over it, 0..1. Far things have more.
+@export var haze: float = -1.0
+
+const PICTURES := "res://assets/art/props/%s.png"
+const SWAYING: Array[Kind] = [Kind.PALM, Kind.GRASS, Kind.BANNER]
+## What stands behind the play and is dimmed by the air.
+const FAR: Array[Kind] = [Kind.PILLAR, Kind.BROKEN_PILLAR, Kind.ARCH, Kind.RIBS, Kind.WALL, Kind.HOUSE, Kind.RUIN, Kind.CITY, Kind.PALACE]
+
+static var _places: Dictionary = {}
+static var _still: ShaderMaterial
+static var _sway: ShaderMaterial
+
 var _clock: float = 0.0
+var _picture: Texture2D
+
+
+func _ready() -> void:
+	set_process(kind == Kind.SHELF)
+	if raw or kind == Kind.SHELF:
+		return
+	if _places.is_empty():
+		_places = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/props/index.json"))
+		_still = ShaderMaterial.new()
+		_still.shader = preload("res://assets/shaders/prop.gdshader")
+		_sway = _still.duplicate()
+		_sway.set_shader_parameter(&"sway", 1.0)
+	_picture = load(PICTURES % (Kind.keys()[kind] as String).to_lower())
+	material = _sway if kind in SWAYING else _still
+	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	if kind in [Kind.TENT, Kind.PALM, Kind.GRASS, Kind.BANNER, Kind.SHELF, Kind.LANTERN] and OnScreen.near(self):
+	if OnScreen.near(self):
 		_clock += delta
 		queue_redraw()
 
@@ -26,6 +56,11 @@ func _bar(a: Vector2, b: Vector2, wide: float, thin: float) -> void:
 
 
 func _draw() -> void:
+	if _picture:
+		var place: Array = _places[Kind.keys()[kind]]
+		var thick := haze if haze >= 0.0 else 0.34 if kind in FAR else 0.0
+		draw_texture_rect_region(_picture, Rect2(place[0], place[1], place[2], place[3]), Rect2(0, 0, _picture.get_width(), _picture.get_height() * 0.5), Color(thick, 1.0, 1.0))
+		return
 	var sway := sin(_clock * 1.6 + position.x) * 3.0
 	match kind:
 		Kind.TENT:
@@ -169,6 +204,18 @@ func _draw() -> void:
 			draw_colored_polygon(_arched(Vector2(0, 10), 74, 140), Color(1.0, 0.86, 0.6, 0.8))
 			for at: Vector2 in [Vector2(-215, -330), Vector2(235, -300), Vector2(-430, -170), Vector2(450, -190), Vector2(-620, -250), Vector2(650, -270)]:
 				draw_colored_polygon(_arched(at, 14, 26), Color(1.0, 0.76, 0.4, 0.75))
+		Kind.PALACE: # shards of mirror, grown round one dark door
+			for shard: Array in [[-520, 120, 260, -0.12], [-380, 150, 430, -0.05], [-230, 130, 600, 0.03], [-90, 170, 780, -0.02], [90, 150, 690, 0.04], [250, 150, 520, 0.02], [390, 130, 380, 0.1], [510, 110, 230, 0.16]]:
+				var foot := Vector2(shard[0], 10)
+				var tip := foot + Vector2(shard[2] * shard[3], -shard[2])
+				var half: float = shard[1] * 0.5
+				draw_colored_polygon([foot + Vector2(-half, 0), tip + Vector2(-half * 0.8, 60), tip, tip + Vector2(half * 0.7, 110), foot + Vector2(half, 0)], ink)
+				draw_colored_polygon([tip + Vector2(2, 14), tip + Vector2(half * 0.6, 116), foot + Vector2(half * 0.8, -30), foot + Vector2(half * 0.25, -30)], Color(0.62, 0.8, 0.86, 0.5))
+			draw_colored_polygon(_arched(Vector2(0, 10), 150, 230), Color("07050b"))
+			draw_colored_polygon(_arched(Vector2(0, 10), 30, 170), Color(0.8, 0.95, 1.0, 0.9))
+		Kind.SCREEN: # a standing piece of a wall, high enough to hide behind
+			draw_colored_polygon([Vector2(-34, 8), Vector2(-30, -150), Vector2(-22, -188), Vector2(-4, -176), Vector2(8, -204), Vector2(26, -190), Vector2(31, -96), Vector2(38, 8)], ink)
+			draw_colored_polygon([Vector2(-78, 8), Vector2(-66, -22), Vector2(-30, -34), Vector2(40, -26), Vector2(86, 8)], ink)
 
 
 ## An opening with a round head; at is the middle of its foot.

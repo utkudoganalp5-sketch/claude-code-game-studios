@@ -2,8 +2,8 @@ class_name Main
 extends Node
 ## The game's root: title, chapters, trace reader, pause and the end card.
 
-const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn")]
-const NAMES: Array[String] = ["One", "Two", "Three"]
+const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn"), preload("res://src/chapters/chapter_4.tscn")]
+const NAMES: Array[String] = ["One", "Two", "Three", "Four"]
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
 	"If Eli saw you now, he wouldn't know you.", "Eli remembers a voice. He can't say whose.",
@@ -37,6 +37,7 @@ func _ready() -> void:
 	%NewGame.pressed.connect(start.bind(true))
 	%Chapter2.pressed.connect(start_chapter.bind(2))
 	%Chapter3.pressed.connect(start_chapter.bind(3))
+	%Chapter4.pressed.connect(start_chapter.bind(4))
 	%NextChapter.pressed.connect(_to_next)
 	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_pause_button.pressed.connect(_set_paused.bind(true))
 	_skip.pressed.connect(func() -> void: chapter.cutscenes.skip())
 	_reader.answered.connect(func(trace: TraceData, choice: int) -> void: chapter.answer(trace, choice))
+	_reader.believed.connect(func(trace: TraceData, choice: int) -> void: chapter.believe(trace, choice))
 	_reader.closed.connect(_show_play_ui.bind(true))
 	_reader.sweeping.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -13.0 if on else SoundBank.SILENT))
 	_show_title()
@@ -63,6 +65,7 @@ func _show_title() -> void:
 	_backdrop.mood = 0.0
 	_backdrop.night = 0.0
 	_backdrop.deep = 0.0
+	_backdrop.buried = 0.0
 	_sounds.set_loop(&"wind", -12.0)
 	_sounds.set_loop(&"music_calm", -12.0)
 
@@ -89,6 +92,8 @@ func start(fresh: bool) -> void:
 	chapter.cutscenes.speaker_wanted.connect(%CloseUp.show_line)
 	chapter.cutscenes.fade_wanted.connect(_hud.fade)
 	chapter.cutscenes.memory_wanted.connect(_hud.memory)
+	chapter.cutscenes.card_wanted.connect(_hud.card)
+	chapter.goal_changed.connect(_hud.goal)
 	_pause_button.visible = true
 	_touch.visible = true
 	if save.checkpoint > 0:
@@ -137,7 +142,7 @@ func _process(delta: float) -> void:
 	_sounds.set_loop(&"music_danger", -8.0 if hunted else SoundBank.SILENT)
 	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 else SoundBank.SILENT)
-	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night), delta)
+	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night).lerp(Color(0.9, 0.8, 0.66), chapter.buried), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -155,6 +160,7 @@ func _set_paused(on: bool) -> void:
 	_pause.visible = on
 	if on:
 		_touch.release()
+		(%Journal as Journal).fill(save, chapter.goal())
 
 
 func _toggle_sound() -> void:
@@ -165,7 +171,7 @@ func _toggle_sound() -> void:
 
 func _on_trace_wanted(trace: TraceData) -> void:
 	_show_play_ui(false)
-	_reader.open(trace)
+	_reader.open(trace, save, chapter.trace_ids())
 
 
 func _show_play_ui(on: bool) -> void:
@@ -194,7 +200,7 @@ func _on_finished(right: int, total: int) -> void:
 	_skip.visible = false
 	_pause_button.visible = false
 	_sounds.play(&"heart")
-	(%Memory as Label).text = MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]
+	(%Memory as Label).text = "You read %d of %d tracks right.\n%s" % [right, total, MEMORY[floori(float(right) / total * (MEMORY.size() - 1))]]
 	(%EndName as Label).text = "End of Chapter %s" % NAMES[save.chapter - 1]
 	_end.visible = true
 	var next := save.chapter < CHAPTERS.size()

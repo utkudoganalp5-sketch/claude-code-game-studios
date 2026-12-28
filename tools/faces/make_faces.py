@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 DATA = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / 'assets/faces'
 CUT = 4.2      # everything below is out of frame
-SIZE = 512
+SIZE = 768
 UNITS = 'targets/expression/units/caucasian/'
 # name: {target: amount}. The first ones are the mouth's; src/ui/face.gd mixes them.
 MORPHS = {
@@ -169,6 +169,12 @@ def build(who, mix, look):
     v = BASE.copy()
     for path, amount in mix.items(): v += amount * target('targets/' + path)
     body = triangles('body', BASE[:, 1] > CUT)
+    # larger, softer eyes: everything near an eye grows out from its middle, a little flatter inward
+    grown = np.zeros(len(v))
+    for x in 'lr':
+        middle = v[np.unique([c[0] for f in FACES[f'helper-{x}-eye'] for c in f])].mean(0)
+        near = np.exp(-(np.linalg.norm((v - middle) * [1, 1.15, .6], axis=1) / .3) ** 4); grown = np.maximum(grown, near)
+        v = v + (v - middle) * [1, 1, .55] * (look.get('eyes', .18) * near)[:, None]
     eye = BASE[np.unique([c[0] for f in FACES['helper-l-eye'] for c in f])]; eye_now = v[np.unique([c[0] for f in FACES['helper-l-eye'] for c in f])]
     e0, scale = eye_now.mean(0), np.ptp(eye_now, axis=0).max() / np.ptp(eye, axis=0).max()
     g = Glb()
@@ -178,20 +184,24 @@ def build(who, mix, look):
     place = bake(v, head, uv); ok = ~np.isnan(place[..., 0]); p = place[ok]
     noise = lambda s, k: sum(np.sin(p @ RNG.normal(0, s, 3) + RNG.uniform(0, 6)) for _ in range(k)) / k
     skin = np.array(look['skin']); c = np.tile(skin, (len(p), 1)); side = np.abs(p[:, 0]); q = np.stack([side, p[:, 1], p[:, 2]], 1)
-    c *= 1 + .05 * noise(14, 8)[:, None] + .035 * noise(60, 8)[:, None]
+    c *= 1 + .035 * noise(9, 8)[:, None] + .02 * noise(60, 8)[:, None]
     lips = np.unique([x for x in np.where(np.linalg.norm(target(UNITS[0:] + 'mouth-pursing.target'), axis=1) > .035)[0]])
     mouth = v[lips][v[lips][:, 2] > np.quantile(v[lips][:, 2], .5)].mean(0)
+    c *= 1 + .05 * smooth(p[:, 1], e0[1] - .1, e0[1] + .4)[:, None] - .1 * (smooth(e0[1] - .5 * scale - p[:, 1], 0, .5) * (p[:, 2] < mouth[2] - .1))[:, None]
     blush = np.exp(-((side - e0[0] * 1.25) ** 2 + (p[:, 1] - (e0[1] * .55 + mouth[1] * .45)) ** 2) / .035) * (p[:, 2] > e0[2] - .2)
     nose = np.exp(-(side ** 2 + (p[:, 1] - (e0[1] * .38 + mouth[1] * .62)) ** 2) / .02) * (p[:, 2] > e0[2])
-    c = c * (1 - .28 * (blush + nose)[:, None]) + np.array(look['blush']) * .28 * (blush + nose)[:, None]
+    c = c * (1 - .2 * (blush + nose)[:, None]) + np.array(look['blush']) * .2 * (blush + nose)[:, None]
     half = .21 * scale * look.get('mouth', 1.)
     lip = smooth(1 - np.sqrt((side / half) ** 2 + ((p[:, 1] - mouth[1] + .01) / (.083 * scale)) ** 2), -.02, .3) * (p[:, 2] > mouth[2] - .22)
-    c = c * (1 - .62 * lip[:, None]) + np.array(look['lips']) * .62 * lip[:, None]
+    c = c * (1 - .5 * lip[:, None]) + np.array(look['lips']) * .5 * lip[:, None]
+    cave = mouth + [0, -.03 * scale, -.3 * scale]; ids = np.unique(body[..., 0]); facing = normals(v, body[..., 0])[ids]
+    near = cKDTree(v[ids]).query(p)[1]; inside = (np.einsum('ij,ij->i', facing[near], cave - p) > .02) & (np.linalg.norm((p - cave) * [1, 1.2, .8], axis=1) < .42 * scale) & (p[:, 2] < mouth[2] - .1 * scale) & (p[:, 1] < mouth[1] + .17 * scale)
+    c[inside] *= .16
     lid = np.exp(-(((side - e0[0]) / .19) ** 2 + ((p[:, 1] - e0[1]) / .1) ** 2) ** 2 / (scale ** 4) * 1.) * (p[:, 2] > e0[2])
     c *= 1 - look.get('kohl', .45) * lid[:, None]
     k = np.linspace(-1, 1, 9); brow = np.stack([e0[0] + (.03 + .19 * k) * scale, e0[1] + (.235 - .05 * (k - .25) ** 2 - .02 * k) * scale, 0 * k], 1)
     d, t = line_distance(q * [1, 1, 0], brow); wide = look.get('brow', .034) * scale * (1.1 - .75 * t)
-    hair = (1 - smooth(d, wide * .45, wide * 1.25)) * (p[:, 2] > e0[2] - .1) * (.82 + .18 * np.sin(p[:, 0] * 160 + p[:, 1] * 90))
+    hair = (1 - smooth(d, wide * .45, wide * 1.25)) * (p[:, 2] > e0[2] - .1) * (.93 + .07 * np.sin(p[:, 0] * 160 + p[:, 1] * 90))
     c = c * (1 - .9 * hair[:, None]) + np.array(look['hair']) * .9 * hair[:, None]
     for x, y in look.get('dust', []): pass
     if look.get('freckles'):
@@ -206,7 +216,8 @@ def build(who, mix, look):
     fill = cKDTree(np.argwhere(ok)); empty = np.argwhere(~ok); img[~ok] = img[tuple(np.argwhere(ok)[fill.query(empty)[1]].T)]
     keys, inverse = np.unique(body.reshape(-1, 2), axis=0, return_inverse=True); tri = inverse.reshape(-1, 3)
     n = normals(v, body[..., 0])[keys[:, 0]]
-    M = {k: sum(a * target(UNITS + f'{f}.target') for f, a in m.items()) for k, m in MORPHS.items()}
+    M = {k: sum(a * target(UNITS + f'{f}.target') for f, a in m.items()) * (1 + look.get('eyes', .18) * grown)[:, None] for k, m in MORPHS.items()}
+    look['morphs'] = M
     g.mesh('Skin', v[keys[:, 0]], tri, uv=np.clip(uv[keys[:, 1]], 0, 1), image=Image.fromarray((img * 255).astype('u1')), morphs={k: m[keys[:, 0]] for k, m in M.items()}, norm=n)
     # --- eyes: balls of their own, so they can look round; the shader paints the iris
     a, b = np.meshgrid(np.linspace(0, np.pi, 17), np.linspace(0, 2 * np.pi, 25), indexing='ij')
@@ -215,10 +226,10 @@ def build(who, mix, look):
     btri = np.concatenate([np.stack([f(i, j), f(i + 1, j), f(i + 1, j + 1)], -1).reshape(-1, 3), np.stack([f(i, j), f(i + 1, j + 1), f(i, j + 1)], -1).reshape(-1, 3)])
     r = np.ptp(eye_now, axis=0).max() / 2
     for name, s in (('EyeL', 1), ('EyeR', -1)):
-        g.mesh(name, ball * r, btri, norm=ball); g.j['nodes'][-1]['translation'] = [float(e0[0] * s), float(e0[1]), float(e0[2])]
+        g.mesh(name, ball * r * [1, 1, .96], btri, norm=ball); g.j['nodes'][-1]['translation'] = [float(e0[0] * s), float(e0[1]), float(e0[2])]
     # --- teeth, tongue and lashes move with the face
-    for name, groups, color in (('Teeth', ['helper-upper-teeth', 'helper-lower-teeth'], (.42, .37, .32)), ('Tongue', ['helper-tongue'], (.5, .2, .2)),
-                                ('Lashes', [f'helper-{s}-eyelashes-{k}' for s in 'lr' for k in (1, 2)], (.07, .04, .06))):
+    for name, groups, color in (('Teeth', ['helper-upper-teeth'], (.30, .26, .23)), ('Tongue', ['helper-tongue'], (.13, .045, .05)),
+                                ('Lashes', [f'helper-{s}-eyelashes-{k}' for s in 'lr' for k in (2,)], (.10, .055, .06))):
         tri = np.concatenate([triangles(x)[..., 0] for x in groups]); ids, inv = np.unique(tri, return_inverse=True)
         g.mesh(name, v[ids], inv.reshape(-1, 3), color=color, morphs={k: m[ids] for k, m in M.items()})
     look['dress'](g, v, body, e0, mouth, scale)
@@ -255,16 +266,60 @@ def scarf(g, v, body, e0, mouth, scale, color, rolls):
     p, t = join([ring(c + [0, y * scale, .02], (half[0] * k, half[2] * k), tube * scale, tilt, 5, seed, drop=drop * scale) for y, k, tube, tilt, seed, drop in rolls]); g.mesh('Scarf', p, t, color=color)
 
 
+def locks(g, name, v, body, center, roots, color, seed, wide=.05, morphs=None, near_face=None):
+    """Hair as many tapered ribbons. A root is (angle round the head, height, length, sideways drift, how far out)."""
+    r = np.random.default_rng(seed); skin = v[np.unique(body[..., 0])]; skin = skin[skin[:, 1] > center[1] - .95]
+    around = np.arctan2(skin[:, 0] - center[0], skin[:, 2] - center[2]); far = np.hypot(skin[:, 0] - center[0], skin[:, 2] - center[2])
+    look_up = cKDTree(np.stack([around * .8, skin[:, 1]], 1))
+    P, T, C, N = [], [], [], []; k = 0; steps = 9
+    for angle, high, long, drift, out in roots:
+        t = np.linspace(0, 1, steps); a = angle + drift * t ** 1.4 + .05 * np.sin(t * 5 + r.uniform(0, 6)) ; y = high - long * t
+        d, idx = look_up.query(np.stack([a * .8, y], 1), 6); reach = np.quantile(far[idx], .8, axis=1); reach = np.convolve(np.pad(reach, 1, 'edge'), [.25, .5, .25], 'valid')
+        reach = np.maximum.accumulate(reach[::-1])[::-1] * .35 + reach * .65 + out * (1.1 - .4 * t) + .02
+        mid = center * [1, 0, 1] + np.stack([np.sin(a) * reach, y, np.cos(a) * reach], 1)
+        way = np.stack([np.cos(a), 0 * a, -np.sin(a)], 1); outward = np.stack([np.sin(a), 0 * a + .15, np.cos(a)], 1); outward /= np.linalg.norm(outward, axis=1, keepdims=True)
+        w = wide * r.uniform(.7, 1.3) * np.sin(np.pi * np.clip(.22 + t * .78, 0, 1)) ** .7; w[-1] = .002
+        shade = np.array(color) * r.uniform(.7, 1.35)
+        for s, lift in ((-1, 0), (0, .35), (1, 0)):
+            P.append(mid + way * (w * s)[:, None] + outward * (w * lift)[:, None]); N.append(outward * .8 + way * s * .75); C.append(np.tile(shade, (steps, 1)) * (.75 + .5 * t)[:, None])
+        for c in (0, 1):
+            for i in range(steps - 1):
+                q = k + c * steps + i; T += [[q, q + 1, q + steps], [q + 1, q + steps + 1, q + steps]]
+        k += 3 * steps
+    P, N = np.concatenate(P), np.concatenate(N); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    if morphs: near = cKDTree(v[body[..., 0].ravel()]).query(P)[1]; ids = body[..., 0].ravel()[near]; morphs = {m: d[ids] for m, d in morphs.items()}
+    g.mesh(name, P, np.array(T), color=np.concatenate(C), morphs=morphs, norm=N)
+
+
+def fringe(seed, high, scale, front, sides, count):
+    """Roots along the edge of the cloth: short over the brow, long before the ears and at the nape."""
+    r = np.random.default_rng(seed); out = []
+    for i in range(count):
+        a = -np.pi + 2 * np.pi * (i + r.random()) / count; ahead = max(0, np.cos(a)); aside = np.exp(-((abs(a) - 1.35) / .3) ** 2)
+        long = (front * ahead ** 2 + sides * aside + .42 * (abs(a) > 1.7)) * r.uniform(.65, 1.2) * scale
+        out.append((a, high + (.13 * ahead - .02) * scale + r.uniform(0, .05), max(.12, long), (.32 if a > -.25 else -.32) * ahead * r.uniform(.5, 1.3), r.uniform(.03, .1)))
+    return out
+
+
+def middle(v, e0, scale):
+    skull = v[(v[:, 1] > e0[1] + .3 * scale) & (BASE[:, 1] > 7) & (np.abs(v[:, 0]) < .78 * scale)]
+    return np.array([0, e0[1], (skull[:, 2].min() + skull[:, 2].max()) / 2 - .02])
+
+
 def cloak(g, v, body, color, reach=.09):
     p, t = shell(v, body, BASE[:, 1] < 6.2, lambda p: np.full(len(p), reach), lambda p: .025 * np.sin(p[:, 0] * 9 + p[:, 2] * 7)); g.mesh('Cloak', p, t, color=color)
 
 
 def dress_hero(g, *a):
+    v, body, e0, mouth, scale = a
+    locks(g, 'Hair', v, body, middle(v, e0, scale), fringe(3, e0[1] + .36 * scale, scale, .36, 1.05, 90), (.085, .055, .06), 3)
     wrap(g, *a, (.24, .15, .24), [(.11, 1.0, .085, (.03, .27), 1), (.22, 1.01, .085, (-.07, .25), 3), (.33, 1.0, .07, (.09, .2), 6)])
     scarf(g, *a, (.04, .27, .29), [(-.16, 1.75, .21, (.06, -.05), 1, .14), (.1, 1.5, .17, (-.07, -.08), 4, .08)]); cloak(g, a[0], a[1], (.17, .11, .17))
 
 
 def dress_eli(g, *a):
+    v, body, e0, mouth, scale = a
+    locks(g, 'Hair', v, body, middle(v, e0, scale), fringe(8, e0[1] + .33 * scale, scale, .34, .62, 100), (.19, .11, .07), 8, .056)
     wrap(g, *a, (.34, .21, .18), [(.12, 1.0, .08, (-.04, .27), 2), (.23, 1.0, .07, (.07, .24), 5)])
     scarf(g, *a, (.46, .06, .05), [(-.12, 1.9, .24, (-.06, -.06), 2, .16), (.14, 1.62, .18, (.08, -.09), 5, .1)]); cloak(g, a[0], a[1], (.28, .18, .16))
 
@@ -272,18 +327,23 @@ def dress_eli(g, *a):
 def dress_merchant(g, *a):
     v, body, e0, mouth, scale = a
     wrap(g, *a, (.4, .22, .08), [(.16, 1.08, .15, (.1, .2), 1), (.3, 1.14, .16, (-.16, .16), 2), (.46, 1.14, .17, (.15, .12), 5), (.62, 1.06, .16, (-.12, .08), 7), (.74, .9, .15, (.08, .04), 9)])
-    b = beard_field(v, mouth); b[BASE[:, 1] < 6.0] = 0
-    p, t = shell(v, body, b > .01, lambda p: .004 + .2 * beard_field(p, mouth) ** 1.6, lambda p: .03 * np.sin(p[:, 0] * 30 + 3 * np.sin(p[:, 1] * 9)) * beard_field(p, mouth) ** 2)
-    p[:, 1] -= .3 * beard_field(p, mouth) * smooth(mouth[1] - p[:, 1], .22, .5) * np.exp(-(p[:, 0] / .32) ** 2)
-    near = cKDTree(v[body[..., 0].ravel()]).query(p)[1]
-    g.mesh('Beard', p, t, color=(.3, .27, .27), morphs={k: sum(x * target(UNITS + f'{f}.target') for f, x in m.items())[body[..., 0].ravel()[near]] for k, m in MORPHS.items()})
+    mid = middle(v, e0, scale); r = np.random.default_rng(6); roots = []
+    skin = v[np.unique(body[..., 0])]; field = beard_field(skin, mouth); pick = skin[(field > .3) & (skin[:, 2] > mid[2] - .1)]
+    for x, y, z in pick[r.choice(len(pick), 330)]:
+        a_ = np.arctan2(x - mid[0], z - mid[2]); lip = y > mouth[1] + .02 and abs(x) < .34
+        roots.append((a_, y + .03, (.13 if lip else r.uniform(.26, .5) + .16 * max(0, np.cos(a_ * 1.6))), (np.sign(x) * .16 if lip else -a_ * r.uniform(.1, .3)), .02 if lip else r.uniform(.02, .1)))
+    morphs = {k: sum(x * target(UNITS + f'{f}.target') for f, x in m.items()) for k, m in MORPHS.items() if k in ('open', 'round', 'wide', 'smile')}
+    locks(g, 'Beard', v, body, mid, roots, (.34, .31, .31), 6, .045, morphs)
+    locks(g, 'Hair', v, body, mid, [q for q in fringe(5, e0[1] + .3 * scale, scale, .0, .5, 60) if abs(q[0]) > 1.05], (.3, .27, .27), 5)
     scarf(g, *a, (.33, .16, .24), [(-.2, 1.8, .24, (.04, -.04), 3, .2)]); cloak(g, v, body, (.24, .12, .2), .12)
 
 
 MAC = 'macrodetails/'
-build('hero', {MAC + 'caucasian-female-young.target': .3, MAC + 'caucasian-male-child.target': .32, MAC + 'african-male-young.target': .2, MAC + 'asian-female-young.target': .18, 'head/head-age-decr.target': .25},
-      dict(skin=(.62, .39, .27), blush=(.72, .32, .22), lips=(.56, .25, .21), hair=(.09, .05, .05), brow=.036, kohl=.3, dress=dress_hero))
-build('eli', {MAC + 'caucasian-male-child.target': .62, MAC + 'african-male-child.target': .2, MAC + 'asian-male-child.target': .18, 'head/head-round.target': .3},
-      dict(skin=(.67, .43, .3), blush=(.78, .34, .24), lips=(.6, .29, .24), hair=(.11, .06, .05), brow=.026, kohl=.16, freckles=True, mouth=.9, size=.93, dress=dress_eli))
-build('merchant', {MAC + 'caucasian-male-old.target': .72, MAC + 'african-male-old.target': .28, 'head/head-rectangular.target': .35, 'head/head-fat-decr.target': .3},
-      dict(skin=(.52, .33, .23), blush=(.55, .26, .19), lips=(.4, .2, .17), hair=(.3, .27, .26), brow=.05, kohl=.45, lines=True, beard=(.3, .27, .27), dress=dress_merchant))
+build('hero', {MAC + 'caucasian-female-young.target': .28, MAC + 'caucasian-male-child.target': .36, MAC + 'african-male-young.target': .14, MAC + 'asian-female-young.target': .22, 'head/head-age-decr.target': .3,
+               'nose/nose-scale-horiz-decr.target': .35, 'nose/nose-point-up.target': .25, 'chin/chin-width-decr.target': .3, 'head/head-oval.target': .4},
+      dict(skin=(.66, .455, .345), blush=(.76, .37, .3), lips=(.62, .31, .28), hair=(.10, .06, .06), brow=.034, kohl=.12, eyes=.24, dress=dress_hero))
+build('eli', {MAC + 'caucasian-male-child.target': .46, MAC + 'caucasian-male-young.target': .22, MAC + 'african-male-child.target': .14, MAC + 'asian-male-child.target': .18, 'head/head-oval.target': .3,
+              'nose/nose-scale-horiz-decr.target': .3, 'chin/chin-width-decr.target': .15},
+      dict(skin=(.70, .49, .37), blush=(.8, .4, .32), lips=(.64, .34, .3), hair=(.17, .10, .07), brow=.03, kohl=.06, eyes=.25, freckles=True, mouth=.95, dress=dress_eli))
+build('merchant', {MAC + 'caucasian-male-old.target': .74, MAC + 'african-male-old.target': .26, 'head/head-rectangular.target': .3, 'nose/nose-hump-incr.target': .4},
+      dict(skin=(.56, .385, .29), blush=(.6, .3, .24), lips=(.42, .24, .21), hair=(.33, .30, .29), brow=.05, kohl=.22, eyes=.08, lines=True, beard=(.27, .24, .24), dress=dress_merchant))

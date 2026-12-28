@@ -6,35 +6,55 @@
 			"title": "Two pairs of small feet",
 			"correct": 1,
 			"options": ["They were running from each other", "They were playing hide and seek", "They were carrying water"],
-			"marks": [[110, 205], [330, 120], [480, 90], [420, 290], [620, 300]]
+			"marks": [[110, 205], [330, 120], [480, 90], [420, 290], [620, 300]],
+			"clues": [[110, 205, "Big feet, facing the post: he's counting"], [300, 125, "Tiny feet, on tiptoe"], [640, 95, "Somebody small, curled up behind a jar"]],
+			"truth": "Two brothers played hide and seek here. Eli counted. The little one who hid was you.",
+			"gain": "You are walking through a memory Eli sold: your childhood.",
+			"no": ["The big feet stand still and face a post. He's counting.", "", "No jar marks, no spilled water. Just feet."]
 		},
 		{
 			"id": "lesson",
 			"title": "Shapes drawn in the sand",
 			"correct": 0,
 			"options": ["The older one was teaching the little one to track", "They drew a map and buried it", "They were fighting with sticks"],
-			"marks": [[200, 120], [380, 120], [560, 120], [250, 310], [480, 310]]
+			"marks": [[200, 120], [380, 120], [560, 120], [250, 310], [480, 310]],
+			"clues": [[385, 125, "The same foot: light, tired, carrying a load"], [250, 318, "Somebody big sat here"], [478, 326, "And somebody small, beside him"]],
+			"truth": "Eli drew footprints and taught you to read them. Everything you know about tracks, you learned here, from him.",
+			"gain": "This is why you can follow him. And he no longer remembers teaching you.",
+			"no": ["", "These aren't roads. They're footprints, each a little deeper.", "They were sitting side by side."]
 		},
 		{
 			"id": "storm",
 			"title": "Tracks, half blown away",
 			"correct": 2,
 			"options": ["He knew the way and walked straight", "He took shelter from the storm", "He was searching for someone"],
-			"marks": [[90, 250], [250, 130], [420, 280], [600, 140], [380, 190]]
+			"marks": [[90, 250], [250, 130], [420, 280], [600, 140], [380, 190]],
+			"clues": [[255, 125, "He turned back here"], [330, 110, "And here. And here again"], [600, 240, "The wind was already covering it"]],
+			"truth": "A sandstorm came, and you were lost in it. Eli ran back and forth, ringing the bell and calling your name.",
+			"gain": "The sand Eli will ring the bell for you, just as he did that day.",
+			"no": ["He turned back five times. He didn't know the way.", "He never stops moving. He isn't taking shelter.", ""]
 		},
 		{
 			"id": "fall",
 			"title": "The broken boards",
 			"correct": 1,
 			"options": ["They threw stones down the well", "The little one fell in", "They closed the lid"],
-			"marks": [[120, 210], [270, 200], [420, 120], [470, 290], [560, 200]]
+			"marks": [[120, 210], [270, 200], [420, 120], [470, 290], [560, 200]],
+			"clues": [[180, 208, "Small feet, right up to the boards"], [500, 200, "The boards broke inward"]],
+			"truth": "You were hiding on the well's old lid. The boards broke, and you fell into the dark.",
+			"gain": "That's why the well keeps this memory: it's the day Eli almost lost you.",
+			"no": ["Stones don't leave footprints.", "", "The boards are broken. Nobody closed this."]
 		},
 		{
 			"id": "climb",
 			"title": "At the foot of the wall",
 			"correct": 0,
 			"options": ["Eli carried the little one out on his back", "The little one climbed out alone", "The villagers pulled them up with a rope"],
-			"marks": [[150, 205], [290, 205], [440, 205], [620, 120], [620, 290]]
+			"marks": [[150, 205], [290, 205], [440, 205], [620, 120], [620, 290]],
+			"clues": [[300, 208, "Far too deep for one boy"], [80, 330, "Where somebody small had been lying"], [672, 195, "Handprints, up the wall"]],
+			"truth": "Eli climbed down alone, found you, and carried you all the way up on his back.",
+			"gain": "He came for you once. Now it's your turn.",
+			"no": ["", "The feet are Eli's. Nothing here is small enough to be you.", "There are handprints on the wall, and no rope."]
 		}
 	],
 	"cutscenes": {
@@ -42,6 +62,10 @@
 			{"do": "bars", "on": true},
 			{"do": "pose", "who": "player", "pose": "kneel"},
 			{"do": "camera", "x": 560, "y": 80, "zoom": 0.8, "time": 0},
+			{"do": "card", "title": "Chapter Three", "name": "The First Well", "on": true},
+			{"do": "say", "text": "A shadow holds everything you remember. Eli's was cut into pieces, and sold.", "time": 3.0},
+			{"do": "say", "text": "One of those pieces ended up down here, in the first well. And it called out to you.", "time": 3.0},
+			{"do": "card", "on": false},
 			{"do": "fade", "to": 0, "time": 3.0},
 			{"do": "drift", "x": 360, "y": 330, "zoom": 1.3, "time": 9.0},
 			{"do": "say", "text": "There was no water at the bottom of the well. There was another sky.", "time": 4.0},
@@ -49,7 +73,7 @@
 			{"do": "pose", "who": "player", "pose": "stand"},
 			{"do": "wait", "time": 0.6},
 			{"do": "drift", "x": 420, "y": 390, "zoom": 1.45, "time": 3.0},
-			{"do": "say", "text": "Eli, I heard your voice. Where are you?", "mood": "sad", "time": 2.6, "who": "hero"},
+			{"do": "say", "text": "Eli? I heard your voice! Where are you?", "mood": "sad", "time": 2.6, "who": "hero"},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
 		],
@@ -86,7 +110,7 @@
 			{"do": "cue", "name": "echo"},
 			{"do": "drift", "x": 12430, "y": 380, "zoom": 1.35, "time": 5.0},
 			{"do": "wait", "time": 1.0},
-			{"do": "say", "text": "I'm right here, brother. Come a little closer.", "time": 3.0, "who": "echo"},
+			{"do": "say", "text": "I'm right here, little brother. Come closer. Come a little closer.", "time": 3.0, "who": "echo"},
 			{"do": "say", "text": "That wasn't Eli. That was the voice he sold.", "time": 3.4},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
@@ -110,6 +134,7 @@
 			{"do": "camera", "x": 960, "y": 405, "zoom": 1.5, "time": 1.3},
 			{"do": "other_walk", "to": 1120, "time": 2.2},
 			{"do": "say", "text": "They were playing hide and seek. And the little one... was you.", "time": 3.2},
+			{"do": "say", "text": "I remember this. I always hid behind the same jar.", "mood": "tender", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -132,9 +157,9 @@
 			{"do": "other", "x": 2790, "facing": -1},
 			{"do": "ghost_pose", "pose": "kneel"},
 			{"do": "camera", "x": 2745, "y": 415, "zoom": 1.7, "time": 1.4},
-			{"do": "say", "text": "Look, see how deep the heel is? That means he was tired.", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "Look here. See how deep the heel is? That means he was tired.", "time": 3.0, "who": "kerem"},
 			{"do": "drift", "x": 2745, "y": 425, "zoom": 2.0, "time": 3.4},
-			{"do": "say", "text": "You have to read the tracks before the wind does.", "time": 2.8, "who": "kerem"},
+			{"do": "say", "text": "Remember, little brother: you have to read the tracks before the wind does.", "time": 2.8, "who": "kerem"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -158,7 +183,7 @@
 			{"do": "ghost_walk", "to": 5440, "time": 0.9},
 			{"do": "say", "text": "The wind came up, and Eli couldn't find you.", "time": 2.8},
 			{"do": "drift", "x": 5520, "y": 390, "zoom": 1.6, "time": 3.2},
-			{"do": "say", "text": "If you can hear me, listen for the bell! Follow the bell!", "mood": "afraid", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "If you can hear me, follow the bell! Just follow the bell!", "mood": "afraid", "time": 3.0, "who": "kerem"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -203,6 +228,7 @@
 			{"do": "camera", "x": 13620, "y": 330, "zoom": 1.6, "time": 1.3},
 			{"do": "ghost_walk", "to": 13680, "time": 2.0},
 			{"do": "say", "text": "Eli climbed down all alone. And he carried you out on his back.", "time": 3.4},
+			{"do": "say", "text": "He came down into the dark for me. All by himself.", "mood": "sad", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
 			{"do": "wait", "time": 0.7},
 			{"do": "bars", "on": false},
@@ -227,18 +253,38 @@
 			{"do": "other", "x": 14190, "facing": -1},
 			{"do": "camera", "x": 14150, "y": 310, "zoom": 1.5, "time": 2.4},
 			{"do": "ghost_pose", "pose": "kneel"},
-			{"do": "say", "text": "Wherever you go, I'll find your tracks before the wind does. I promise.", "time": 3.8, "who": "kerem"},
+			{"do": "say", "text": "Wherever you go, I will find your tracks before the wind does. I promise you.", "time": 3.8, "who": "kerem"},
 			{"do": "drift", "x": 14150, "y": 325, "zoom": 1.85, "time": 4.0},
 			{"do": "say", "text": "This was the first memory Eli sold to the caravan.", "time": 3.0},
 			{"do": "ghost_end"},
 			{"do": "cue", "name": "forget"},
 			{"do": "wait", "time": 1.0},
 			{"do": "camera", "x": 14040, "y": 320, "zoom": 1.7, "time": 2.0},
-			{"do": "say", "text": "Now it's my turn. I'm going to find you.", "mood": "stern", "time": 3.0, "who": "hero"},
+			{"do": "say", "text": "Now it's my turn, Eli. I'm going to find you.", "mood": "stern", "time": 3.0, "who": "hero"},
 			{"do": "camera", "x": 15400, "y": 120, "zoom": 0.7, "time": 4.2},
 			{"do": "say", "text": "At the bottom of the well, there was a door. And behind it, an entire city, asleep.", "time": 4.6},
 			{"do": "fade", "to": 1, "time": 2.8}
 		]
 	},
-	"hints": {"hide": "Glowing tracks can be read.", "bell": "Strike the bell with your staff.", "era": "Some things stand only in the memory. Some stand only now.", "bridge": "A sand bridge needs light. Down here, the sun only rises in memory.", "light": "A sand bridge needs light. Down here, the sun only rises in memory.", "lie": "This bridge is lying. Read the trace again.", "people": "Get past before the ringing fades.", "raft": "The raft rises with the water. Someone has to ring the bell while you're on it.", "storm": "Eli's sand figure will ring the bell for you. Get on the raft.", "storm_lie": "The sand figure couldn't find the bell. Read the trace again.", "stone": "The stone only moves in the memory.", "fight": "It won't fall in the dark. Lure it into the light.", "slab": "First what was. Then what is.", "echo": "Ring the bell. The Echo can only be hurt in daylight."}
+	"hints": {
+		"hide": "Glowing tracks can be read.",
+		"bell": "Strike the bell with your staff.",
+		"era": "Some things stand only in the memory. Some stand only now.",
+		"bridge": "A sand bridge needs light. Down here, the sun only rises in memory.",
+		"light": "A sand bridge needs light. Down here, the sun only rises in memory.",
+		"lie": "This bridge is lying. Read the trace again.",
+		"people": "Get past before the ringing fades.",
+		"raft": "The raft rises with the water. Someone has to ring the bell while you're on it.",
+		"storm": "Eli's sand figure will ring the bell for you. Get on the raft.",
+		"storm_lie": "The sand figure couldn't find the bell. Read the trace again.",
+		"stone": "The stone only moves in the memory.",
+		"fight": "It won't fall in the dark. Lure it into the light.",
+		"slab": "First what was. Then what is.",
+		"echo": "Ring the bell. The Echo can only be hurt in daylight."
+	},
+	"goals": [
+		{"x": 200, "text": "Find the voice in the well"},
+		{"x": 2300, "text": "This is a memory Eli sold. Follow it to its end"},
+		{"x": 11800, "text": "Silence the Echo"}
+	]
 }

@@ -17,6 +17,20 @@ const NIGHT: Array[Array] = [
 ## And at the bottom of the well, where the only moon is the well's own mouth.
 const DEEP: Array[Color] = [Color("3d7478"), Color("28545d"), Color("17363f"), Color("0d2028")]
 const REPEAT := 2400.0
+## Under the sand, where the light has no colour left: calm and in the storm.
+const BURIED: Array[Array] = [
+	[Color("a89885"), Color("a0603f")], [Color("83766a"), Color("7a4430")],
+	[Color("584f4a"), Color("50302a")], [Color("332d2d"), Color("2e1d1d")],
+]
+## The light on the crests and the air at their feet: dawn, storm, night, well, buried, buried storm.
+const LAMPS: Array[Color] = [Color("ffcf8f"), Color("ff8a55"), Color("a9c6ee"), Color("7fd2c6"), Color("f3e3c6"), Color("ffb07a")]
+const AIR: Array[Color] = [Color("e0a07a"), Color("a5493a"), Color("6d86ac"), Color("356a6c"), Color("b8a78f"), Color("a96544")]
+## Where the picture of the nearest grass ends.
+const NEAR_END := 795.0
+const PICTURES := "res://assets/art/land/%s_%d.png"
+## Where a painted layer's own zero lies, and how tall it is.
+const PICTURE_ZERO := 235.0 * REPEAT / 2048.0
+const PICTURE_SIZE := Vector2(REPEAT, 512.0 * REPEAT / 2048.0)
 
 var mood: float = 0.0:
 	set(value):
@@ -37,45 +51,96 @@ var deep: float = 0.0:
 		deep = value
 		_apply()
 
-var _dunes: Array[Polygon2D] = []
+## 1 is the city under the desert.
+var buried: float = 0.0:
+	set(value):
+		buried = value
+		_apply()
+
+var _dunes: Array[Sprite2D] = []
+var _feet: Array[Polygon2D] = []
+var _near: Sprite2D
+var _drawn: String = ""
 
 @onready var _sky: ColorRect = %Sky
 
 
 func _ready() -> void:
 	for layer: Array in LAYERS:
-		var parallax := Parallax2D.new()
-		parallax.scroll_scale = Vector2(layer[0], layer[0] * 0.35)
-		parallax.repeat_size = Vector2(REPEAT, 0)
-		parallax.repeat_times = 3
-		parallax.z_index = -50 + int(layer[0] * 40.0)
-		add_child(parallax)
-		var dune := Polygon2D.new()
-		dune.color = Color.WHITE
-		dune.polygon = _dune(layer[1], layer[2], layer[3])
+		var parallax := _layer(Vector2(layer[0], layer[0] * 0.35), -50 + int(layer[0] * 40.0))
+		var dune := Sprite2D.new()
+		dune.centered = false
+		dune.scale = Vector2.ONE * REPEAT / 2048.0
+		dune.position.y = layer[1] - PICTURE_ZERO
+		var paint := ShaderMaterial.new()
+		paint.shader = preload("res://assets/shaders/land.gdshader")
+		dune.material = paint
 		parallax.add_child(dune)
 		_dunes.append(dune)
+		var foot := Polygon2D.new() # what lies below the picture
+		var top := dune.position.y + PICTURE_SIZE.y - 1.0
+		foot.polygon = [Vector2(0, top), Vector2(REPEAT, top), Vector2(REPEAT, top + 1100.0), Vector2(0, top + 1100.0)]
+		parallax.add_child(foot)
+		_feet.append(foot)
+	var close := _layer(Vector2(1.45, 1.0), 40)
+	_near = Sprite2D.new()
+	_near.texture = preload("res://assets/art/land/near.png")
+	_near.centered = false
+	_near.scale = Vector2(REPEAT / 2048.0, 0.62)
+	_near.position.y = NEAR_END - 512.0 * 0.62
+	close.add_child(_near)
+	var below := Polygon2D.new() # a tall screen sees past the picture's end
+	below.color = Color.BLACK
+	below.polygon = [Vector2(0, NEAR_END), Vector2(REPEAT, NEAR_END), Vector2(REPEAT, NEAR_END + 900.0), Vector2(0, NEAR_END + 900.0)]
+	below.self_modulate.a = 0.92
+	close.add_child(below)
 	_apply()
 
 
-func _dune(base: float, wave: float, seed_by: float) -> PackedVector2Array:
-	var line := PackedVector2Array()
-	for i: int in 101:
-		var turn := i / 100.0 * TAU
-		# Whole waves only, so the end meets the start; the sharp crest is a dune's.
-		var crest := 1.0 - absf(sin(turn * 1.5 + seed_by)) * 1.3
-		line.append(Vector2(i / 100.0 * REPEAT, base - wave * (crest + 0.55 * sin(turn * 2.0 + seed_by * 1.7) + 0.2 * sin(turn * 7.0 + seed_by))))
-	line.append(Vector2(REPEAT, 1600))
-	line.append(Vector2(0, 1600))
-	return line
+func _layer(pace: Vector2, z: int) -> Parallax2D:
+	var parallax := Parallax2D.new()
+	parallax.scroll_scale = pace
+	parallax.repeat_size = Vector2(REPEAT, 0)
+	parallax.repeat_times = 3
+	parallax.z_index = z
+	add_child(parallax)
+	return parallax
+
+
+## One of the six palettes' colours, mixed for this time and place.
+func _mix(of: Array[Color]) -> Color:
+	return of[0].lerp(of[1], mood).lerp(of[2].lerp(of[3], deep), night).lerp(of[4].lerp(of[5], mood), buried)
+
+
+## The light on edges, for figures and scenery alike.
+func rim() -> Color:
+	return _mix([Color("ffb870"), Color("ff7a4a"), Color("8fb4e8"), Color("78d6cc"), Color("f6dfb8"), Color("ff9c62")])
 
 
 func _apply() -> void:
 	if _sky == null:
 		return
-	(_sky.material as ShaderMaterial).set_shader_parameter(&"mood", mood)
-	(_sky.material as ShaderMaterial).set_shader_parameter(&"night", night)
-	(_sky.material as ShaderMaterial).set_shader_parameter(&"deep", deep)
+	var sky := _sky.material as ShaderMaterial
+	sky.set_shader_parameter(&"mood", mood)
+	sky.set_shader_parameter(&"night", night)
+	sky.set_shader_parameter(&"deep", deep)
+	sky.set_shader_parameter(&"buried", buried)
+	var pictures := "city" if buried > 0.5 else "desert"
+	var air := _mix(AIR)
+	var lamp := _mix(LAMPS)
+	RenderingServer.global_shader_parameter_set(&"rim_light", rim())
+	RenderingServer.global_shader_parameter_set(&"air", air)
 	for i: int in _dunes.size():
+		if pictures != _drawn:
+			_dunes[i].texture = load(PICTURES % [pictures, i])
+		var body := (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood).lerp(DEEP[i], deep), night).lerp((BURIED[i][0] as Color).lerp(BURIED[i][1], mood), buried)
+		var thick := 0.85 - i * 0.17
+		var paint := _dunes[i].material as ShaderMaterial
+		paint.set_shader_parameter(&"body", body)
+		paint.set_shader_parameter(&"lamp", Color(lamp * (0.55 - i * 0.1), 1.0))
+		paint.set_shader_parameter(&"mist", Color(air.lerp(body, i * 0.22), thick))
 		# self_modulate, not color: color rebuilds the polygon, which WebGL rejects.
-		_dunes[i].self_modulate = (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood).lerp(DEEP[i], deep), night)
+		_feet[i].self_modulate = (body * 0.89).lerp(air.lerp(body, i * 0.22), thick)
+		_feet[i].self_modulate.a = 1.0
+	_drawn = pictures
+	_near.self_modulate.a = 0.92

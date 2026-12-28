@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	if moving:
 		global_position.x += signf(gap) * minf(speed * delta, absf(gap))
 		rig.facing = signf(gap)
-		rig.phase += delta * speed / 16.0
+		rig.advance(delta * speed)
 	rig.stride = move_toward(rig.stride, 1.0 if moving else 0.0, delta * 6.0)
 	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -70), global_position + Vector2(0, 90), 1)
 	var floor_hit := get_world_2d().direct_space_state.intersect_ray(ray)

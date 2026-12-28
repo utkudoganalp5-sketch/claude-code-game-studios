@@ -1,0 +1,9 @@
+Reviewed-Content-Hash: src/main.gd 80a8004494bdf9dab5819c18c461a4dff5a11385
+Reviewed-Content-Hash: src/main.tscn 0ad27cde7940c6e0bea68a9bea3acd59227e398c
+Reviewed-Content-Hash: src/chapters/chapter_4.gd 57106c3466d13cc151db16f38aba4d6ae9c489cd
+Reviewed-Content-Hash: src/chapters/chapter_4.tscn b517dd6a26784330b8acbc92c2f77fb772772094
+Reviewed-Content-Hash: src/ui/trace_reader.gd 8221a485a63278dcfcea60a0c8f511631b31ad8a
+Reviewed-Content-Hash: src/ui/trace_reader.tscn 879739777121d67c477815a3ffc8a49f2f65d116
+Reviewed-Content-Hash: src/world/backdrop.gd effdef0968610f85e67b1557a3287837984c4c1f
+Reviewed-Content-Hash: src/gameplay/rig/silhouette_rig.gd d2c97b63ca63e92a8f02f632e05450062a26b213
+Reviewed-Content-Hash: assets/shaders/face.gdshader d4c4de8b9fe661202ee72a494ae4456974eddb4f
