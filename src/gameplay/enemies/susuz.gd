@@ -10,6 +10,9 @@ signal sounded(cue: StringName, at: Vector2)
 @export var tuning: SusuzTuning
 @export var facing: float = -1.0
 
+## Seconds it stands still when a blow lands.
+const HOLD := 0.075
+
 var brain: SusuzBrain
 ## Set by the chapter: takes a point in the world, returns whether it is lit.
 var is_lit: Callable = func(_point: Vector2) -> bool: return false
@@ -20,6 +23,7 @@ var targets: Array[Node2D] = []
 var _human: bool = false
 var _heard: bool = false
 var _heard_at: float = 0.0
+var _hold: float = 0.0
 var _hit_done: bool = false
 
 @onready var rig: SilhouetteRig = $Rig
@@ -77,6 +81,8 @@ func remember(on: bool) -> void:
 func take_hit(from: Vector2) -> bool:
 	var lit: bool = is_lit.call(global_position + Vector2(0, -50))
 	var hurt := brain.take_hit(lit)
+	rig.jolt = 1.0 if hurt else 0.35
+	_hold = HOLD
 	velocity.x = signf(global_position.x - from.x) * (tuning.knockback_lit if hurt else tuning.knockback_dark)
 	sounded.emit(&"burn" if hurt else &"thud", global_position)
 	_heard_at = from.x
@@ -84,6 +90,9 @@ func take_hit(from: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _hold > 0.0: # the blow lands before anything moves again
+		_hold -= delta
+		return
 	var target := _nearest_target()
 	var distance := INF if target == null else global_position.distance_to(target.global_position)
 	var lit: bool = is_lit.call(global_position + Vector2(0, -50))

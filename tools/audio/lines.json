@@ -1,0 +1,1742 @@
+{
+"8280b441b2": [
+"narrator",
+"For three days, you burned with fever.",
+"opening",
+""
+],
+"de4108df42": [
+"narrator",
+"And for three days, your brother Eli never slept.",
+"opening",
+""
+],
+"08a2b3a32d": [
+"narrator",
+"This morning, the fever is gone. And so is Eli.",
+"opening",
+""
+],
+"9860f65b23": [
+"hero",
+"Eli? Eli! Where are you?",
+"opening",
+"afraid"
+],
+"a535baea4a": [
+"narrator",
+"Only the wind answered.",
+"opening",
+""
+],
+"645dd109ef": [
+"narrator",
+"In this desert, the wind takes every track by nightfall.",
+"opening",
+""
+],
+"ddac3e043e": [
+"narrator",
+"Read them before it does. It's the only way to find out what happened to him.",
+"opening",
+""
+],
+"fbb106b302": [
+"narrator",
+"This used to be a person.",
+"first_susuz",
+""
+],
+"a08bcbac5d": [
+"narrator",
+"Someone who sold their shadow.",
+"first_susuz",
+""
+],
+"30f03b77bc": [
+"narrator",
+"Without a shadow, the world forgets you. Then you forget yourself.",
+"first_susuz",
+""
+],
+"0e6961506c": [
+"narrator",
+"What's left is called a Husk.",
+"first_susuz",
+""
+],
+"bf89e4b639": [
+"narrator",
+"The Shadow Caravan.",
+"ending",
+""
+],
+"1e75799763": [
+"narrator",
+"And there, among them... a red scarf.",
+"ending",
+""
+],
+"c06dc54ad5": [
+"hero",
+"Eli! Eli, it's me!",
+"ending",
+"afraid"
+],
+"213ae4a165": [
+"narrator",
+"Everyone down there casts a shadow. Everyone... but him.",
+"ending",
+""
+],
+"4686bcfe12": [
+"hero",
+"I'll bring you back. I swear it.",
+"ending",
+"stern"
+],
+"9a2a0ebbaf": [
+"narrator",
+"He sat beside you for a long, long time.",
+"memory_bedside_right",
+""
+],
+"331f9abee5": [
+"narrator",
+"Then he walked east, and was careful not to wake you.",
+"memory_bedside_right",
+""
+],
+"d6c85c1110": [
+"hero",
+"He never left my side. So why would he go without a word?",
+"memory_bedside_right",
+"sad"
+],
+"17a0f5dc4c": [
+"narrator",
+"Is that really how it happened? The figure in the sand has no face.",
+"memory_bedside_wrong",
+""
+],
+"06dfb3e3d0": [
+"narrator",
+"He took the waterskin so he could bring you water.",
+"memory_well_right",
+""
+],
+"cd7f214a67": [
+"narrator",
+"But the well was full of sand.",
+"memory_well_right",
+""
+],
+"53bfe4accf": [
+"narrator",
+"He couldn't bear to come back with nothing.",
+"memory_well_right",
+""
+],
+"5efa76a98c": [
+"hero",
+"He went out there to find water... for me.",
+"memory_well_right",
+"sad"
+],
+"1fbdca1e4b": [
+"narrator",
+"If he found water, he could have come home.",
+"memory_well_wrong",
+""
+],
+"08be78f38c": [
+"narrator",
+"So why didn't he?",
+"memory_well_wrong",
+""
+],
+"f0497379e8": [
+"kerem",
+"Please, sir. My brother's burning up. He won't wake. I need medicine!",
+"memory_caravan_right",
+"sad"
+],
+"e4f2f95def": [
+"merchant",
+"Medicine? Oh, I have medicine, little one. But everything has a price.",
+"memory_caravan_right",
+""
+],
+"d18e0ca76b": [
+"kerem",
+"But I don't have any money. I don't have anything!",
+"memory_caravan_right",
+"sad"
+],
+"5acf312f11": [
+"merchant",
+"Money? No, no. I don't want your money.",
+"memory_caravan_right",
+""
+],
+"b3e46c6963": [
+"narrator",
+"The merchant wasn't looking at Eli. He was looking at his shadow.",
+"memory_caravan_right",
+""
+],
+"209344eacc": [
+"narrator",
+"And so Eli sold his shadow, for the medicine that saved your life.",
+"memory_caravan_right",
+""
+],
+"4297eaaa94": [
+"hero",
+"His shadow... He sold his shadow. For me.",
+"memory_caravan_right",
+"sad"
+],
+"aa5a2556de": [
+"narrator",
+"You can't see what happened here.",
+"memory_caravan_wrong",
+""
+],
+"2b4da8e636": [
+"narrator",
+"The figure in the sand turns its back on you.",
+"memory_caravan_wrong",
+""
+],
+"23dbd1c1a5": [
+"narrator",
+"How many people sold their shadows... to make this?",
+"giant",
+""
+],
+"7e52d4a737": [
+"narrator",
+"The sand is giving back what it buried.",
+"giant_down",
+""
+],
+"c5eb454432": [
+"narrator",
+"I want to tell you a story about two brothers.",
+"prologue",
+""
+],
+"551bc5e03f": [
+"narrator",
+"Listen closely. Somebody has to remember it.",
+"prologue",
+""
+],
+"382d8d6ef9": [
+"kerem",
+"Quick, before the wind gets them! Who walked here?",
+"prologue",
+"tender"
+],
+"8909777759": [
+"hero",
+"That's easy. You did!",
+"prologue",
+"tender"
+],
+"1cce71ee84": [
+"kerem",
+"And how do you know it was me?",
+"prologue",
+"sly"
+],
+"292f9e3468": [
+"hero",
+"Because you always walk on the outside. Where the wind is.",
+"prologue",
+"tender"
+],
+"cd4d311458": [
+"kerem",
+"Now, why would I do a thing like that?",
+"prologue",
+"tender"
+],
+"eb572078fb": [
+"hero",
+"So it blows on you. And not on me.",
+"prologue",
+"tender"
+],
+"4dda942a9b": [
+"narrator",
+"The older one was called Eli. He'd been a father to that boy since he was a boy himself.",
+"prologue",
+""
+],
+"b6160952a3": [
+"narrator",
+"Every evening the wind came, and took the day's tracks away. So they made it a game. Read them first.",
+"prologue",
+""
+],
+"7aac087169": [
+"hero",
+"Eli? What if the wind takes you, one day?",
+"prologue",
+"afraid"
+],
+"ec4b08ab11": [
+"kerem",
+"Then you'll just have to read my tracks. Before the wind does.",
+"prologue",
+"tender"
+],
+"07637242ae": [
+"kerem",
+"Hey. Hey! Look at me. You're burning up!",
+"prologue",
+"afraid"
+],
+"e567f19385": [
+"hero",
+"I'm cold, Eli...",
+"prologue",
+"sad"
+],
+"a0a81f2218": [
+"kerem",
+"I've got you. I've got you. I'm right here.",
+"prologue",
+"afraid"
+],
+"972a189429": [
+"hero",
+"He walked all this way in the heat. For me.",
+"bark",
+"sad"
+],
+"658912cd84": [
+"hero",
+"I'm still reading, Eli. I haven't lost you.",
+"bark",
+"afraid"
+],
+"ab6fb09141": [
+"narrator",
+"Eli sold his shadow to pay for your medicine.",
+"opening",
+""
+],
+"15d2dd768e": [
+"narrator",
+"Now the Shadow Caravan is taking him east, and with every mile he remembers less.",
+"opening",
+""
+],
+"47d18227cc": [
+"narrator",
+"The caravan travels by night.",
+"opening",
+""
+],
+"38f698ca26": [
+"narrator",
+"Because at night, nobody looks down to see what's missing.",
+"opening",
+""
+],
+"d35d7db9ba": [
+"hero",
+"Hold on, Eli. I'm coming for you.",
+"opening",
+"stern"
+],
+"70022d42d7": [
+"narrator",
+"This is one of the caravan's Collectors.",
+"collector",
+""
+],
+"d5ef9404cd": [
+"narrator",
+"Light makes your shadow long. And a long shadow is easy to hook.",
+"collector",
+""
+],
+"5504b97d42": [
+"narrator",
+"In the dark, you have nothing it can take.",
+"collector",
+""
+],
+"b18de8aa26": [
+"narrator",
+"The Shadow Market.",
+"market",
+""
+],
+"93ab06bd47": [
+"narrator",
+"In every jar... somebody's walk. Somebody's dance.",
+"market",
+""
+],
+"b39e073a48": [
+"narrator",
+"And as you looked, one of them waved.",
+"market",
+""
+],
+"03d0ab115a": [
+"weigher",
+"Another shadow... Oh, this one is heavy. So very heavy.",
+"weigher",
+""
+],
+"0bcc46cca2": [
+"weigher",
+"Your brother's weighed no more than a feather.",
+"weigher",
+""
+],
+"079fbf537d": [
+"narrator",
+"The jars cracked open.",
+"weigher_down",
+""
+],
+"3971076d24": [
+"narrator",
+"And the shadows went looking for the people they belonged to.",
+"weigher_down",
+""
+],
+"b1218e4974": [
+"hero",
+"Eli! Up here! It's me!",
+"ending",
+"afraid"
+],
+"07093e58b5": [
+"narrator",
+"Eli turned his head.",
+"ending",
+""
+],
+"6d9221bd14": [
+"narrator",
+"He looked right at you. And he didn't know who you were.",
+"ending",
+""
+],
+"3585fa07f8": [
+"whisper",
+"I'm here, brother. I'm down here. Come and find me.",
+"ending",
+""
+],
+"1cfc416625": [
+"narrator",
+"And from the bottom of the well... came Eli's voice.",
+"ending",
+""
+],
+"b627a9d044": [
+"narrator",
+"He fell to his knees. He hadn't slept in three days.",
+"memory_trail_right",
+""
+],
+"be7649e8a7": [
+"narrator",
+"They lifted him onto the cart. Goods must arrive undamaged.",
+"memory_trail_right",
+""
+],
+"90cf272563": [
+"hero",
+"They carried him off like a sack of grain.",
+"memory_trail_right",
+"stern"
+],
+"f82fb8dd79": [
+"narrator",
+"If he ran, then where are the tracks leading back?",
+"memory_trail_wrong",
+""
+],
+"253e5fb07a": [
+"merchant",
+"One shadow. One bottle. A fair trade.",
+"memory_scales_right",
+""
+],
+"26a455c9c1": [
+"kerem",
+"It doesn't matter. When my brother gets better, he'll come and find me.",
+"memory_scales_right",
+"tender"
+],
+"d591997b9f": [
+"merchant",
+"Oh, I'm sure he will. He'll look everywhere for you.",
+"memory_scales_right",
+""
+],
+"5df944270e": [
+"merchant",
+"But when he finds you, boy... you won't know who he is.",
+"memory_scales_right",
+"stern"
+],
+"a0afd9918d": [
+"narrator",
+"Eli laughed. He thought it was a joke.",
+"memory_scales_right",
+""
+],
+"3714b843ea": [
+"narrator",
+"But a shadow holds everything you remember. Sell it, and it all goes, piece by piece.",
+"memory_scales_right",
+""
+],
+"907d6489e1": [
+"hero",
+"He's forgetting me. I have to hurry!",
+"memory_scales_right",
+"afraid"
+],
+"b8fc1fd1e0": [
+"narrator",
+"The scales swing empty.",
+"memory_scales_wrong",
+""
+],
+"8b2dca7615": [
+"narrator",
+"There's something missing here.",
+"memory_scales_wrong",
+""
+],
+"dba456bb9f": [
+"narrator",
+"Nobody pushed him.",
+"memory_mouth_right",
+""
+],
+"ab8156252d": [
+"narrator",
+"He heard someone calling from below.",
+"memory_mouth_right",
+""
+],
+"d21b9c7cab": [
+"narrator",
+"And the voice he heard... was yours.",
+"memory_mouth_right",
+""
+],
+"92934121b9": [
+"hero",
+"But I never called him. So who did?",
+"memory_mouth_right",
+"afraid"
+],
+"a1224f06b6": [
+"narrator",
+"Then why would he leave his scarf behind?",
+"memory_mouth_wrong",
+""
+],
+"eac59dfb9d": [
+"hero",
+"Eli, please. Remember me a little longer.",
+"bark",
+"cry"
+],
+"25c4ccb193": [
+"narrator",
+"A shadow holds everything you remember. Eli's was cut into pieces, and sold.",
+"opening",
+""
+],
+"c18fef09a5": [
+"narrator",
+"One of those pieces ended up down here, in the first well. And it called out to you.",
+"opening",
+""
+],
+"85dff89266": [
+"narrator",
+"There was no water at the bottom of the well. There was another sky.",
+"opening",
+""
+],
+"f61a885e39": [
+"narrator",
+"That light above you is the mouth of the well you came down.",
+"opening",
+""
+],
+"adb90cca42": [
+"hero",
+"Eli? I heard your voice! Where are you?",
+"opening",
+"sad"
+],
+"746ceadad2": [
+"narrator",
+"Every village used to have a bell.",
+"bell",
+""
+],
+"83a82f2a63": [
+"narrator",
+"If you were lost, you followed the sound, and it led you home.",
+"bell",
+""
+],
+"5bc07788c3": [
+"narrator",
+"The bell rang... and the well remembered.",
+"village",
+""
+],
+"90fdb64388": [
+"narrator",
+"This is Eli's childhood. The way it was, before he sold it.",
+"village",
+""
+],
+"bcd3749e4d": [
+"narrator",
+"The Husks down here were your neighbors once.",
+"people",
+""
+],
+"953a01e834": [
+"narrator",
+"While the bell is ringing, they remember who they were.",
+"people",
+""
+],
+"b9c7d849d6": [
+"echo",
+"I'm right here, little brother. Come closer. Come a little closer.",
+"echo",
+""
+],
+"45a8035c74": [
+"narrator",
+"That wasn't Eli. That was the voice he sold.",
+"echo",
+""
+],
+"22fd14d191": [
+"narrator",
+"The Echo fell silent. And the voice went looking for its owner.",
+"echo_down",
+""
+],
+"d15013f920": [
+"narrator",
+"They were playing hide and seek. And the little one... was you.",
+"memory_hide_right",
+""
+],
+"a6078bfcd1": [
+"hero",
+"I remember this. I always hid behind the same jar.",
+"memory_hide_right",
+"tender"
+],
+"42512bed85": [
+"narrator",
+"The figures in the sand won't even look at each other.",
+"memory_hide_wrong",
+""
+],
+"c8f8036c1f": [
+"kerem",
+"Look here. See how deep the heel is? That means he was tired.",
+"memory_lesson_right",
+""
+],
+"eb0449d799": [
+"kerem",
+"Remember, little brother: you have to read the tracks before the wind does.",
+"memory_lesson_right",
+""
+],
+"a8cc5ef5fd": [
+"narrator",
+"The shapes fade away before you can read them.",
+"memory_lesson_wrong",
+""
+],
+"7640399c06": [
+"narrator",
+"The wind came up, and Eli couldn't find you.",
+"memory_storm_right",
+""
+],
+"654f3119ce": [
+"kerem",
+"If you can hear me, follow the bell! Just follow the bell!",
+"memory_storm_right",
+"afraid"
+],
+"7b58217a54": [
+"narrator",
+"Someone who knew the way... wouldn't turn back five times.",
+"memory_storm_wrong",
+""
+],
+"0cc1ab5282": [
+"narrator",
+"The boards you were hiding on gave way. You fell into the well.",
+"memory_fall_right",
+""
+],
+"d143bdc754": [
+"narrator",
+"If the lid was closed, then why are these boards broken?",
+"memory_fall_wrong",
+""
+],
+"c739cac37c": [
+"narrator",
+"Eli climbed down all alone. And he carried you out on his back.",
+"memory_climb_right",
+""
+],
+"e3452e63cf": [
+"hero",
+"He came down into the dark for me. All by himself.",
+"memory_climb_right",
+"sad"
+],
+"d8157f4200": [
+"narrator",
+"Tracks this deep... He must have been carrying someone.",
+"memory_climb_wrong",
+""
+],
+"f9f6477d2f": [
+"kerem",
+"Wherever you go, I will find your tracks before the wind does. I promise you.",
+"ending",
+""
+],
+"19dbeb352c": [
+"narrator",
+"This was the first memory Eli sold to the caravan.",
+"ending",
+""
+],
+"7ac1a2d26c": [
+"hero",
+"Now it's my turn, Eli. I'm going to find you.",
+"ending",
+"stern"
+],
+"fd590ff214": [
+"narrator",
+"At the bottom of the well, there was a door. And behind it, an entire city, asleep.",
+"ending",
+""
+],
+"e0319243b4": [
+"hero",
+"This is our house. This is what he gave away.",
+"bark",
+"sad"
+],
+"3141227f6e": [
+"narrator",
+"In the well, you found a memory Eli had sold: the day he saved your life.",
+"opening",
+""
+],
+"2ad1060d4a": [
+"narrator",
+"He doesn't remember it any more. You do.",
+"opening",
+""
+],
+"e8473937e2": [
+"narrator",
+"Under the desert lies a city that no map remembers.",
+"opening",
+""
+],
+"97cc0c148b": [
+"narrator",
+"No birds. No voices. Only the wind, going from door to door.",
+"opening",
+""
+],
+"d0afda8400": [
+"hero",
+"It's so quiet. Where did everyone go?",
+"opening",
+"afraid"
+],
+"f71cbf3071": [
+"narrator",
+"The great wind still walks these streets.",
+"wind",
+""
+],
+"02b2ce3dc9": [
+"narrator",
+"When it blows, get behind a wall. When it rests, run.",
+"wind",
+""
+],
+"ac5f20f5b5": [
+"narrator",
+"They're all still here. An entire city of Husks.",
+"sleepers",
+""
+],
+"2340501a36": [
+"narrator",
+"Don't wake them.",
+"sleepers",
+""
+],
+"082da3f5a0": [
+"narrator",
+"They barred their doors and waited for the wind to pass.",
+"memory_doors_right",
+""
+],
+"bf6225bf7c": [
+"narrator",
+"It never did.",
+"memory_doors_right",
+""
+],
+"10be9adda9": [
+"narrator",
+"If they left, then who barred the doors from the inside?",
+"memory_doors_wrong",
+""
+],
+"7319ea28c1": [
+"merchant",
+"No shadow, no name. No name, and the wind can't find you. Who's next?",
+"memory_queue_right",
+""
+],
+"6d916ae8f1": [
+"narrator",
+"One by one, they stepped up. And one by one, they were safe. And nobody at all.",
+"memory_queue_right",
+""
+],
+"e2366fc7da": [
+"hero",
+"The Husks... They were all just trying to survive.",
+"memory_queue_right",
+"sad"
+],
+"696bc9ba24": [
+"narrator",
+"They were waiting for something. Something that made them lighter.",
+"memory_queue_wrong",
+""
+],
+"bd43b59595": [
+"kerem",
+"I have a brother. I have a brother, and his name is... his name is...",
+"memory_name_right",
+"afraid"
+],
+"4d8758b1fd": [
+"narrator",
+"He wrote it until his fingers bled. And then he looked at it, and couldn't read it.",
+"memory_name_right",
+""
+],
+"bbeff4ab04": [
+"hero",
+"It's all right, Eli. I'll remember for both of us.",
+"memory_name_right",
+"tender"
+],
+"d5f35c5899": [
+"narrator",
+"It's one word. Always the same word.",
+"memory_name_wrong",
+""
+],
+"b5efc2bb23": [
+"kerem",
+"Go! I've got it! Go on, up, all of you!",
+"memory_shutter_right",
+"stern"
+],
+"3f9eaa940e": [
+"narrator",
+"He didn't know their names. He'd almost lost his own. He helped them anyway.",
+"memory_shutter_right",
+""
+],
+"7f546a188a": [
+"narrator",
+"Somebody stood here for a long time. What for?",
+"memory_shutter_wrong",
+""
+],
+"6f0af344db": [
+"kerem",
+"Run! Don't look back! I'll hold the gate!",
+"memory_gate_right",
+"afraid"
+],
+"e7d217c657": [
+"hero",
+"Then hold it for me, too!",
+"memory_gate_right",
+"stern"
+],
+"cbcb50f443": [
+"narrator",
+"Whatever he did here, he did it in a hurry.",
+"memory_gate_wrong",
+""
+],
+"47411cd8d2": [
+"narrator",
+"The wind has learned your name.",
+"chase",
+""
+],
+"7b2b2585a4": [
+"narrator",
+"Run.",
+"chase",
+""
+],
+"bb8ab9c2e3": [
+"narrator",
+"Behind you, the storm beat against the gate, and then it was still.",
+"ending",
+""
+],
+"782286a1fa": [
+"narrator",
+"The wind had left one thing behind. A scrap of red cloth.",
+"ending",
+""
+],
+"348492bc4b": [
+"hero",
+"His scarf... He took off his scarf.",
+"ending",
+"sad"
+],
+"404c4ce3d8": [
+"narrator",
+"Eli no longer remembers who gave it to him.",
+"ending",
+""
+],
+"a81edcb65d": [
+"narrator",
+"And there, at the end of the road, stood a palace made of mirrors.",
+"ending",
+""
+],
+"4517931a77": [
+"hero",
+"Then I'll go in there and remind you.",
+"ending",
+"stern"
+],
+"bcc6334c84": [
+"hero",
+"If I'd never been sick, he'd still be home.",
+"bark",
+"cry"
+],
+"76473eaa4d": [
+"narrator",
+"Eli sold his shadow. The wind took his tracks. Now only his name is left.",
+"opening",
+""
+],
+"a93320f6d3": [
+"narrator",
+"They say these mirrors never forget a face.",
+"opening",
+""
+],
+"6d1a3ae38e": [
+"narrator",
+"They keep everyone who ever looked into them.",
+"opening",
+""
+],
+"0c465f4d2f": [
+"hero",
+"Then you've seen him. Show me my brother.",
+"opening",
+"stern"
+],
+"8470ec36dd": [
+"hero",
+"That's me... But it moved after I did.",
+"gallery",
+"afraid"
+],
+"195c23ca8a": [
+"narrator",
+"Your shadow stood up. And it waited for you to take the first step.",
+"follow",
+""
+],
+"cd758dd26a": [
+"narrator",
+"It has followed you long enough. Now it wants to be the one who leads.",
+"hostile",
+""
+],
+"729207cdb8": [
+"narrator",
+"Keep moving. Don't let it catch you.",
+"hostile",
+""
+],
+"195da99385": [
+"kerem",
+"Take it. I don't need to look at myself. I need to get in.",
+"memory_glass_right",
+"stern"
+],
+"af3fa01b2d": [
+"narrator",
+"And the mirror took his face.",
+"memory_glass_right",
+""
+],
+"c7faa3b08c": [
+"narrator",
+"The mirror is whole. So what did it cost him to get in?",
+"memory_glass_wrong",
+""
+],
+"627c19ff22": [
+"kerem",
+"One more lamp. Then the next one. Then the next one.",
+"memory_round_right",
+"calm"
+],
+"1bab2ff6cb": [
+"kerem",
+"Why do I do this? ... One more lamp.",
+"memory_round_right",
+"sad"
+],
+"6a401efd8d": [
+"hero",
+"He used to light a lamp for me when I was scared of the dark.",
+"memory_round_right",
+"tender"
+],
+"b680913456": [
+"narrator",
+"He walked here a thousand times. Always the same way.",
+"memory_round_wrong",
+""
+],
+"c6d53fd279": [
+"merchant",
+"There's a second boy. The one with the fever. His shadow would fetch a good price.",
+"memory_between_right",
+""
+],
+"1b23de38b1": [
+"kerem",
+"You will never touch him. Take my name. Take everything. But not him.",
+"memory_between_right",
+"stern"
+],
+"3bd40c200f": [
+"merchant",
+"Everything, then. It's a deal.",
+"memory_between_right",
+"sly"
+],
+"1d7a5633bc": [
+"hero",
+"Eli... What have you done?",
+"memory_between_right",
+"sad"
+],
+"1c7283305d": [
+"narrator",
+"Three stood here. One of them was only drawn in the sand.",
+"memory_between_wrong",
+""
+],
+"57f74c3222": [
+"kerem",
+"Nobody comes here. Nobody's looking for me.",
+"memory_swept_right",
+"sad"
+],
+"7304bbceba": [
+"hero",
+"I am. I'm looking for you!",
+"memory_swept_right",
+"afraid"
+],
+"868479adcd": [
+"narrator",
+"Somebody was here only a moment ago.",
+"memory_swept_wrong",
+""
+],
+"51417673aa": [
+"narrator",
+"Whoever loses his shadow becomes a Husk.",
+"shadow",
+""
+],
+"a6d806ab12": [
+"narrator",
+"Whoever is beaten by it, disappears.",
+"shadow",
+""
+],
+"cfedcd1c11": [
+"narrator",
+"It only knows what you've already done. Lead it into the light.",
+"shadow",
+""
+],
+"427f47fc09": [
+"narrator",
+"It didn't want to hurt you. It only wanted to be let back in.",
+"shadow_down",
+""
+],
+"125dc71f45": [
+"hero",
+"Come on. We're going to get Eli.",
+"shadow_down",
+"tender"
+],
+"3466a33bb9": [
+"narrator",
+"And there he stood. With a lamp in his hand.",
+"ending",
+""
+],
+"717c80518f": [
+"hero",
+"Eli! It's me! I found you!",
+"ending",
+"tender"
+],
+"cffe2e0060": [
+"kerem",
+"The palace is closed, little one. Did you lose your way?",
+"ending",
+"calm"
+],
+"eac364b7be": [
+"hero",
+"Eli... it's me. Your brother.",
+"ending",
+"sad"
+],
+"d4808bf538": [
+"kerem",
+"I don't have a brother.",
+"ending",
+"calm"
+],
+"d808dc70d7": [
+"narrator",
+"The boy looked down, at the tracks behind you. And he couldn't help it. He read them.",
+"ending",
+""
+],
+"b392a4bab9": [
+"kerem",
+"Look here. See how deep the heel is? You've come a long way. And you never once stopped.",
+"ending",
+"calm"
+],
+"12dff809ce": [
+"kerem",
+"Who would walk that far... for me?",
+"ending",
+"sad"
+],
+"6a19edc584": [
+"merchant",
+"How touching. But a shadow that's been sold can only be bought back with another one.",
+"ending",
+"sly"
+],
+"aa5bdb0339": [
+"merchant",
+"Think it over, boy. You have until the wind rises.",
+"ending",
+"sly"
+],
+"4c886719d9": [
+"hero",
+"I'm so tired, Eli. But I'm not stopping.",
+"bark",
+"cry"
+],
+"1603b3fe4d": [
+"narrator",
+"You found your brother. He just couldn't find you.",
+"opening",
+""
+],
+"3635ddeec9": [
+"narrator",
+"There was one hour left until the wind.",
+"opening",
+""
+],
+"a0b5dccc76": [
+"kerem",
+"I'll walk you as far as the gate. It's dark out there, and I have a lamp.",
+"opening",
+"calm"
+],
+"25a4808b43": [
+"hero",
+"You'd do that? You don't even know me.",
+"opening",
+"tender"
+],
+"f8333ba00e": [
+"kerem",
+"No. But you look like somebody who's scared of the dark.",
+"opening",
+"tender"
+],
+"0dd9ae6f05": [
+"hero",
+"I used to be.",
+"opening",
+"sad"
+],
+"cff956566c": [
+"kerem",
+"Two of them. A big one, and a little one. And the big one never once changed sides.",
+"memory_beside_right",
+"calm"
+],
+"dfc77c4bce": [
+"kerem",
+"He's keeping the wind off him. The whole way.",
+"memory_beside_right",
+"tender"
+],
+"6f47e08cc9": [
+"hero",
+"He always did.",
+"memory_beside_right",
+"sad"
+],
+"aae174065e": [
+"kerem",
+"You're lucky. I wish I'd had somebody like that.",
+"memory_beside_right",
+"sad"
+],
+"aeee1a1876": [
+"kerem",
+"No. Look again. The big one stays on the outside.",
+"memory_beside_wrong",
+"calm"
+],
+"a927a60ce9": [
+"kerem",
+"The sand holds, as long as the light's on it. So don't run ahead of me.",
+"bridge",
+"afraid"
+],
+"45bf2610ab": [
+"hero",
+"I won't. Not this time.",
+"bridge",
+"tender"
+],
+"3f548cd8e5": [
+"kerem",
+"Don't look at their faces. That's what I do.",
+"sleepers",
+"afraid"
+],
+"61768dc38a": [
+"hero",
+"They were people, Eli.",
+"sleepers",
+"sad"
+],
+"c7e0bb408f": [
+"kerem",
+"...What did you call me?",
+"sleepers",
+"afraid"
+],
+"62b3a3a945": [
+"kerem",
+"It's coming. It'll blow the lamp out!",
+"wind",
+"afraid"
+],
+"96247c48a7": [
+"hero",
+"Get behind the wall! Stay with me!",
+"wind",
+"afraid"
+],
+"e67926b1fe": [
+"kerem",
+"One of them gave his cloak away, and sat there freezing until morning.",
+"memory_cloak_right",
+"calm"
+],
+"190932dd78": [
+"kerem",
+"Why does that make me want to cry?",
+"memory_cloak_right",
+"sad"
+],
+"924eba6d62": [
+"hero",
+"Because it was you.",
+"memory_cloak_right",
+"cry"
+],
+"9a43204e28": [
+"kerem",
+"Then why is there only one cloak, and two boys?",
+"memory_cloak_wrong",
+"calm"
+],
+"fe9aaf8750": [
+"narrator",
+"This is what the merchant made, out of everyone who ever said yes.",
+"giant",
+""
+],
+"a9f31b6985": [
+"kerem",
+"My lamp! I can't see! Where are you?",
+"giant",
+"afraid"
+],
+"de18ed82cd": [
+"hero",
+"Stay there, Eli. The sun's coming up. I'll keep it off you.",
+"giant",
+"stern"
+],
+"1b9a674506": [
+"narrator",
+"A thousand shadows, and not one of them knew where to go.",
+"giant_down",
+""
+],
+"a851abe7c4": [
+"kerem",
+"You stood in front of me.",
+"giant_down",
+"tender"
+],
+"a043036f7b": [
+"hero",
+"I learned that from somebody.",
+"giant_down",
+"tender"
+],
+"2a4a48e3e9": [
+"merchant",
+"The wind is rising, little one. Have you thought it over?",
+"bargain",
+"sly"
+],
+"bf089d18e8": [
+"merchant",
+"A shadow for a shadow. He gets everything back. His name. His songs. You.",
+"bargain",
+"sly"
+],
+"32aac22c3c": [
+"merchant",
+"And you... you'll be the one the wind forgets.",
+"bargain",
+"stern"
+],
+"d2e24a7c90": [
+"kerem",
+"Don't do it. I don't even know who you are!",
+"bargain",
+"afraid"
+],
+"76d226cf7f": [
+"hero",
+"I know. That's the worst part.",
+"bargain",
+"cry"
+],
+"d775b54b22": [
+"narrator",
+"I've told you everything I could read. The last few steps... you'll have to walk yourself.",
+"bargain",
+""
+],
+"6e5f0b81ba": [
+"hero",
+"He gave everything for me. And he never told me.",
+"ending_give",
+"sad"
+],
+"f2b89257c5": [
+"hero",
+"Now it's my turn, Eli.",
+"ending_give",
+"cry"
+],
+"7c9c8cf8af": [
+"merchant",
+"Oh... it's warm. They're never warm.",
+"ending_give",
+"calm"
+],
+"7290c97c58": [
+"narrator",
+"Your shadow stood up. It looked at you one last time. And it went to him.",
+"ending_give",
+""
+],
+"e79fd50469": [
+"kerem",
+"I know this. I know all of this. The bell... the well...",
+"ending_give",
+"afraid"
+],
+"e97d8a0ba1": [
+"kerem",
+"Little brother? Brother! Where are you?",
+"ending_give",
+"cry"
+],
+"c99ee2fd8d": [
+"hero",
+"I'm here! Eli, I'm right here!",
+"ending_give",
+"cry"
+],
+"7c15e367a8": [
+"narrator",
+"He looked straight through you.",
+"ending_give",
+""
+],
+"b5f92175f8": [
+"kerem",
+"There was somebody here. I know there was somebody here!",
+"ending_give",
+"cry"
+],
+"5ec6f868dd": [
+"hero",
+"Then read my tracks, Eli. Before the wind does.",
+"ending_give",
+"tender"
+],
+"7576c0f02a": [
+"narrator",
+"This morning, Eli woke up at home. He remembered every song, and every well, and every word.",
+"ending_give",
+""
+],
+"81ef7a324e": [
+"narrator",
+"And there were two beds. And nobody could tell him why.",
+"ending_give",
+""
+],
+"199c42f223": [
+"kerem",
+"Small feet. And look how deep the heel is.",
+"ending_give",
+"sad"
+],
+"7c32659030": [
+"kerem",
+"He was so tired. And he never once stopped.",
+"ending_give",
+"cry"
+],
+"b38b8fe8ae": [
+"narrator",
+"I was that boy. I've read those tracks every day of my life. And I've told you every step.",
+"ending_give",
+"cry"
+],
+"c582c007b8": [
+"narrator",
+"I still don't know his name. But I know he was my brother.",
+"ending_give",
+"cry"
+],
+"e7f178f2d1": [
+"narrator",
+"So if you see him, out there... tell him I'm still reading.",
+"ending_give",
+"cry"
+],
+"a88d3a4aa9": [
+"hero",
+"No. He paid so that I could live. I won't sell that.",
+"ending_stay",
+"stern"
+],
+"304c147549": [
+"merchant",
+"Then he'll never know you. Not tomorrow. Not ever.",
+"ending_stay",
+"stern"
+],
+"0679ab08d5": [
+"hero",
+"Then I'll tell him. Every single day.",
+"ending_stay",
+"cry"
+],
+"de0bd3e67f": [
+"hero",
+"Come on, Eli. Let's go home.",
+"ending_stay",
+"tender"
+],
+"24e281048c": [
+"kerem",
+"Eli... Is that my name?",
+"ending_stay",
+"sad"
+],
+"c5ab005343": [
+"hero",
+"It is. It's a good one.",
+"ending_stay",
+"cry"
+],
+"f85644e860": [
+"kerem",
+"Tell me again. About the two brothers.",
+"ending_stay",
+"tender"
+],
+"5cb74c4e80": [
+"hero",
+"There were two brothers. And one of them always walked on the outside.",
+"ending_stay",
+"tender"
+],
+"4d883266bb": [
+"kerem",
+"Where the wind is.",
+"ending_stay",
+"calm"
+],
+"5f7f5b3ca4": [
+"hero",
+"I never told you that part.",
+"ending_stay",
+"cry"
+],
+"88f45f5e25": [
+"narrator",
+"I was the one with the lamp. I never got it back. Not the bell. Not the well. Not one day of it.",
+"ending_stay",
+"cry"
+],
+"ea931cdd40": [
+"narrator",
+"But every evening, somebody told me this story. Until it was mine.",
+"ending_stay",
+"cry"
+],
+"216934216d": [
+"narrator",
+"And now... I've told it to you.",
+"ending_stay",
+"cry"
+],
+"5ff480a6ad": [
+"hero",
+"You said a shadow is everything he remembers.",
+"memory_all_right",
+"stern"
+],
+"51e241ec88": [
+"hero",
+"Well, I remember it. I remember all of it.",
+"memory_all_right",
+"stern"
+],
+"762560b6b3": [
+"merchant",
+"That's not a shadow, boy. That's only a story.",
+"memory_all_right",
+"sly"
+],
+"2fd22a77ef": [
+"hero",
+"He sat by my bed for three days. And he went out to find me water.",
+"memory_all_right",
+"tender"
+],
+"7022ea0784": [
+"hero",
+"He climbed down into the dark, and he carried me out on his back.",
+"memory_all_right",
+"tender"
+],
+"6933ff82da": [
+"hero",
+"He wrote my name in the sand, until his fingers bled!",
+"memory_all_right",
+"cry"
+],
+"a6a01e12b3": [
+"merchant",
+"Stop. Stop it! Stop reading!",
+"memory_all_right",
+"afraid"
+],
+"4ad7beb3a1": [
+"hero",
+"And he always, always walked on the outside!",
+"memory_all_right",
+"cry"
+],
+"6fbed56b09": [
+"narrator",
+"And the sand remembered.",
+"memory_all_right",
+""
+],
+"855eebb2e0": [
+"narrator",
+"All over the desert, people stood up, and went looking for their shadows.",
+"memory_all_right",
+""
+],
+"576e4bd2ee": [
+"kerem",
+"Behind the jar.",
+"memory_all_right",
+"sad"
+],
+"da49e93fe5": [
+"hero",
+"What?",
+"memory_all_right",
+"afraid"
+],
+"bf642a908c": [
+"kerem",
+"You always hid behind the same jar.",
+"memory_all_right",
+"cry"
+],
+"8ec46c229d": [
+"hero",
+"Eli?",
+"memory_all_right",
+"cry"
+],
+"5561c2015d": [
+"kerem",
+"Hello, little brother.",
+"memory_all_right",
+"cry"
+],
+"e175557e54": [
+"hero",
+"We did.",
+"memory_all_right",
+"tender"
+],
+"189ca13878": [
+"narrator",
+"I was the boy with the lamp. The one who forgot.",
+"memory_all_right",
+"cry"
+],
+"e1df3d9417": [
+"narrator",
+"The wind still comes, every evening. It takes everything it can carry. Let it.",
+"memory_all_right",
+"cry"
+],
+"b6d341446a": [
+"narrator",
+"You've read it now. And that makes one more of us who remembers.",
+"memory_all_right",
+"cry"
+],
+"fb9e920a71": [
+"narrator",
+"You know these tracks. You've followed them all the way here.",
+"memory_all_wrong",
+""
+],
+"568812310b": [
+"kerem",
+"You walk like you're counting your steps.",
+"bark",
+"calm"
+],
+"4031c6c49e": [
+"hero",
+"Somebody taught me to.",
+"bark",
+"tender"
+],
+"eba372f370": [
+"kerem",
+"Did you find him? The one you were looking for?",
+"bark",
+"tender"
+],
+"70584c345f": [
+"hero",
+"Yes. I found him.",
+"bark",
+"sad"
+],
+"2f6acec365": [
+"kerem",
+"What was he like? Your brother?",
+"bark",
+"calm"
+],
+"2a00448c5d": [
+"hero",
+"He was the bravest person in the whole desert.",
+"bark",
+"tender"
+]
+}

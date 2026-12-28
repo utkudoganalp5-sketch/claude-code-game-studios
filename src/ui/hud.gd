@@ -3,10 +3,16 @@ extends Control
 ## Everything over the picture: bars, spoken lines, hints, fades and the red edge of a wound.
 
 const BAR := 78.0
+## The name over a spoken line, in the colour of whoever says it.
+const SPEAKERS: Dictionary[String, Array] = {
+	"hero": ["You", Color("63d8d4")], "kerem": ["Eli", Color("ff8a72")], "merchant": ["The Merchant", Color("ffc46e")],
+	"echo": ["The Echo", Color("8fe0d8")], "weigher": ["The Weigher", Color("c0a2ff")],
+}
 
 @onready var _top: ColorRect = %TopBar
 @onready var _bottom: ColorRect = %BottomBar
 @onready var _line: Label = %Line
+@onready var _speaker: Label = %Speaker
 @onready var _hint: Label = %Hint
 @onready var _fade: ColorRect = %Fade
 @onready var _wound: ColorRect = %Wound
@@ -55,12 +61,21 @@ func bars(on: bool) -> void:
 
 func say(text: String, seconds: float) -> void:
 	_line.text = text
+	if text == "":
+		_speaker.text = ""
 	_line.modulate.a = 0.0
 	if seconds > 0.0:
 		var tween := create_tween()
 		tween.tween_property(_line, "modulate:a", 1.0, 0.3)
 		tween.tween_interval(maxf(0.0, seconds - 0.6))
 		tween.tween_property(_line, "modulate:a", 0.0, 0.3)
+
+
+## Names who speaks. The narrator, and voices nobody can place, stay unnamed.
+func speaker(who: String) -> void:
+	var known: Array = SPEAKERS.get(who, ["", Color.WHITE])
+	_speaker.text = known[0]
+	_speaker.add_theme_color_override(&"font_color", known[1])
 
 
 func hint(text: String) -> void:

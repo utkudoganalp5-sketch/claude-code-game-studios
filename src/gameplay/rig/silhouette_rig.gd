@@ -6,12 +6,19 @@ extends Node2D
 
 enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER, VILLAGER, SAND_CHILD, ECHO, SHADOW }
 enum Pose { STAND, KNEEL, LIE }
+## What a figure shows while it speaks: in the head, the back and the eyes.
+enum Feeling { CALM, SAD, AFRAID, STERN, CRY }
 
 const INK := Color("120d1c")
 const TEAL := Color("2fb3b0")
 const RED := Color("e0483a")
 const SAND := Color("ffd58a")
 const SCARF_POINTS := 8
+## The middle of the curled body, and so the height it rolls at.
+const BALL := Vector2(0, -26)
+## How the head sinks (above 0) or draws back for each Feeling, and how high the hand comes.
+const BOWS: Array[float] = [0.0, 0.34, -0.2, -0.08, 0.5]
+const HANDS: Array[float] = [0.6, 0.35, 1.0, 0.8, 0.9]
 ## How much higher the hips are when standing still, on legs that are almost straight.
 const TALLER := 4.2
 const HUSKS: Array[Kind] = [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO]
@@ -33,6 +40,11 @@ var spin: float = 0.0        ## roll, radians
 var crouch: float = 0.0
 var swing: float = -1.0      ## staff or arm strike, 0..1; below 0 none
 var windup: float = 0.0      ## Susuz arms raised, 0..1
+var tuck: float = 0.0        ## curled into a ball, 0..1, for the roll
+var push: float = 0.0        ## leaning on something heavy, 0..1
+var jolt: float = 0.0        ## thrown back by a blow given or taken; it settles by itself
+var talk: float = 0.0        ## how far the mouth is open
+var feeling: Feeling = Feeling.CALM
 var glow: float = 0.0        ## light burning through a Susuz, 0..1
 var fade: float = 1.0        ## 1 whole, 0 gone; it crumbles upward
 var has_staff: bool = true
@@ -56,6 +68,8 @@ var _neck := Vector2(0, -80)
 var _joint: Vector2
 var _lit_pass: bool = false
 var _side: float = 1.0
+var _bow: float = 0.0
+var _gesture: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -67,6 +81,9 @@ func _process(delta: float) -> void:
 
 # With the body's steps, so the cloth and the figure are interpolated as one.
 func _physics_process(delta: float) -> void:
+	jolt = move_toward(jolt, 0.0, delta * 4.5)
+	_bow = lerpf(_bow, BOWS[feeling] + 0.07 * talk, 1.0 - exp(-delta * 5.0))
+	_gesture = lerpf(_gesture, HANDS[feeling] if talk > 0.0 else 0.0, 1.0 - exp(-delta * 4.0))
 	if kind in SCARVED and is_visible_in_tree():
 		_move_scarf(minf(delta, 0.033))
 
@@ -79,7 +96,7 @@ func reset_scarf() -> void:
 
 ## How it stands and moves right now, for whoever will do the same later.
 func snapshot() -> PackedFloat32Array:
-	return [facing, phase, stride, lean, airborne, rise, spin, crouch, swing]
+	return [facing, phase, stride, lean, airborne, rise, spin, crouch, swing, tuck, push]
 
 
 ## Takes on what snapshot gave.
@@ -93,6 +110,8 @@ func take(how: PackedFloat32Array) -> void:
 	spin = how[6]
 	crouch = how[7]
 	swing = how[8]
+	tuck = how[9]
+	push = how[10]
 
 
 func height_scale() -> float:
@@ -132,7 +151,7 @@ func _body_transform() -> Transform2D:
 	if pose == Pose.LIE:
 		return Transform2D(-PI * 0.5, Vector2(40, -9))
 	if spin != 0.0:
-		return Transform2D(0.0, Vector2(0, -30)) * Transform2D(spin, Vector2.ZERO) * Transform2D(0.0, Vector2(0, 46))
+		return Transform2D(0.0, BALL) * Transform2D(spin, Vector2.ZERO) * Transform2D(0.0, -BALL)
 	return Transform2D.IDENTITY
 
 
@@ -344,26 +363,39 @@ func _draw_person(ink: Color, accent: Color) -> void:
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var breath := sin(_clock * 2.1) * 0.9 * (1.0 - run)
 	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 + 18.0 * low - _bob() - TALLER * (1.0 - low) * (1.0 - airborne) * (1.0 - smoothstep(0.0, 0.3, stride)))
-	var tilt := lean + 0.17 * run + 0.35 * low
+	# The staff's blow comes from the legs: weight back, then through and low.
+	var back_swing := smoothstep(0.0, 0.2, swing) * (1.0 - smoothstep(0.22, 0.38, swing))
+	var through := smoothstep(0.22, 0.42, swing) * (1.0 - smoothstep(0.68, 1.0, swing))
+	var strain := push * (sin(_clock * 31.0) * 0.5 if stride < 0.1 else 0.0)
+	hip += Vector2(-5.0 * back_swing + 8.0 * through - 21.0 * push + strain, 6.0 * through + 7.0 * push)
+	hip = hip.lerp(BALL + Vector2(-15, 7), tuck)
+	var tilt := lean + 0.17 * run + 0.35 * low - 0.24 * back_swing + 0.34 * through + 0.44 * push - 0.3 * jolt + 0.2 * _bow * (1.0 - low)
+	tilt = lerpf(tilt, 1.0, tuck)
 	var up := Vector2(sin(tilt), -cos(tilt))
-	var chest := hip + up * (35.0 + breath)
+	var chest := hip + up * lerpf(35.0 + breath, 23.0, tuck)
 	_neck = chest + up * 5.0
 	for i: int in [1, 0]:
 		var foot := _foot(i)
 		if pose == Pose.KNEEL:
 			foot = Vector3(13.0 - 35.0 * i, -2.0 * i, 0.9 * i)
+		foot.x += (13.0 - 25.0 * i) * through - 16.0 * push
+		if push > 0.0 and stride < 0.1: # planted wide against a weight that will not move
+			foot.x += (4.0 - 14.0 * i) * push
+		foot = foot.lerp(Vector3(BALL.x + 5.0 - 6.0 * i, BALL.y + 17.0 - 3.0 * i, 0.5), tuck)
 		_leg(hip + Vector2(2.0 - 4.0 * i, 0), foot, 24.0, Vector2(12.0, 6.5), Vector2(10, 5), ink)
 	var back := up.orthogonal() * -1.0
-	var flare := 9.0 * run + 5.0 * airborne + 2.0 * sin(_clock * 3.0 + 1.0) * wind
+	var flare := (9.0 * run + 5.0 * airborne + 2.0 * sin(_clock * 3.0 + 1.0) * wind) * (1.0 - tuck)
+	var hem := 1.0 - 0.7 * tuck # drawn in, so nothing drags
 	if LookSteps.has(2): # a cloak behind, that lags and fills with the wind
 		var trail := flare * 1.5 + 4.0 * sin(_clock * 2.3) * wind + 6.0 * absf(lean)
-		_cloth([chest + Vector2(-3, -5), chest + Vector2(-10, 1), chest.lerp(hip, 0.55) + Vector2(-13 - trail * 0.35, 0), hip + Vector2(-13 - trail, 14 - trail * 0.3),
-			hip + Vector2(-9 - trail * 0.8, 22 - trail * 0.42), hip + Vector2(-5 - trail * 0.4, 18), hip + Vector2(0, 22), hip + Vector2(3, 6)], ink, 0.8)
+		_cloth([chest + Vector2(-3, -5), chest + Vector2(-10, 1), chest.lerp(hip, 0.55) + Vector2(-13 - trail * 0.35, 0), hip + Vector2(-13 - trail, (14 - trail * 0.3) * hem),
+			hip + Vector2(-9 - trail * 0.8, (22 - trail * 0.42) * hem), hip + Vector2(-5 - trail * 0.4, 18 * hem), hip + Vector2(0, 22 * hem), hip + Vector2(3, 6)], ink, 0.8)
 	_cloth([
 		chest + Vector2(-7, -2), chest + Vector2(6, -3), chest + Vector2(9, 9), hip + Vector2(8, 4),
-		hip + Vector2(11, 17), hip + Vector2(1, 14), hip + Vector2(-9 - flare, 19 - flare * 0.4), hip + Vector2(-10, 0), chest + Vector2(-9.5, 10),
+		hip + Vector2(11, 17 * hem), hip + Vector2(1, 14 * hem), hip + Vector2(-9 - flare, (19 - flare * 0.4) * hem), hip + Vector2(-10, 0), chest + Vector2(-9.5, 10),
 	], ink)
-	var head := _neck + up * 12.0 + Vector2(1.5, 0)
+	var nod := up.rotated(_bow * (1.0 - tuck) + 1.15 * tuck)
+	var head := _neck + nod * 12.0 + Vector2(1.5, 0)
 	draw_circle(head, 10.2, ink)
 	draw_colored_polygon([head + Vector2(-9, -5), head + Vector2(-2, -12.5), head + Vector2(8, -9), head + Vector2(11, -3), head + Vector2(13.5, 2.5), head + Vector2(9.5, 4), head + Vector2(6, 10), head + Vector2(-7, 9)], ink)
 	draw_colored_polygon([head + Vector2(-8, -7), head + Vector2(-15, -3), head + Vector2(-12, 2), head + Vector2(-8, 3)], ink) # the knot of the head wrap
@@ -373,15 +405,27 @@ func _draw_person(ink: Color, accent: Color) -> void:
 		for x: float in [4.4, 9.4]:
 			draw_circle(head + Vector2(x, -1), 1.9, Color(0.93, 0.88, 1.0, fade * (0.75 + 0.25 * sin(_clock * 3.0))))
 	_taper(_neck + back * 6.0, _neck - back * 6.5, 8.0, 7.0, accent)
-	_draw_arms(ink, chest, run, low)
+	_draw_arms(ink, chest, run, low, through)
 
 
 ## What shows when the camera comes near: a face under the wrap, a belt, a fold of cloth.
 func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
 	var skin := Color(0.5, 0.29, 0.2, fade)
 	draw_colored_polygon([head + Vector2(3.5, -4), head + Vector2(10.4, -3), head + Vector2(12.4, 1.8), head + Vector2(9.6, 3.2), head + Vector2(8.6, 6.6), head + Vector2(3.0, 6.2), head + Vector2(1.4, 1)], skin)
-	draw_line(head + Vector2(5.6, -0.6), head + Vector2(8.6, -0.8), Color(0.08, 0.04, 0.07, fade), 1.7)
-	draw_line(head + Vector2(7.0, 4.4), head + Vector2(9.0, 4.2), Color(0.3, 0.13, 0.12, fade), 1.0)
+	var dark := Color(0.08, 0.04, 0.07, fade)
+	var shut := fmod(_clock + float(kind) * 1.3, 3.7) < 0.12 or feeling == Feeling.CRY
+	if shut:
+		draw_line(head + Vector2(5.6, -0.2), head + Vector2(8.8, -0.3), dark, 1.2)
+	else:
+		var wide := 1.5 if feeling == Feeling.AFRAID else 1.1
+		draw_circle(head + Vector2(7.3, -0.7), wide + 0.5, Color(0.93, 0.86, 0.76, fade))
+		draw_circle(head + Vector2(7.8, -0.7), 1.0, dark)
+	var worry := 1.1 if feeling in [Feeling.SAD, Feeling.AFRAID, Feeling.CRY] else -0.9 if feeling == Feeling.STERN else 0.0
+	draw_line(head + Vector2(5.0, -2.9 + worry * 0.4), head + Vector2(9.4, -3.1 - worry), dark, 1.3)
+	draw_line(head + Vector2(6.8, 4.4), head + Vector2(9.2, 4.2), Color(0.3, 0.1, 0.1, fade), 1.0 + 2.4 * talk)
+	if feeling == Feeling.CRY:
+		var run_down := fmod(_clock * 0.9, 1.0)
+		draw_circle(head + Vector2(7.6, 0.6 + run_down * 6.0), 0.9, Color(0.8, 0.92, 1.0, fade * (1.0 - run_down)))
 	var cloth := Color(0.2, 0.14, 0.27, fade)
 	draw_colored_polygon([chest + Vector2(1, 0), chest + Vector2(6.5, 1), chest + Vector2(7.5, 9), hip + Vector2(6, 2), hip + Vector2(1, 1)], cloth)
 	draw_line(hip + Vector2(-9, -1), hip + Vector2(8, 2), Color(0.42, 0.26, 0.16, fade), 3.0)
@@ -399,7 +443,7 @@ func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
 		draw_line(hip + Vector2(-11, -1), hip + Vector2(-1, 0), Color(0.5, 0.32, 0.18, fade), 1.4)
 
 
-func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
+func _draw_arms(ink: Color, chest: Vector2, run: float, low: float, through: float) -> void:
 	var shoulder := chest + Vector2(0, 4)
 	# Arms go against the legs, and fold as the pace grows.
 	var sway := cos(phase - 0.25) * 19.0 * run
@@ -409,27 +453,51 @@ func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
 		hand = shoulder + Vector2(26, 22)
 		other = shoulder + Vector2(18, 30)
 	var staff := deg_to_rad(-78.0 + 16.0 * run)
+	if _gesture > 0.01 and low < 0.5: # the free hand speaks along
+		other = other.lerp(shoulder + Vector2(19.0 + 3.0 * talk, 12.0 - 5.0 * sin(_clock * 2.7) - 4.0 * talk), _gesture)
+	if tuck > 0.0:
+		hand = hand.lerp(BALL + Vector2(14, 7), tuck)
+		other = other.lerp(BALL + Vector2(10, 11), tuck)
+		staff = lerp_angle(staff, -2.5, tuck)
+	if push > 0.0: # both palms on it, elbows bent, and the staff on the back
+		hand = hand.lerp(Vector2(15.0, shoulder.y + 5.0), push)
+		other = other.lerp(Vector2(15.0, shoulder.y + 19.0), push)
 	if swing >= 0.0:
 		var arc := ease(clampf((swing - 0.22) / 0.4, 0.0, 1.0), 0.45)
 		var angle := lerpf(-2.5, 0.75, arc)
 		if swing < 0.22:
-			angle = lerpf(-1.4, -2.5, swing / 0.22)
+			angle = lerpf(-1.4, -2.5, smoothstep(0.0, 1.0, swing / 0.22))
+		angle += 0.35 * smoothstep(0.62, 0.8, swing) * (1.0 - smoothstep(0.8, 1.0, swing)) - 0.6 * jolt # it carries on, or springs back
+		angle = lerpf(angle, -1.36, smoothstep(0.84, 1.0, swing))
 		hand = shoulder + Vector2.from_angle(angle) * 25.0
 		other = shoulder + Vector2.from_angle(angle + 0.25) * 17.0
 		staff = angle + 0.12
-		if arc > 0.02 and arc < 1.0:
-			var trail := PackedVector2Array()
+		if arc > 0.02 and through > 0.0 and not _lit_pass: # the air it cuts: broad at the staff, nothing behind
+			var outer := PackedVector2Array()
+			var inner := PackedVector2Array()
 			var shades := PackedColorArray()
-			for i: int in 9:
-				var a := lerpf(-2.38, staff, i / 8.0)
-				trail.append(shoulder + Vector2.from_angle(a) * 86.0)
-				shades.append(Color(1.0, 0.86, 0.6, 0.55 * i / 8.0 * fade))
-			draw_polyline_colors(trail, shades, 7.0, true)
+			var late := 1.0 - smoothstep(0.5, 0.78, swing)
+			for i: int in 13:
+				var share := i / 12.0
+				var a := lerpf(lerpf(-2.38, staff, 1.0 - late), staff, share)
+				outer.append(shoulder + Vector2.from_angle(a) * 92.0)
+				inner.append(shoulder + Vector2.from_angle(a) * lerpf(91.0, 56.0, share * share))
+				shades.append(Color(1.0, 0.92, 0.76, 0.5 * share * share * late * fade))
+			for i: int in 12:
+				draw_primitive([outer[i], outer[i + 1], inner[i + 1]], [shades[i], shades[i + 1], Color(shades[i + 1], 0.0)], [])
+				draw_primitive([outer[i], inner[i + 1], inner[i]], [shades[i], Color(shades[i + 1], 0.0), Color(shades[i], 0.0)], [])
 	_limb_to(shoulder, other, 17.0, -1.0, 8.0, 5.5, ink)
 	if has_staff and kind in [Kind.HERO, Kind.SHADOW] and pose != Pose.LIE:
 		var dir := Vector2.from_angle(staff)
-		_taper(hand - dir * 26.0, hand + dir * 60.0, 4.0, 5.0, ink)
-		draw_arc(hand + dir * 65.0 + dir.orthogonal() * 4.0, 7.0, staff - 2.4, staff + 1.6, 12, ink, 4.0, true)
+		if push > 0.5:
+			dir = Vector2.from_angle(-2.0)
+			_taper(shoulder + Vector2(-4, 34), shoulder + Vector2(-4, 34) + dir * 80.0, 4.0, 5.0, ink)
+			draw_arc(shoulder + Vector2(-4, 34) + dir * 85.0, 7.0, -4.4, -0.4, 12, ink, 4.0, true)
+		elif tuck > 0.5:
+			_taper(BALL + Vector2(-16, 14), BALL + Vector2(-4, -24), 4.0, 5.0, ink)
+		else:
+			_taper(hand - dir * 26.0, hand + dir * 60.0, 4.0, 5.0, ink)
+			draw_arc(hand + dir * 65.0 + dir.orthogonal() * 4.0, 7.0, staff - 2.4, staff + 1.6, 12, ink, 4.0, true)
 	_limb_to(shoulder, hand, 17.0, -1.0, 8.5, 6.0, ink)
 	if LookSteps.has(2) and not _lit_pass and kind in [Kind.HERO, Kind.KEREM, Kind.VILLAGER]:
 		draw_circle(hand, 2.9, Color(0.5, 0.29, 0.2, fade))
@@ -456,8 +524,8 @@ func _draw_susuz(ink: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var shiver := sin(_clock * 23.0) * 1.2 * (glow + windup)
-	var hip := Vector2(-4.0 + shiver, -60.0 + 34.0 * low - _bob() * 1.2)
-	var tilt := lean + 0.42 + 0.5 * low - 0.5 * windup
+	var hip := Vector2(-4.0 + shiver - 12.0 * jolt, -60.0 + 34.0 * low - _bob() * 1.2)
+	var tilt := lean + 0.42 + 0.5 * low - 0.5 * windup - 0.75 * jolt
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * 46.0
 	if kind == Kind.ECHO:
@@ -505,7 +573,7 @@ func _draw_robed(ink: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var bob := absf(sin(phase)) * 3.0 * run + sin(_clock * 1.6) * 0.8
 	var blow := (sin(_clock * 2.0) * 3.0 + 9.0 * run) * wind
-	var neck := Vector2(4.0 + 7.0 * windup, -98.0 - bob)
+	var neck := Vector2(4.0 + 7.0 * windup - 16.0 * jolt, -98.0 - bob + 4.0 * jolt)
 	var sway := sin(phase) * 7.0 * run
 	_cloth([
 		neck + Vector2(-7, 0), neck + Vector2(7, 0), neck + Vector2(20, 13), Vector2(17, -48), Vector2(24 + sway, 0),
@@ -518,7 +586,7 @@ func _draw_robed(ink: Color) -> void:
 		var trim := Color(0.62, 0.42, 0.2, fade) if kind == Kind.MERCHANT else Color(0.36, 0.24, 0.6, fade)
 		draw_line(Vector2(-18.5, -51), Vector2(16.5, -47), trim, 4.0, true)
 		draw_polyline([Vector2(-34 - blow * 2.0, -9), Vector2(-20 - blow, -2), Vector2(4 + sway * 0.4, -6), Vector2(23 + sway, -3)], trim, 2.2, true)
-	var head := neck + Vector2(3, -13)
+	var head := neck + Vector2(3, -13) + Vector2(3.0 * talk, 1.5 * talk + 8.0 * maxf(0.0, _bow))
 	draw_circle(head, 10.5, ink)
 	if kind == Kind.MERCHANT:
 		draw_set_transform_matrix(_figure() * Transform2D(0.0, head + Vector2(-2, -8)).scaled_local(Vector2(1.25, 0.72)))
@@ -531,7 +599,7 @@ func _draw_robed(ink: Color) -> void:
 		for i: int in 5: # beads hang where a face would be
 			draw_line(head + Vector2(-2 + i * 4, 1), head + Vector2(-1 + i * 4 + sin(_clock * 3.0 + i) * 1.5, 17), Color(0.62, 0.42, 1.0, 0.85 * fade), 1.6)
 	var shoulder := neck + Vector2(9, 11)
-	var hand := shoulder.lerp(shoulder + Vector2(30, 14), 0.75 + 0.25 * windup) + Vector2(sway * 0.4, 8.0 - 14.0 * windup)
+	var hand := shoulder.lerp(shoulder + Vector2(30, 14), 0.75 + 0.25 * windup) + Vector2(sway * 0.4 + 5.0 * _gesture, 8.0 - 14.0 * windup - _gesture * (9.0 + 4.0 * sin(_clock * 2.3)))
 	_limb_to(shoulder, hand, 19.0, -1.0, 13.0, 6.0, ink)
 	if kind == Kind.MERCHANT:
 		draw_line(hand, hand + Vector2(3, 15), ink, 2.0)

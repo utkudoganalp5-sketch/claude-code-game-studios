@@ -128,7 +128,7 @@ func start(fresh: bool) -> void:
 	chapter.player.health_changed.connect(func(now: int, full: int) -> void: _hud.wound(1.0 - now / float(full)))
 	chapter.cutscenes.bars_wanted.connect(_on_bars)
 	chapter.cutscenes.line_wanted.connect(_hud.say)
-	chapter.cutscenes.speaker_wanted.connect(%CloseUp.show_line)
+	chapter.cutscenes.speaker_wanted.connect(_hud.speaker)
 	chapter.cutscenes.fade_wanted.connect(_hud.fade)
 	chapter.cutscenes.memory_wanted.connect(_hud.memory)
 	chapter.cutscenes.card_wanted.connect(_hud.card)

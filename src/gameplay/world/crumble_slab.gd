@@ -48,10 +48,15 @@ func _physics_process(delta: float) -> void:
 				var grains := SandBurst.make(self, Vector2(0, 8), Vector2(width * 0.45, 6), 40)
 				grains.finished.connect(grains.queue_free)
 		State.FALLEN:
-			if _time >= return_time:
+			if _time >= return_time and not _is_filled():
 				reset()
 	_time += delta
 	queue_redraw()
+
+
+## Whether the hero is where the crust would form: it never closes around anyone.
+func _is_filled() -> bool:
+	return hero != null and Rect2(global_position + Vector2(-width * 0.5 - 16.0, -2.0), Vector2(width + 32.0, 104.0)).has_point(hero.global_position)
 
 
 func _draw() -> void:
@@ -62,6 +67,10 @@ func _draw() -> void:
 	var half := width * 0.5
 	var at := Vector2(shake, drop)
 	draw_colored_polygon([at + Vector2(-half, 0), at + Vector2(half, 0), at + Vector2(half - 14, 15), at + Vector2(8, 25), at + Vector2(-half + 20, 13)], Color("241a30"))
+	if state == State.SHAKING: # grains run out of the cracks before it goes
+		for i: int in 7:
+			var fall := fmod(_time * 190.0 + i * 23.0, 70.0)
+			draw_circle(Vector2(-half + 12.0 + i * (width - 24.0) / 6.0, 14.0 + fall), 1.6, Color(1.0, 0.8, 0.5, 1.0 - fall / 70.0))
 	draw_line(at + Vector2(-half, 1), at + Vector2(half, 1), Color(1.0, 0.76, 0.44, 0.9), 3.0)
 	for x: float in [-0.25, 0.1, 0.31]:
 		draw_line(at + Vector2(width * x, 1), at + Vector2(width * x + 6, 11), Color(1.0, 0.76, 0.44, 0.55), 2.0)

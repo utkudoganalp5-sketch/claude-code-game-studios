@@ -8,6 +8,8 @@ signal turned
 
 const HEAD := Vector2(0, -112)
 const TALL := 260.0
+## How near its aim the light must be before the mirror can be turned again.
+const STILL := 90.0
 
 ## Where the light can land, relative to the node. The first is where it rests.
 @export var aims: PackedVector2Array = PackedVector2Array([Vector2(300, 0)])
@@ -51,6 +53,8 @@ func restart() -> void:
 
 ## A blow of the staff: on to the next aim.
 func strike(_from: Vector2) -> void:
+	if _spot.distance_to(aims[aim]) > STILL: # already on its way: a second blow would throw it past its place
+		return
 	turn_to((aim + 1) % aims.size())
 
 

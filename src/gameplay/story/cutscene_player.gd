@@ -5,8 +5,8 @@ extends Node
 
 signal bars_wanted(on: bool)
 signal line_wanted(text: String, seconds: float)
-## Whoever says the line is seen close. mood may be empty.
-signal speaker_wanted(who: String, text: String, mood: String)
+## Whose name stands over the line; empty for nobody.
+signal speaker_wanted(who: String)
 signal fade_wanted(to: float, seconds: float)
 signal cue_wanted(cue: String)
 ## A chapter card over the dark: its number and its name. Empty puts it away.
@@ -21,6 +21,12 @@ const POSES: Dictionary[String, SilhouetteRig.Pose] = {
 const FIGURES: Dictionary[String, SilhouetteRig.Kind] = {
 	"eli": SilhouetteRig.Kind.KEREM, "merchant": SilhouetteRig.Kind.MERCHANT, "sand": SilhouetteRig.Kind.SAND_KEREM,
 	"child": SilhouetteRig.Kind.SAND_CHILD, "villager": SilhouetteRig.Kind.VILLAGER,
+}
+## Moods a line may name, and how the figure holds itself while it says it.
+const MOODS: Dictionary[String, SilhouetteRig.Feeling] = {
+	"calm": SilhouetteRig.Feeling.CALM, "tender": SilhouetteRig.Feeling.SAD, "sad": SilhouetteRig.Feeling.SAD,
+	"afraid": SilhouetteRig.Feeling.AFRAID, "stern": SilhouetteRig.Feeling.STERN, "sly": SilhouetteRig.Feeling.STERN,
+	"cry": SilhouetteRig.Feeling.CRY,
 }
 const WALK_LIMIT := 12.0
 ## Silence after a spoken line before the next step.
@@ -43,6 +49,47 @@ var score: StringName = &""
 ## The evening the scene wants, 0..1; below 0 the chapter decides.
 var mood_held: float = -1.0
 var _skip: bool = false
+var _speaker: SilhouetteRig
+var _spoken: float = 0.0
+
+
+## The figure that lends its body to a voice, if one is on the stage.
+func figure_of(who: String) -> SilhouetteRig:
+	var found: Array[SilhouetteRig] = []
+	match who:
+		"hero":
+			return player.rig
+		"kerem":
+			found = [cast.get("eli"), ghost, cast.get("sand"), other]
+		"merchant":
+			found = [cast.get("merchant"), other]
+	for figure: SilhouetteRig in found:
+		if figure and figure.is_visible_in_tree() and figure.fade > 0.3 and (who == "merchant") == (figure.kind == SilhouetteRig.Kind.MERCHANT):
+			return figure
+	return null
+
+
+func _speak(who: String, mood: String, seconds: float) -> void:
+	_hush()
+	_speaker = figure_of(who)
+	_spoken = seconds
+	if _speaker:
+		_speaker.feeling = MOODS.get(mood, SilhouetteRig.Feeling.CALM)
+
+
+func _hush() -> void:
+	if is_instance_valid(_speaker):
+		_speaker.talk = 0.0
+		_speaker.feeling = SilhouetteRig.Feeling.CALM
+	_speaker = null
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(_speaker):
+		return
+	_spoken -= delta
+	# Syllables come in groups, with the mouth closed between them.
+	_speaker.talk = maxf(0.0, sin(_spoken * 23.0)) * clampf(0.75 + 0.6 * sin(_spoken * 5.1), 0.15, 1.0) if _spoken > 0.0 else 0.0
 
 
 ## Ends the running scene early: every step still happens, without its waits.
@@ -61,7 +108,8 @@ func play(steps: Array) -> void:
 		await _run(step)
 	line_wanted.emit("", 0.0)
 	card_wanted.emit("", "")
-	speaker_wanted.emit("", "", "")
+	speaker_wanted.emit("")
+	_hush()
 	mood_held = -1.0
 	player.script_direction = 0.0
 	player.rig.pose = SilhouetteRig.Pose.STAND
@@ -93,7 +141,8 @@ func _run(step: Dictionary) -> void:
 			camera.follow(seconds)
 		"fade":
 			if float(step["to"]) > 0.5: # nobody speaks out of the dark
-				speaker_wanted.emit("", "", "")
+				speaker_wanted.emit("")
+				_hush()
 			fade_wanted.emit(float(step["to"]), seconds)
 			await _wait(seconds)
 		"say":
@@ -101,7 +150,8 @@ func _run(step: Dictionary) -> void:
 				seconds = maxf(seconds, sounds.speak(step["text"]) + BREATH)
 			line_wanted.emit(step["text"], seconds)
 			if not _skip:
-				speaker_wanted.emit(step.get("who", "narrator"), step["text"], step.get("mood", ""))
+				speaker_wanted.emit(step.get("who", ""))
+				_speak(step.get("who", ""), step.get("mood", ""), seconds - BREATH)
 			await _wait(seconds)
 		"card":
 			card_wanted.emit(step.get("title", ""), step.get("name", ""))

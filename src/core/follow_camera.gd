@@ -11,6 +11,8 @@ var target: Player
 var following: bool = true
 var _ahead: float = 0.0
 var _shake: float = 0.0
+var _kick: Vector2 = Vector2.ZERO
+var _kick_speed: Vector2 = Vector2.ZERO
 var _tween: Tween
 
 
@@ -24,6 +26,11 @@ func snap() -> void:
 	if target:
 		global_position = _wanted()
 		reset_physics_interpolation()
+
+
+## Knocks the picture one way; it swings back.
+func kick(way: Vector2) -> void:
+	_kick_speed += way * 60.0
 
 
 func shake(amount: float) -> void:
@@ -62,7 +69,9 @@ func _wanted() -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	_shake = move_toward(_shake, 0.0, delta * 30.0)
-	offset = Vector2(sin(_shake * 9.0), cos(_shake * 7.0)) * _shake
+	_kick_speed += (-420.0 * _kick - 26.0 * _kick_speed) * delta
+	_kick += _kick_speed * delta
+	offset = Vector2(sin(_shake * 9.0), cos(_shake * 7.0)) * _shake + _kick
 	if not following or target == null:
 		return
 	var push := target.facing * look_ahead if absf(target.velocity.x) > 20.0 else _ahead

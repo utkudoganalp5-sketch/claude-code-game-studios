@@ -47,6 +47,10 @@ var _pushing: bool = false
 var _last_speed: float = 0.0
 var _was_on_floor: bool = true
 var _fell: float = 0.0
+var _hold: float = 0.0
+var _wants_roll: float = 0.0
+var _stone: PushStone
+var _roll_dust: float = 0.0
 
 @onready var rig: SilhouetteRig = $Rig
 
@@ -68,6 +72,10 @@ func go(to: State) -> bool:
 ## Puts the hero somewhere, whole again.
 func revive(at: Vector2) -> void:
 	wind = 0.0
+	_hold = 0.0
+	_wants_roll = 0.0
+	_stone = null
+	rig.jolt = 0.0
 	if state != State.FREE:
 		go(State.FREE)
 	global_position = at
@@ -100,7 +108,14 @@ func take_hit(from: Vector2) -> bool:
 		return true
 	go(State.HURT)
 	velocity = Vector2(signf(global_position.x - from.x) * 260.0, -210.0)
+	rig.jolt = 1.0
+	hold(tuning.hold_hurt)
 	return true
+
+
+## Stops the body for an instant, as a blow that meets something does. What is pressed meanwhile counts.
+func hold(seconds: float) -> void:
+	_hold = maxf(_hold, seconds)
 
 
 func die() -> void:
@@ -110,6 +125,14 @@ func die() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if Input.is_action_just_pressed(&"roll"):
+		_wants_roll = tuning.buffer_time
+	if _hold > 0.0:
+		_hold -= delta
+		if Input.is_action_just_pressed(&"jump"):
+			_buffer = tuning.buffer_time
+		return
+	_wants_roll -= delta
 	_time_in_state += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_safe = maxf(0.0, _safe - delta)
@@ -123,12 +146,16 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.ROLL:
 			velocity.x = facing * tuning.roll_speed * drag * (1.0 - 0.45 * _time_in_state / tuning.roll_time)
+			_roll_dust -= delta
+			if _roll_dust <= 0.0 and is_on_floor():
+				_roll_dust = 0.07
+				dusted.emit(global_position - Vector2(facing * 14.0, 0), 4)
 			if _time_in_state >= tuning.roll_time:
 				go(State.FREE)
 		State.ATTACK:
 			velocity.x = move_toward(velocity.x, 0.0, tuning.friction * 0.6 * delta)
 			_strike()
-			if Input.is_action_just_pressed(&"roll") and _time_in_state > tuning.attack_hit_to:
+			if _wants_roll > 0.0 and _time_in_state > tuning.attack_hit_to:
 				_roll()
 			elif _time_in_state >= tuning.attack_time:
 				go(State.FREE)
@@ -166,9 +193,9 @@ func _read_actions(delta: float) -> void:
 		sounded.emit(&"jump")
 	if Input.is_action_just_released(&"jump") and velocity.y < 0.0:
 		velocity.y *= tuning.jump_cut
-	if Input.is_action_just_pressed(&"roll"):
+	if _wants_roll > 0.0:
 		_roll()
-	elif Input.is_action_just_pressed(&"attack") and go(State.ATTACK):
+	if state == State.FREE and Input.is_action_just_pressed(&"attack") and go(State.ATTACK):
 		_hit_done = false
 		velocity.x = facing * tuning.attack_step
 		sounded.emit(&"swing")
@@ -183,6 +210,7 @@ func _roll() -> void:
 		if absf(axis) > 0.1:
 			facing = signf(axis)
 		_cooldown = tuning.roll_time + tuning.roll_cooldown
+		_wants_roll = 0.0
 		sounded.emit(&"roll")
 		dusted.emit(global_position, 9)
 
@@ -197,6 +225,8 @@ func _walk(axis: float, delta: float) -> void:
 		facing = signf(axis)
 		top = tuning.sneak_speed if amount < 0.62 else tuning.run_speed
 	top *= drag
+	if _stone: # no faster than the stone gives way
+		top = minf(top, absf(_stone.velocity.x) + 26.0)
 	var grip := 1.0 if is_on_floor() else tuning.air_control
 	var rate := tuning.acceleration if top > 0.0 else tuning.friction
 	velocity.x = move_toward(velocity.x, signf(axis) * top, rate * grip * delta)
@@ -211,14 +241,20 @@ func _fall(delta: float) -> void:
 
 
 func _shove(axis: float) -> void:
-	_pushing = false
-	if absf(axis) < 0.1 or not is_on_floor():
+	var before := _stone
+	_stone = null
+	if absf(axis) > 0.1 and is_on_floor() and state in [State.FREE, State.SCRIPTED]:
+		for node: Node in get_tree().get_nodes_in_group(&"pushable"):
+			if (node as PushStone).is_leaned_on(global_position, signf(axis)):
+				_stone = node as PushStone
+	_pushing = _stone != null
+	if _stone == null:
 		return
-	for i: int in get_slide_collision_count():
-		var hit := get_slide_collision(i)
-		if hit.get_collider() is PushStone and absf(hit.get_normal().x) > 0.8 and hit.get_normal().x * axis < 0.0:
-			(hit.get_collider() as PushStone).shove(signf(axis))
-			_pushing = true
+	if before == null and absf(_last_speed) > tuning.sneak_speed * 1.3: # run into, not walked up to
+		rig.jolt = 0.6
+		sounded.emit(&"thud")
+		dusted.emit(global_position + Vector2(facing * 14.0, 0), 5)
+	_stone.shove(signf(axis))
 
 
 func _land() -> void:
@@ -238,7 +274,9 @@ func _strike() -> void:
 		var gap := foe.global_position - global_position
 		if foe.can_be_hit() and absf(gap.y) < 90.0 and gap.x * facing > -22.0 and absf(gap.x) < tuning.attack_reach:
 			_hit_done = true
-			struck.emit(foe, foe.take_hit(global_position))
+			var hurt := foe.take_hit(global_position)
+			_meet(foe.global_position, hurt)
+			struck.emit(foe, hurt)
 	if _hit_done:
 		return
 	for node: Node in get_tree().get_nodes_in_group(&"struck_by_staff"):
@@ -248,7 +286,18 @@ func _strike() -> void:
 			if LookSteps.has(10):
 				DustPuff.sparks(get_parent(), global_position + Vector2(facing * minf(absf(gap.x), 60.0), -74.0), facing)
 			node.call(&"strike", global_position)
+			hold(tuning.hold_hard)
+			rig.jolt = 0.8
 			return
+
+
+## The blow meets a body: both stop for an instant, and what it is made of flies off.
+func _meet(at: Vector2, hurt: bool) -> void:
+	hold(tuning.hold_hit if hurt else tuning.hold_hard)
+	rig.jolt = 0.25 if hurt else 0.9
+	var from := Vector2(lerpf(global_position.x, at.x, 0.7), global_position.y - 66.0)
+	DustPuff.spray(get_parent(), from, facing, 26 if hurt else 12, Color(0.2, 0.11, 0.12)) # dark flakes show by day, sparks by night
+	DustPuff.sparks(get_parent(), from, facing)
 
 
 ## How far down the ground is, for the shadow.
@@ -262,7 +311,7 @@ func _pose(delta: float) -> void:
 	var speed := absf(velocity.x)
 	var running := speed > tuning.sneak_speed * 1.3
 	rig.facing = facing
-	rig.stride = move_toward(rig.stride, clampf(speed / (tuning.run_speed if running else tuning.sneak_speed * 1.9), 0.0, 1.0), delta * 7.0)
+	rig.stride = 0.0 if state == State.ROLL else move_toward(rig.stride, clampf(speed / (tuning.run_speed if running else tuning.sneak_speed * 1.9), 0.0, 1.0), delta * 7.0)
 	if is_on_floor():
 		rig.advance(delta * speed)
 	rig.crouch = move_toward(rig.crouch, 0.15 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.5)
@@ -270,13 +319,18 @@ func _pose(delta: float) -> void:
 	rig.over_ground = _gap_below() if not is_on_floor() else 0.0
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
 	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
-	rig.spin = TAU * _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
-	rig.lean = -0.35 if state == State.HURT else 0.42 if _pushing else clampf((velocity.x - _last_speed) * facing / 160.0, -0.16, 0.2)
+	var rolled := _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
+	rig.tuck = smoothstep(0.0, 0.2, rolled) * (1.0 - smoothstep(0.78, 1.0, rolled))
+	rig.spin = TAU * smoothstep(0.06, 0.92, rolled) if rolled > 0.0 else 0.0 # over the shoulder, slower as it comes up
+	if state == State.ROLL:
+		rig.crouch = 0.75
+	rig.push = move_toward(rig.push, float(_pushing), delta * 7.0)
+	rig.lean = -0.35 if state == State.HURT else 0.0 if _pushing else clampf((velocity.x - _last_speed) * facing / 160.0, -0.16, 0.2)
 	_last_speed = lerpf(_last_speed, velocity.x, 1.0 - exp(-delta * 9.0))
 	if state == State.DEAD:
 		rig.fade = maxf(0.0, 1.0 - _time_in_state * 1.4)
 	else:
-		rig.modulate.a = 0.55 if _safe > 0.0 and fmod(_safe, 0.2) > 0.1 else 1.0
+		rig.modulate = Color(1.55, 1.4, 1.3) if _safe > 0.0 and fmod(_safe, 0.2) > 0.1 else Color.WHITE # a flash, never see-through
 	if is_on_floor() and state in [State.FREE, State.SCRIPTED] and speed > 30.0:
 		var before := _step_phase
 		_step_phase = rig.phase

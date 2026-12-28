@@ -60,4 +60,3 @@ recordings that volunteers gave, under CC0 and for this very purpose, to the Unm
 Project (Kyutai, https://huggingface.co/kyutai/tts-voices, folder `voice-donations`): Blake (the
 hero), Jimmy (Eli, the Echo, the whisper), Roscoe (the merchant), ClassicWizard (the Weigher) and
 Midlands_Bedfordshire_Dialect (the narrator). Shaped lightly by `tools/audio/make_voices.py`.
-Mouth shapes (`assets/data/lips.json`) come from Rhubarb Lip Sync (MIT) through `tools/audio/make_lips.py`.

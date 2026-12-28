@@ -65,18 +65,9 @@ func test_every_sound_the_bank_names_exists() -> void:
 		assert_bool(ResourceLoader.exists(SoundBank.LOOPS % cue)).is_true()
 
 
-func test_every_face_that_speaks_has_its_mouth_shapes() -> void:
-	var lips: Dictionary = _data(CloseUp.LIPS)
-	for path: String in CHAPTERS:
-		for scene: Array in _data(path)["cutscenes"].values():
-			for step: Dictionary in scene:
-				if step["do"] == "say" and CloseUp.PEOPLE.has(step.get("who", "")):
-					assert_array(lips.get(step["text"].md5_text().left(10), [])).override_failure_message(step["text"]).is_not_empty()
-
-
 func test_moods_in_the_story_are_known() -> void:
 	for path: String in CHAPTERS:
 		for scene: Array in _data(path)["cutscenes"].values():
 			for step: Dictionary in scene:
 				if step["do"] == "say" and step.has("mood"):
-					assert_bool(CloseUp.MOODS.has(step["mood"])).is_true()
+					assert_bool(CutscenePlayer.MOODS.has(step["mood"])).is_true()

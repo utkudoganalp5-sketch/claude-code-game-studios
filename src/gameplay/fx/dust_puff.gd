@@ -39,6 +39,38 @@ static func make(parent: Node, at: Vector2, amount: int, tint: Color, spread: fl
 	puff.finished.connect(puff.queue_free)
 
 
+## What a blow knocks loose: grains that fly the way it went, fall and lie still.
+static func spray(parent: Node, at: Vector2, way: float, amount: int, tint: Color) -> void:
+	var grains := CPUParticles2D.new()
+	grains.amount = amount
+	grains.one_shot = true
+	grains.explosiveness = 0.95
+	grains.lifetime = 0.8
+	grains.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	grains.emission_sphere_radius = 7.0
+	grains.direction = Vector2(way, -0.45)
+	grains.spread = 34.0
+	grains.initial_velocity_min = 90.0
+	grains.initial_velocity_max = 420.0
+	grains.damping_min = 120.0
+	grains.damping_max = 320.0
+	grains.gravity = Vector2(0, 820)
+	grains.texture = texture()
+	grains.scale_amount_min = 0.16
+	grains.scale_amount_max = 0.55
+	var fade := Gradient.new()
+	fade.set_color(0, tint.lightened(0.25))
+	fade.set_color(1, Color(tint, 0.0))
+	fade.add_point(0.6, tint)
+	grains.color_ramp = fade
+	grains.z_index = 3
+	parent.add_child(grains)
+	grains.global_position = at
+	grains.emitting = true
+	grains.finished.connect(grains.queue_free)
+	make(parent, at, maxi(3, amount / 5), Color(tint, 0.4), 6.0)
+
+
 ## Bright splinters where the staff meets metal, glass or stone.
 static func sparks(parent: Node, at: Vector2, way: float) -> void:
 	var burst := CPUParticles2D.new()

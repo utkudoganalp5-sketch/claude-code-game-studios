@@ -416,7 +416,8 @@ func _on_noise(at: Vector2, radius: float) -> void:
 
 
 func _on_struck(foe: Susuz, hurt: bool) -> void:
-	camera.shake(8.0 if hurt else 3.0)
+	camera.kick(Vector2(player.facing * (7.0 if hurt else 3.0), 1.5))
+	camera.shake(4.0 if hurt else 1.5)
 	if not hurt and foe.can_be_hit():
 		_hint_once("fight")
 

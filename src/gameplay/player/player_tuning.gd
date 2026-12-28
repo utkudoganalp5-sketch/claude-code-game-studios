@@ -27,6 +27,10 @@ extends Resource
 @export var attack_hit_to: float = 0.27
 @export var attack_reach: float = 92.0
 @export var attack_step: float = 120.0
+## Seconds the body stops when the staff wounds, when it meets something hard, and when hit.
+@export var hold_hit: float = 0.075
+@export var hold_hard: float = 0.045
+@export var hold_hurt: float = 0.07
 @export_group("Health")
 @export var health: int = 2
 @export var hurt_time: float = 0.5

@@ -9,15 +9,10 @@
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="e5"]
 [ext_resource type="Script" path="res://src/ui/touch_controls.gd" id="e6"]
 [ext_resource type="PackedScene" path="res://src/ui/trace_reader.tscn" id="e7"]
-[ext_resource type="Script" path="res://src/ui/close_up.gd" id="e10"]
-[ext_resource type="Shader" path="res://assets/shaders/close_up.gdshader" id="e11"]
 [ext_resource type="Script" path="res://src/ui/journal.gd" id="e12"]
 [ext_resource type="Texture2D" path="res://assets/art/land/noise.png" id="e13"]
 [ext_resource type="FontFile" path="res://assets/fonts/marcellus.ttf" id="e14"]
 [ext_resource type="PackedScene" path="res://src/ui/title_stage.tscn" id="e15"]
-
-[sub_resource type="ShaderMaterial" id="s9"]
-shader = ExtResource("e11")
 
 [sub_resource type="StyleBoxFlat" id="s1"]
 bg_color = Color(0.09, 0.07, 0.15, 0.5)
@@ -147,11 +142,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CloseUp" type="TextureRect" parent="Screen/Hud"]
-unique_name_in_owner = true
-material = SubResource("s9")
-script = ExtResource("e10")
-
 [node name="TopBar" type="ColorRect" parent="Screen/Hud"]
 unique_name_in_owner = true
 mouse_filter = 2
@@ -178,6 +168,16 @@ offset_left = 60.0
 offset_top = -82.0
 offset_right = -60.0
 theme_override_font_sizes/font_size = 28
+
+[node name="Speaker" type="Label" parent="Screen/Hud"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -116.0
+offset_bottom = -84.0
+theme_override_font_sizes/font_size = 22
 
 [node name="Hint" type="Label" parent="Screen/Hud"]
 unique_name_in_owner = true
