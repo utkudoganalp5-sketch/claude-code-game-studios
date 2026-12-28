@@ -59,7 +59,7 @@ t.n('Shutters', 'Node2D')
 for n, x, y, dx, w, h, time, always in [('First',5830,460,150.,120.,370.,5.,False),('Gap',7330,160,235.,230.,190.,6.,False),('Held',9150,460,390.,120.,370.,.8,False),('Run',13440,460,60.,110.,260.,1.,True)]:
     t.n(n, 'Node2D', 'Shutters', script=G+'world/wind_shutter.gd', position=v(x, y), shaft_x=dx, shaft_width=w, lift_height=h, open_time=time, **({'always': 'true'} if always else {}))
 t.n('Traces', 'Node2D')
-for i, x, y in (('doors',900,460),('queue',3960,460),('name',6260,160),('shutter',8900,460),('gate',10760,460)):
+for i, x, y in (('doors',900,460),('queue',3960,460),('name',6260,160),('roof',8000,160),('shutter',8900,460),('gate',10760,460)):
     t.n(i.title(), None, 'Traces', inst=G+'traces/trace_spot.tscn', position=v(x, y), trace_id=f'"{i}"')
 def marks(group, spots):
     t.n(group, 'Node2D')

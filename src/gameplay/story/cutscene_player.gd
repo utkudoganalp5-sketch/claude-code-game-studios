@@ -44,6 +44,8 @@ var sky_mood: Callable = func() -> float: return 0.0
 var playing: bool = false
 ## Actors on the stage by name. A chapter may put its own figure here before a scene.
 var cast: Dictionary[String, SilhouetteRig] = {}
+## Opens the patch of sand with the player's name: (mode, seconds), to be awaited. Set by Main.
+var name_sand: Callable
 ## Music of the story instead of the level's; empty when the level's plays.
 var score: StringName = &""
 ## The evening the scene wants, 0..1; below 0 the chapter decides.
@@ -63,6 +65,8 @@ func figure_of(who: String) -> SilhouetteRig:
 			found = [cast.get("eli"), ghost, cast.get("sand"), other]
 		"merchant":
 			found = [cast.get("merchant"), other]
+		"stranger":
+			return cast.get("villager")
 	for figure: SilhouetteRig in found:
 		if figure and figure.is_visible_in_tree() and figure.fade > 0.3 and (who == "merchant") == (figure.kind == SilhouetteRig.Kind.MERCHANT):
 			return figure
@@ -188,6 +192,18 @@ func _run(step: Dictionary) -> void:
 				_figure_walk(cast[step["id"]], float(step["to"]), seconds)
 		"actor_end":
 			create_tween().tween_property(cast[step["id"]], "fade", 0.0, seconds)
+		"name":
+			# Writing and wiping are the player's own, so skipping doesn't pass over them.
+			if name_sand.is_valid():
+				line_wanted.emit("", 0.0)
+				if step["mode"] != "show":
+					speaker_wanted.emit("")
+					_hush()
+					await name_sand.call(step["mode"], seconds)
+				elif not _skip:
+					name_sand.call("show", seconds)
+		"memory":
+			memory_wanted.emit(step["on"])
 		"cue":
 			cue_wanted.emit(step["name"])
 		"ghost":

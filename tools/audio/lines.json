@@ -2104,5 +2104,209 @@
 "The sand here is blank. There are still tracks of his you haven't read.",
 "guide",
 ""
+],
+"62c770f04a": [
+"kerem",
+"Go on. Write your name. Let's see if the wind can read.",
+"name",
+"tender"
+],
+"7bddf2b4f4": [
+"hero",
+"It took my name!",
+"name",
+"afraid"
+],
+"6f06d946cc": [
+"kerem",
+"Let it. I know it by heart.",
+"name",
+"tender"
+],
+"c08cf12590": [
+"narrator",
+"On the highest shelf stood one empty jar. It was the only one that wasn't for sale.",
+"first",
+""
+],
+"e56b84eccd": [
+"narrator",
+"He carried her up here, as high as he could climb. But the wind had already learned her name.",
+"first",
+""
+],
+"076b1314cd": [
+"stranger",
+"Take mine! Take my shadow. Just leave her alone!",
+"first",
+"cry"
+],
+"18c202871a": [
+"narrator",
+"And the wind did. By morning, she was well.",
+"first",
+""
+],
+"d599111835": [
+"narrator",
+"She ran to him, laughing. And he didn't know who she was.",
+"first",
+""
+],
+"afc77c5832": [
+"hero",
+"Didn't anybody go after him?",
+"first",
+"sad"
+],
+"14703a99f4": [
+"narrator",
+"No. Nobody ever read his tracks.",
+"first",
+""
+],
+"e7608d0398": [
+"narrator",
+"One pair of feet climbed up here. Two went down.",
+"first",
+""
+],
+"8779c5af65": [
+"merchant",
+"Nobody ever did that for me.",
+"finale",
+"sad"
+],
+"15a441225a": [
+"narrator",
+"The last tracks are the merchant's. Read them.",
+"finale",
+""
+],
+"0512b3b7e3": [
+"narrator",
+"Look at the left foot. These tracks began on a roof, in the buried city.",
+"finale",
+""
+],
+"67f907c275": [
+"hero",
+"You carried her up, away from the wind. You gave it your shadow, so it would leave her alone.",
+"finale",
+"tender"
+],
+"9abeb05e11": [
+"merchant",
+"No. No, I don't know any girl.",
+"finale",
+"afraid"
+],
+"18ef6a71e1": [
+"hero",
+"She ran to you in the morning. And you walked right past her.",
+"finale",
+"sad"
+],
+"7397e4a73f": [
+"merchant",
+"Ten thousand jars. I've opened ten thousand jars. And she isn't in any of them.",
+"finale",
+"cry"
+],
+"7314df3400": [
+"hero",
+"You kept one empty. It was for her.",
+"finale",
+"tender"
+],
+"fbe46324a2": [
+"merchant",
+"She had small feet. She could never keep up. So I carried her.",
+"finale",
+"cry"
+],
+"8a92bf3c11": [
+"narrator",
+"And for the first time in a hundred years, the merchant cast a shadow.",
+"finale",
+""
+],
+"72bd6c6362": [
+"merchant",
+"Take him home, boy. But the wind never leaves with empty hands. It wants a name.",
+"finale",
+"sad"
+],
+"f103a7e005": [
+"hero",
+"Then it can have mine.",
+"finale",
+"tender"
+],
+"519ad1c4f4": [
+"narrator",
+"And the wind took it. Out of the sand, and out of the story. Even out of me.",
+"finale",
+""
+],
+"080f82db85": [
+"kerem",
+"I know every step you ever took. But I can't find your name.",
+"finale",
+"cry"
+],
+"beffcd78b6": [
+"hero",
+"Neither can I.",
+"finale",
+"cry"
+],
+"c70da81576": [
+"kerem",
+"Then I'll give you a new one. Come on. Let's go home.",
+"finale",
+"tender"
+],
+"5b594d96a5": [
+"narrator",
+"The merchant took his empty jar, and followed a set of small footprints, a hundred years old.",
+"finale",
+""
+],
+"d85f5f0454": [
+"kerem",
+"Go on. Write it down.",
+"finale",
+"tender"
+],
+"790ec3cdfd": [
+"kerem",
+"There's something written here. I can't read it.",
+"finale",
+"sad"
+],
+"44c8394067": [
+"kerem",
+"What does it say, here in the sand?",
+"finale",
+"calm"
+],
+"b24d8f16ad": [
+"hero",
+"It's my name. I'll write it again tomorrow.",
+"finale",
+"tender"
+],
+"8fe803c5ef": [
+"narrator",
+"Write your name in the sand, before the wind comes.",
+"name",
+""
+],
+"c22bc72c37": [
+"narrator",
+"And there, behind the merchant, was one last set of tracks. The left foot dragged.",
+"finale",
+""
 ]
 }

@@ -6,7 +6,7 @@ const BAR := 78.0
 ## The name over a spoken line, in the colour of whoever says it.
 const SPEAKERS: Dictionary[String, Array] = {
 	"hero": ["You", Color("63d8d4")], "kerem": ["Eli", Color("ff8a72")], "merchant": ["The Merchant", Color("ffc46e")],
-	"echo": ["The Echo", Color("8fe0d8")], "weigher": ["The Weigher", Color("c0a2ff")],
+	"echo": ["The Echo", Color("8fe0d8")], "weigher": ["The Weigher", Color("c0a2ff")], "stranger": ["The Father", Color("ffc46e")],
 }
 
 @onready var _top: ColorRect = %TopBar

@@ -93,6 +93,7 @@
 			{"do": "drift", "x": 6000, "y": 380, "zoom": 1.4, "time": 6.0},
 			{"do": "say", "text": "In every jar... somebody's walk. Somebody's dance.", "time": 3.4},
 			{"do": "say", "text": "And as you looked, one of them waved.", "time": 3.0},
+			{"do": "say", "text": "On the highest shelf stood one empty jar. It was the only one that wasn't for sale.", "time": 1.8},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}
 		],

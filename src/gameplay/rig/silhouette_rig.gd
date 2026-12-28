@@ -68,6 +68,8 @@ static var sun: Vector2 = Vector2(-0.88, -0.47)
 var over_ground: float = 0.0
 ## Whether it throws a shadow on the sand.
 var casts: bool = true
+## The merchant sold his own shadow long before he bought anybody's. True once he has it again.
+var redeemed: bool = false
 @export var has_lamp: bool = false
 
 var _scarf: PackedVector2Array = PackedVector2Array()
@@ -270,7 +272,7 @@ func _cloth(shape: PackedVector2Array, ink: Color, strength: float = 1.0) -> voi
 ## The body's shadow on the sand: legs, trunk and head, thrown away from the sun, and a soft
 ## dark spot where the feet touch.
 func _draw_shadow() -> void:
-	if not casts or kind in [Kind.SAND_KEREM, Kind.SAND_CHILD] or pose == Pose.LIE or fade < 0.3:
+	if not casts or (kind == Kind.MERCHANT and not redeemed) or kind in [Kind.SAND_KEREM, Kind.SAND_CHILD] or pose == Pose.LIE or fade < 0.3:
 		return
 	var near := clampf(1.0 - over_ground / 190.0, 0.0, 1.0) * fade
 	if near <= 0.0:

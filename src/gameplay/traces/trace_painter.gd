@@ -6,6 +6,8 @@ const GROUND := Color("dba35c")
 const LIP := Color("ffe0a4")
 
 var trace_id: String = ""
+## The player's name, for the trace in which Eli wrote it.
+var written: SandName
 
 
 func _draw() -> void:
@@ -30,6 +32,8 @@ func _draw() -> void:
 		"doors": _doors()
 		"queue": _queue()
 		"name": _name()
+		"roof": _roof()
+		"his": _his()
 		"shutter": _shutter()
 		"gate": _gate()
 		"glass": _glass()
@@ -324,22 +328,14 @@ func _queue() -> void:
 	_press(_oval(Vector2(620, 66), Vector2(16, 34), 0.5), 0.6)
 
 
-## A word nobody else can read, three times; the last one breaks off.
+## The player's own name, three times; the hand shakes more, and the last one breaks off.
 func _name() -> void:
+	var name := written if written else SandName.from_data(SandName.NOBODY)
 	for row: int in 3:
-		var at := Vector2(75, 90 + row * 110)
-		var shake := row * 3.2
-		var strokes: Array[PackedVector2Array] = [
-			[Vector2(0, 26), Vector2(6, -26), Vector2(30, 20), Vector2(38, -28)], [Vector2(62, -24), Vector2(58, 24), Vector2(92, 26)],
-			[Vector2(112, 26), Vector2(130, -28), Vector2(150, 26)], [Vector2(118, 6), Vector2(144, 6)],
-			[Vector2(172, -26), Vector2(172, 26)], [Vector2(172, -24), Vector2(204, -14), Vector2(174, 2), Vector2(208, 27)],
-		]
-		for i: int in strokes.size() - (3 if row == 2 else 0):
-			var line := PackedVector2Array()
-			for k: int in strokes[i].size():
-				line.append(at + strokes[i][k] + Vector2(sin(k * 5.0 + row * 3.0 + i), cos(k * 7.0 + i * 2.0)) * shake)
+		var box := Rect2(52, 50 + row * 110, 300, 84)
+		for line: PackedVector2Array in name.fitted(box, 0.5 if row == 2 else 1.0, row * 2.2):
 			_groove(line, 9.0 - row, 0.95 - row * 0.2)
-	_groove([Vector2(190, 312), Vector2(214, 322), Vector2(262, 366)], 6.0, 0.4) # where the finger slid away
+	_groove([Vector2(240, 330), Vector2(258, 342), Vector2(300, 380)], 6.0, 0.4) # where the finger slid away
 	for side: float in [-1.0, 1.0]: # he knelt here a long time
 		_press(_oval(Vector2(560, 205 + side * 28), Vector2(56, 21), side * 0.07), 0.95)
 		_press(_oval(Vector2(652, 205 + side * 26), Vector2(20, 12)), 0.6)
@@ -490,3 +486,41 @@ func _all() -> void:
 			var turn := (way[i + 1] - way[i]).angle()
 			var side := -1.0 if k else 1.0
 			_foot(way[i].lerp(way[i + 1], 0.25 + k * 0.5) + Vector2(0, side * 9).rotated(turn), turn, side, 0.8, 1.0)
+
+
+## A line of steps whose left foot is drawn after the right one.
+func _limp(from: Vector2, to: Vector2, count: int, depth: float) -> void:
+	var heading := (to - from).angle()
+	for i: int in count:
+		var side := 1.0 if i % 2 else -1.0
+		var at := from.lerp(to, i / float(count - 1)) + Vector2.from_angle(heading + PI * 0.5) * 17.0 * side
+		_foot(at, heading, side, 1.05, depth)
+		if side < 0.0:
+			_groove([at - Vector2.from_angle(heading) * 34.0, at - Vector2.from_angle(heading) * 82.0], 8.0, depth * 0.6)
+
+
+## Up with a weight on his back, and down again without a shadow: hers run after his.
+func _roof() -> void:
+	_limp(Vector2(60, 215), Vector2(310, 215), 4, 1.0)
+	for side: float in [-1.0, 1.0]:
+		_press(_oval(Vector2(392, 175 + side * 24), Vector2(34, 17), 0.05), 0.9)
+	_press(_oval(Vector2(440, 268), Vector2(62, 24), 0.08), 0.6) # she lay here
+	_press(_oval(Vector2(388, 262), Vector2(15, 14)), 0.55)
+	_limp(Vector2(510, 160), Vector2(735, 130), 4, 0.24)
+	_steps(Vector2(520, 285), Vector2(690, 215), 5, 9.0, 0.55, 0.75)
+	_foot(Vector2(712, 206), -0.35, -1.0, 0.55, 0.9)
+	_foot(Vector2(714, 226), -0.35, 1.0, 0.55, 0.9)
+
+
+## The merchant's own: light as nothing, always turning to look behind, and one empty jar.
+func _his() -> void:
+	_limp(Vector2(60, 205), Vector2(270, 175), 4, 0.42)
+	for side: float in [-1.0, 1.0]:
+		_foot(Vector2(338, 135 + side * 20), PI - 0.2, side, 1.05, 0.5)
+	_limp(Vector2(390, 200), Vector2(560, 270), 3, 0.42)
+	for side: float in [-1.0, 1.0]:
+		_foot(Vector2(640, 175 + side * 20), PI + 0.15, side, 1.05, 0.5)
+	_press(_oval(Vector2(610, 268), Vector2(40, 36)), 0.8) # a jar's foot
+	_press(_oval(Vector2(610, 268), Vector2(26, 23)), 0.3)
+	for i: int in 4: # the hem of his robe
+		_groove([Vector2(90 + i * 60, 262 - i * 9), Vector2(130 + i * 60, 268 - i * 9)], 5.0, 0.3)

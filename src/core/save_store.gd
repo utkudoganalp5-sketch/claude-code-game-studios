@@ -22,6 +22,8 @@ var reached: int = 1
 ## The carved animals dug out so far. A new game keeps them.
 var keepsakes: Array[String] = []
 var muted: bool = false
+## The player's name as their finger wrote it (see SandName). A new game keeps it until they write another.
+var written: Array = []
 
 
 func _init(file_path: String = "user://save.json") -> void:
@@ -60,7 +62,7 @@ static func _words(stored: Variant) -> Array:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate(), "reached": reached, "keepsakes": keepsakes.duplicate(), "muted": muted}
+	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate(), "reached": reached, "keepsakes": keepsakes.duplicate(), "muted": muted, "written": written.duplicate(true)}
 
 
 ## Reads a dictionary made by to_dict(). Anything malformed leaves a clean save.
@@ -77,6 +79,7 @@ func from_dict(data: Variant) -> void:
 			readings[String(id)] = bool(stored[id])
 	endings.assign(_words(data.get("endings")))
 	keepsakes.assign(_words(data.get("keepsakes")).filter(func(id: String) -> bool: return id in Keepsake.ALL))
+	written = SandName.from_data(data.get("written")).to_data()
 	muted = data.get("muted") is bool and data["muted"]
 	var found: Variant = data.get("truths", [])
 	if found is Array and not found.is_empty():

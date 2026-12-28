@@ -400,6 +400,10 @@ trace_id = "cloak"
 position = Vector2(10410, 460)
 trace_id = "all"
 
+[node name="His" parent="Traces" instance=ExtResource("e7")]
+position = Vector2(10790, 460)
+trace_id = "his"
+
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="SleepA" type="Marker2D" parent="Spawns"]

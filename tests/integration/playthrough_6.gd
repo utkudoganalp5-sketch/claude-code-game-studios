@@ -84,6 +84,6 @@ func _choose(chapter: ChapterWind, x: float) -> void:
 	if _wish == "stay":
 		goal = chapter._stay.global_position.x
 	elif _wish == "all":
-		goal = (chapter._spots["all"] as Node2D).global_position.x
+		goal = (chapter._spots["his" if chapter._spots["all"].done else "all"] as Node2D).global_position.x
 	_go(signf(goal - x) * 0.6 if absf(goal - x) > 12.0 else 0.0)
 	await _frames(1)

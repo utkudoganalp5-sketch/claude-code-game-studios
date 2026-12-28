@@ -88,6 +88,7 @@ func open(data: TraceData, save: SaveStore, ids: Array) -> void:
 	_image = Image.create_from_data(mask.size.x, mask.size.y, false, Image.FORMAT_L8, mask.bytes)
 	_texture = ImageTexture.create_from_image(_image)
 	_painter.trace_id = data.id
+	_painter.written = SandName.of(save)
 	_painter.queue_redraw()
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var sand := _patch.material as ShaderMaterial

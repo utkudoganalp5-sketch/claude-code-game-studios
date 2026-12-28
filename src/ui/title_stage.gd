@@ -13,7 +13,11 @@ extends Node2D
 @export var toys_step: float = 29.0
 @export var toys_size: float = 0.55
 
+## Where the name stands once the wind has let it be.
+@export var name_box: Rect2 = Rect2(170, 24, 130, 36)
+
 var _toys: Array = []
+var _name: Array[PackedVector2Array] = []
 
 @onready var _shelf: Node2D = $Toys
 @onready var _hero: SilhouetteRig = $Hero
@@ -30,11 +34,18 @@ func show_story(home: bool) -> void:
 
 func _ready() -> void:
 	_shelf.draw.connect(_draw_toys)
+	_shelf.draw.connect(func() -> void: SandName.paint(_shelf, _name, 2.6))
 
 
 ## The carved animals dug out so far, set up in the sand.
 func show_keepsakes(ids: Array) -> void:
 	_toys = ids
+	_shelf.queue_redraw()
+
+
+## The new name, in the sand before the two of them. Empty for nothing.
+func show_name(written: Array) -> void:
+	_name = SandName.from_data(written).fitted(name_box)
 	_shelf.queue_redraw()
 
 

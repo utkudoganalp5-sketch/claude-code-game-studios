@@ -20,7 +20,7 @@
 			"options": ["They were running from a fire", "They stood in line for bread", "They stood in line to sell their shadows"],
 			"marks": [[80, 205], [250, 205], [430, 205], [600, 205], [680, 120]],
 			"clues": [[110, 205, "Before the table: deep, heavy steps"], [500, 205, "After it: hardly any weight at all"], [680, 110, "A long robe, seated"]],
-			"truth": "The first merchant sat here. He promised that the wind can't find you if you have no shadow. So they stood in line, the whole city, and sold them.",
+			"truth": "The merchant sat here, with no shadow of his own. He promised that the wind can't find you without one. So they stood in line, the whole city, and sold them.",
 			"gain": "This is where the Husks come from. The whole city is still here, asleep.",
 			"no": ["Nobody runs in a line this straight.", "Bread doesn't make your footsteps lighter.", ""]
 		},
@@ -34,6 +34,17 @@
 			"truth": "Eli wrote your name in the sand, again and again, so he wouldn't lose it. The last time, he couldn't finish it.",
 			"gain": "He's fighting to keep you. But he is running out of time.",
 			"no": ["Days are counted in lines. These are letters.", "There are no streets here. It's one word, three times.", ""]
+		},
+		{
+			"id": "roof",
+			"title": "Up on the highest roof",
+			"correct": 1,
+			"options": ["Two people climbed up here", "He carried someone small up here", "Someone fell from here"],
+			"marks": [[130, 205], [330, 215], [470, 205], [650, 205]],
+			"clues": [[150, 130, "One pair of feet, very deep. The left one drags"], [380, 300, "Someone small lay here"], [640, 110, "Two pairs go down, not together"]],
+			"truth": "Long ago, a father carried his little girl up here, away from the wind that was killing her. Then he gave it his shadow, so it would let her live.",
+			"gain": "Remember the left foot that drags. You'll see it again.",
+			"no": ["Only one pair of feet came up. And they carried a lot of weight.", "", "Nobody fell. Two pairs of feet walked away."]
 		},
 		{
 			"id": "shutter",
@@ -139,6 +150,41 @@
 			{"do": "say", "text": "He wrote it until his fingers bled. And then he looked at it, and couldn't read it.", "time": 4.4},
 			{"do": "say", "text": "It's all right, Eli. I'll remember for both of us.", "mood": "tender", "time": 2.4, "who": "hero"},
 			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_roof_right": [
+			{"do": "bars", "on": true},
+			{"do": "memory", "on": true},
+			{"do": "camera", "x": 7930, "y": 100, "zoom": 1.6, "time": 1.3},
+			{"do": "actor", "id": "villager", "x": 7860, "facing": 1, "rise": 1.0},
+			{"do": "actor", "id": "child", "x": 7912, "facing": -1, "rise": 1.0},
+			{"do": "actor_pose", "id": "child", "pose": "kneel"},
+			{"do": "say", "text": "One pair of feet climbed up here. Two went down.", "time": 1.8},
+			{"do": "say", "text": "He carried her up here, as high as he could climb. But the wind had already learned her name.", "time": 1.8},
+			{"do": "cue", "name": "gust"},
+			{"do": "say", "text": "Take mine! Take my shadow. Just leave her alone!", "mood": "cry", "time": 1.4, "who": "stranger"},
+			{"do": "wait", "time": 0.6},
+			{"do": "actor_pose", "id": "child", "pose": "stand"},
+			{"do": "say", "text": "And the wind did. By morning, she was well.", "time": 1.8},
+			{"do": "actor_walk", "id": "child", "to": 7892, "time": 0.6, "wait": true},
+			{"do": "actor_walk", "id": "villager", "to": 7785, "time": 6.0, "wait": false},
+			{"do": "say", "text": "She ran to him, laughing. And he didn't know who she was.", "time": 1.8},
+			{"do": "wait", "time": 0.5},
+			{"do": "say", "text": "Didn't anybody go after him?", "mood": "sad", "time": 1.4, "who": "hero"},
+			{"do": "say", "text": "No. Nobody ever read his tracks.", "time": 1.8},
+			{"do": "actor_end", "id": "villager", "time": 1.0},
+			{"do": "actor_end", "id": "child", "time": 1.0},
+			{"do": "memory", "on": false},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_roof_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 7990, "y": 100, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "One pair of feet climbed up here. Two went down.", "time": 1.8},
 			{"do": "wait", "time": 0.6},
 			{"do": "bars", "on": false},
 			{"do": "camera_follow", "time": 0.9}

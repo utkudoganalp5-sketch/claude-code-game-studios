@@ -71,7 +71,7 @@ Bölümün anısı, Kerem'in kervana sattığı ilk anıdır: kardeşini fırtı
 
 **4. bölümün durakları (The Buried City):** açık kapılar (iz: herkes gölgesini satmaya kendi çıkmış) · isim silen büyük
 rüzgâr, duvardan duvara siper alma · gölge tezgâhı (iz) · Kerem'in kuma üç kez yazdığı isim (iz) · rüzgâr kuyuları ve
-kepenkler: asayla açılır, rüzgâr seni çatıya taşır (iz; doğru okursan kum Kerem kepengi tutar) · fırtına kapısı (iz) ve
+kepenkler: asayla açılır, rüzgâr seni çatıya taşır (iz: bir babanın çatısı) · kum Kerem'in tuttuğu kepenk (iz) · fırtına kapısı (iz) ve
 arkadan gelen fırtınadan kaçış · Aynalar Sarayı görünür.
 
 **5. bölümün durakları (The Palace of Mirrors):** aynalı salon (iz: Eli yansımasını burada bırakmış) · iki ayna ve
@@ -93,13 +93,24 @@ bu kez sen öne geçersin · terazi: Kervancı'nın teklifi ve seçim. Seçim me
 Yanlış okuyan isterse yeniden bakar; ama Kerem'in belleğini yalnızca ilk okuma korur (alevler bunu gösterir).
 Öğrenilenler ve sıradaki iş duraklatma ekranında durur.
 
-**Sonlar:** üç tanedir ve hepsinde anlatıcının kim olduğu ortaya çıkar: yaşlanmış Eli.
+**Tüccar kim?** Gömülü şehirde yaşayan bir babaydı. Rüzgâr küçük kızının adını öğrenince onu sırtında en yüksek
+çatıya taşıdı ve kızı yaşasın diye kendi gölgesini verdi: gölgesini satan ilk insan odur. Sabah kız iyileşti, babası
+onu tanımadı. **Kimse onun izlerini okumadı.** O günden beri içinde kızı olan gölgeyi bulmak için gölge satın alır ve
+kimin için aradığını da unutmuştur. Eli'nin, kardeşi gelmeseydi olacağı kişidir.
+İpuçları sırayla gelir: gölgesi yoktur (bütün oyun) · satılık olmayan tek boş kavanoz (2. bölüm) · çatıdaki iz, sürüklenen
+sol ayak; adı söylenmez (4. bölüm, `roof`) · aynı sol ayak, son iz (6. bölüm, `his`).
 
-| Son | Nasıl | Ne olur |
-| ---- | ---- | ---- |
-| One Shadow | Terazide dur | Gölgeni verirsin. Eli her şeyi hatırlar, seni hatırlamaz. |
-| Every Evening | Eli'nin yanına dön | Eli hiçbir şey hatırlamaz; her akşam hikâyeyi ona anlatırsın. |
-| Before the Wind | Oyunda en az 20 gerçeği bul, son izleri doğru oku | Okuduğun bütün izler kumdan kalkar ve gölgelerin yerini tutar. |
+**Kuma yazılan ad:** girişte oyuncu adını parmağıyla kuma yazar ve rüzgâr onu siler. El yazısı saklanır (`SandName`):
+her dilde olur, seslendirilmesi gerekmez. 4. bölümde Eli'nin üç kez yazdığı ad budur. Sonlarda ad ya okunamaz, ya
+her gün yeniden yazılır, ya da bedel olarak verilir. Yazmayan için okunamayan bir sözcük durur.
+
+**Sonlar:** üç tanedir, hepsinin bir bedeli vardır ve hepsinde anlatıcının kim olduğu ortaya çıkar: yaşlanmış Eli.
+
+| Son | Nasıl | Ne olur | Bedel |
+| ---- | ---- | ---- | ---- |
+| One Shadow | Terazide dur | Eli her şeyi hatırlar. | Seni göremez, kumdaki adını okuyamaz. |
+| Every Evening | Eli'nin yanına dön | Birlikte yaşarsınız; her akşam hikâyeyi anlatırsın. | Eli hiçbir şey hatırlamaz. |
+| Before the Wind | En az 20 gerçeği bul, bütün izleri, sonra **tüccarın izini** oku | Tüccar hatırlar, gölgeler ve Eli geri döner. | Rüzgâr bir ad ister: oyuncu adını **kendi parmağıyla siler**, kayıttan da silinir. Eli yeni bir ad verir; oyuncu onu yazar, bu kez silinmez ve ana ekranda durur. |
 
 Son kartından seçime geri dönülebilir; görülen sonlar kayıtta kalır.
 

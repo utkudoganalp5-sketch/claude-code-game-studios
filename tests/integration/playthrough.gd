@@ -138,9 +138,14 @@ func _common_step() -> bool:
 	if main._reader.visible:
 		await _read()
 		return true
+	if main._name_sand.is_asking():
+		await _scribble()
+		return true
 	if chapter.cutscenes.playing:
 		_go(0.0)
 		await _frames(1)
+		if main._name_sand.visible:
+			await _shot("06-name-%s" % main._name_sand._mode)
 		if chapter.camera.global_position.x > 7000.0 and chapter.camera.global_position.x < 7060.0:
 			await _shot("05-first-susuz")
 		if chapter.camera.global_position.x > 17440.0:
@@ -296,6 +301,30 @@ func _fight(foe: Susuz) -> void:
 	await _frames(6)
 	await _shot("06b-strike")
 	await _frames(20)
+
+
+## Writes something in the sand with a finger, or wipes all of it away.
+func _scribble() -> void:
+	var sand := main._name_sand
+	var mode: String = sand._mode
+	_go(0.0)
+	await _frames(45)
+	await _shot("06a-name-%s" % mode)
+	var corner := sand._patch.global_position
+	for y: int in ([120, 200, 280] if mode != "wipe" else range(20, 400, 50)):
+		if not sand.is_asking():
+			break
+		sand._press(5, corner + Vector2(150, y), true)
+		for i: int in 24:
+			sand._draw_to(Vector2(150 + i * 20, y + (sin(i * 0.9) * 26.0 if mode != "wipe" else 0.0)))
+			await _frames(1)
+			if not sand.is_asking():
+				break
+		sand._press(5, corner, false)
+	await _shot("06b-name-%s" % mode)
+	if mode != "wipe":
+		sand._on_done()
+	await _frames(30)
 
 
 func _read() -> void:

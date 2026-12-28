@@ -6,12 +6,16 @@ extends Chapter
 ## How many truths of the whole game it takes before the last tracks can be read.
 const ENOUGH := 20
 const LAST_TRACE := "all"
+## The merchant's own, which only shows after that one.
+const HIS_TRACE := "his"
+const LAST: Array[String] = [LAST_TRACE, HIS_TRACE]
 ## The walk starts in the dark; between these places the day breaks.
 const DAWN := Vector2(5000, 8300)
 
 var _choosing: bool = false
 var _over: bool = false
 var _raised: Array[SilhouetteRig] = []
+var _girl: SilhouetteRig
 
 @onready var _eli: Companion = $Eli
 @onready var _lamp: LampLight = $Eli/Lamp
@@ -45,7 +49,8 @@ func _level_restore() -> void:
 	_eli.following = true
 	_lamp.out = false
 	_close_choice()
-	_spots[LAST_TRACE].done = true
+	for id: String in LAST:
+		_spots[id].done = true
 	_bridge.wake(true)
 	cutscenes.score = &""
 	if player.global_position.x > _arena.global_position.x:
@@ -61,13 +66,13 @@ func gust() -> float:
 	return _wind.strength if _wind.holds(player.global_position.x) else 0.0
 
 
-## The story's own marks, without the last one, which no chapter counts.
+## The story's own marks, without the last two, which no chapter counts.
 func trace_ids() -> Array:
-	return _traces.keys().filter(func(id: String) -> bool: return id != LAST_TRACE)
+	return _traces.keys().filter(func(id: String) -> bool: return id not in LAST)
 
 
 func _can_read_last() -> bool:
-	return save.truths.filter(func(id: String) -> bool: return id != LAST_TRACE).size() >= ENOUGH
+	return save.truths.filter(func(id: String) -> bool: return id not in LAST).size() >= ENOUGH
 
 
 func _level_tick(x: float) -> void:
@@ -138,24 +143,38 @@ func _end_with(ending: String) -> void:
 	_over = true
 	_ending = true
 	_close_choice()
+	for id: String in LAST:
+		_spots[id].done = true
+	for figure: SilhouetteRig in _raised: # the sand he called up lies down again
+		create_tween().tween_property(figure, "fade", 0.0, 1.0)
+	_raised.clear()
 	await cutscenes.play(data["cutscenes"]["ending_" + ending])
 	ended.emit(ending)
 
 
 func _level_answered(spot: TraceSpot, right: bool) -> void:
-	if spot.trace_id != LAST_TRACE:
+	if spot.trace_id not in LAST:
 		return
-	if right:
+	if right and spot.trace_id == LAST_TRACE:
+		_give.open = true
+		_stay.open = true
+		_reopen(_spots[HIS_TRACE])
+		_hint_now("choose_last")
+	elif right:
 		_over = true
 		_ending = true
 		ended.emit("all")
-	else:
+	elif spot.trace_id == LAST_TRACE:
 		_open_choice()
+		_reopen(spot)
+	else:
+		_give.open = true
+		_stay.open = true
 		_reopen(spot)
 
 
 func answer(trace: TraceData, choice: int) -> void:
-	if trace.id == LAST_TRACE:
+	if trace.id in LAST:
 		_close_choice()
 		_choosing = true
 	super(trace, choice)
@@ -190,6 +209,20 @@ func _on_cue(cue: String) -> void:
 			for x: float in [9880.0, 9960.0, 10220.0, 10600.0, 10680.0]:
 				_raise(x, SilhouetteRig.Kind.SAND_KEREM)
 			camera.shake(6.0)
+		"settle": # the sand he called up makes room, until it is needed
+			for figure: SilhouetteRig in _raised:
+				create_tween().tween_property(figure, "fade", 0.0, 1.2)
+		"girl":
+			_raise(10865.0, SilhouetteRig.Kind.SAND_CHILD)
+			_girl = _raised.pop_back()
+			_girl.facing = -1.0
+			cutscenes.cast["merchant"].facing = 1.0
+		"his_shadow":
+			cutscenes.cast["merchant"].redeemed = true
+			SandBurst.make(self, cutscenes.cast["merchant"].global_position + Vector2(0, -50), Vector2(24, 50), 110)
+			sounds.play(&"bell")
+		"girl_goes":
+			create_tween().tween_property(_girl, "fade", 0.0, 1.2)
 		"embrace":
 			_embrace()
 		"camp":
@@ -229,6 +262,7 @@ func _give_shadow() -> void:
 func _restore_eli() -> void:
 	for figure: SilhouetteRig in _raised:
 		figure.pose = SilhouetteRig.Pose.STAND
+		figure.fade = maxf(figure.fade, 0.9)
 		var tween := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		tween.tween_property(figure, "global_position:x", _eli.global_position.x, 2.2).set_trans(Tween.TRANS_SINE)
 		tween.tween_property(figure, "fade", 0.0, 0.6).set_delay(1.8)

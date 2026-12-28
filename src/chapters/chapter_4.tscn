@@ -522,6 +522,10 @@ trace_id = "queue"
 position = Vector2(6260, 160)
 trace_id = "name"
 
+[node name="Roof" parent="Traces" instance=ExtResource("e8")]
+position = Vector2(8000, 160)
+trace_id = "roof"
+
 [node name="Shutter" parent="Traces" instance=ExtResource("e8")]
 position = Vector2(8900, 460)
 trace_id = "shutter"

@@ -8,7 +8,7 @@ const NAMES: Array[String] = ["One", "Two", "Three", "Four", "Five", "Six"]
 const ENDINGS: Dictionary[String, Array] = {
 	"give": ["One Shadow", "He remembers everything. Except you."],
 	"stay": ["Every Evening", "He remembers nothing. So you tell him."],
-	"all": ["Before the Wind", "Somebody read every track."],
+	"all": ["Before the Wind", "Somebody read every track. Even his."],
 }
 const DATA := "res://assets/data/chapter_%d.json"
 const NEW_GAME := "New game"
@@ -31,6 +31,7 @@ var _page_hidden: JavaScriptObject # kept, or the page could not call it
 @onready var _hud: Hud = %Hud
 @onready var _touch: TouchControls = %Touch
 @onready var _reader: TraceReader = %Reader
+@onready var _name_sand: NameSand = %NameSand
 @onready var _title: Control = %Title
 @onready var _pause: Control = %Pause
 @onready var _end: Control = %End
@@ -65,7 +66,12 @@ func _ready() -> void:
 	_reader.believed.connect(func(trace: TraceData, choice: int) -> void: chapter.believe(trace, choice))
 	_reader.closed.connect(_show_play_ui.bind(true))
 	_reader.blown.connect(func() -> void: _sounds.play(&"gust", -6.0))
-	_reader.sweeping.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -13.0 if on else SoundBank.SILENT))
+	for sand: Signal in [_reader.sweeping, _name_sand.drawing]:
+		sand.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -13.0 if on else SoundBank.SILENT))
+	_name_sand.blown.connect(func() -> void: _sounds.play(&"gust", -3.0))
+	_name_sand.asked.connect(func(text: String) -> void:
+		_skip.visible = false
+		_sounds.speak(text))
 	_show_title()
 
 
@@ -83,6 +89,7 @@ func _show_title() -> void:
 	var home := not save.endings.is_empty()
 	_stage.show_story(home)
 	_stage.show_keepsakes(save.keepsakes)
+	_stage.show_name(save.written if "all" in save.endings else [])
 	if home:
 		(%Sub as Label).text = "The sand remembers you both."
 	_title.visible = true
@@ -157,6 +164,9 @@ func start(fresh: bool) -> void:
 	chapter.cutscenes.fade_wanted.connect(_hud.fade)
 	chapter.cutscenes.memory_wanted.connect(_hud.memory)
 	chapter.cutscenes.card_wanted.connect(_hud.card)
+	chapter.cutscenes.name_sand = func(mode: String, seconds: float) -> void:
+		await _name_sand.run(mode, save, seconds)
+		_skip.visible = chapter != null and chapter.cutscenes.playing
 	chapter.goal_changed.connect(_hud.goal)
 	_pause_button.visible = true
 	_touch.visible = true

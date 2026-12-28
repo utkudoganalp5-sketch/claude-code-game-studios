@@ -51,7 +51,7 @@ t.n('Shape', 'CollisionShape2D', 'EdgeFar', shape=t.r('RectangleShape2D', size=v
 t.n('Slabs', 'Node2D')
 t.n('Bridge', 'Node2D', script=G+'shadows/sand_bridge.gd', position=v(2140, 460), length=680.0, sag=18.0, linger=.8)
 t.n('Traces', 'Node2D')
-for i, x in (('beside',900),('cloak',6880),('all',10410)):
+for i, x in (('beside',900),('cloak',6880),('all',10410),('his',10790)):
     t.n(i.title(), None, 'Traces', inst=G+'traces/trace_spot.tscn', position=v(x, 460), trace_id=f'"{i}"')
 def marks(group, spots):
     t.n(group, 'Node2D')
