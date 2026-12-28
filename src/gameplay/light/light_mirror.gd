@@ -92,18 +92,28 @@ func _draw() -> void:
 	var foot := Color(color, color.a * (0.5 + 0.5 * _flash))
 	if not needs_light: # the ray that feeds it
 		for half: float in [17.0, 9.0]:
-			draw_polygon([HEAD + Vector2(-150 - half, -TOP), HEAD + Vector2(-150 + half, -TOP), HEAD + Vector2(half, 0), HEAD + Vector2(-half, 0)], [Color(color, color.a * 0.35), Color(color, color.a * 0.35), foot, foot])
+			draw_polygon([HEAD + Vector2(-150 - half, -TOP), HEAD + Vector2(-150 + half, -TOP), HEAD + Vector2(half, 0), HEAD + Vector2(-half, 0)], [clear, clear, foot, foot])
 	if not shining:
 		return
 	draw_set_transform(_spot + Vector2(0, 3), 0.0, Vector2(1.0, 0.045))
 	draw_circle(Vector2.ZERO, _pool * 0.6, Color(color.lerp(Color.WHITE, 0.4), 0.6))
 	draw_set_transform(Vector2.ZERO)
-	for layer: float in [1.0, 0.7, 0.4]:
-		var half := _pool * 0.5 * layer
-		var end := Color(color, color.a * 0.42)
-		draw_polygon([HEAD, _spot + Vector2(-half, -4), _spot + Vector2(half, -4)], [foot, end, end])
+	const BANDS := 8
+	for layer: Array in [[1.0, 0.75], [0.5, 0.6]]:
+		var half := _pool * 0.56 * float(layer[0])
+		var end := Color(color, color.a * 0.42 * float(layer[1]) * 1.6)
+		for i: int in BANDS: # in bands, because the beam widens and its soft sides must widen with it
+			var a := i / float(BANDS)
+			var b := (i + 1) / float(BANDS)
+			var from := HEAD.lerp(_spot, a)
+			var to := HEAD.lerp(_spot, b)
+			var wide := lerpf(9.0, half, a)
+			var wider := lerpf(9.0, half, b)
+			var start := foot.lerp(end, a)
+			var stop := foot.lerp(end, b)
+			draw_polygon([from + Vector2(-wide, 0), from + Vector2(wide, 0), to + Vector2(wider, 0), to + Vector2(-wider, 0)], [start, start, stop, stop], [Vector2(0, a), Vector2(1, a), Vector2(1, b), Vector2(0, b)], across())
 		# A soft column over the pool, so it is seen that whoever stands there is lit.
-		draw_polygon([_spot + Vector2(-half, 0), _spot + Vector2(-half * 0.86, -TALL), _spot + Vector2(half * 0.86, -TALL), _spot + Vector2(half, 0)], [end, clear, clear, end])
+		draw_polygon([_spot + Vector2(-half * 0.86, -TALL), _spot + Vector2(half * 0.86, -TALL), _spot + Vector2(half, 0), _spot + Vector2(-half, 0)], [clear, clear, end, end], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], across())
 
 
 func _draw_body() -> void:

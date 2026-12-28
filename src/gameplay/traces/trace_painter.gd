@@ -32,6 +32,11 @@ func _draw() -> void:
 		"name": _name()
 		"shutter": _shutter()
 		"gate": _gate()
+		"glass": _glass()
+		"double": _double()
+		"round": _round()
+		"between": _between()
+		"swept": _swept()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -366,3 +371,73 @@ func _gate() -> void:
 		_foot(Vector2(600, 262 + side * 24), PI, side, 0.95, 1.0)
 	draw_rect(Rect2(636, 170, 40, 200), Color("4a3b48"))
 	draw_rect(Rect2(636, 170, 6, 200), Color("8d7a7c"))
+
+
+func _glass() -> void:
+	_steps(Vector2(40, 205), Vector2(330, 205), 5, 13.0, 0.95, 0.8)
+	draw_rect(Rect2(520, 10, 26, 380), Color("41506a")) # the foot of the mirror, with the sky in it
+	draw_rect(Rect2(520, 10, 9, 380), Color("b9d6ea"))
+	draw_rect(Rect2(546, 0, 214, 400), Color(0.36, 0.5, 0.62, 0.28)) # beyond it the sand is untouched
+	_hand(Vector2(470, 205), 1.0)
+	for side: float in [-1.0, 1.0]:
+		_foot(Vector2(395, 205 + side * 24), 0.0, side, 0.95, 1.0)
+
+
+## The same steps twice; the second ones weigh nothing.
+func _double() -> void:
+	for i: int in 6:
+		var side := -1.0 if i % 2 else 1.0
+		var at := Vector2(80 + i * 112, 130 + side * 15)
+		var limp := 0.62 if side > 0.0 else 1.0 # one foot is set down with care
+		_foot(at, 0.06 * side, side, 0.95, 0.9 * limp)
+		if side > 0.0:
+			_groove([at + Vector2(-36, 4), at + Vector2(-66, 8)], 5.0, 0.4)
+		_foot(at + Vector2(24, 142), 0.06 * side, side, 0.95, 0.24)
+		if side > 0.0:
+			_groove([at + Vector2(-12, 146), at + Vector2(-42, 150)], 5.0, 0.15)
+
+
+## A ring trodden deep, a deeper place at every lamp, and drops of oil.
+func _round() -> void:
+	var ring := PackedVector2Array()
+	for i: int in 49:
+		ring.append(Vector2(380, 205) + Vector2.from_angle(i * TAU / 48.0) * Vector2(205, 115))
+	_groove(ring, 46.0, 0.35)
+	_groove(ring, 26.0, 0.6)
+	for i: int in 14:
+		var angle := i * TAU / 14.0
+		var out := Vector2.from_angle(angle)
+		_foot(Vector2(380, 205) + out * Vector2(205, 115) * (1.05 if i % 2 else 0.95), (out.orthogonal() * -1.0 * Vector2(205, 115)).angle() + PI, 1.0 if i % 2 else -1.0, 0.62, 0.9)
+	for at: Vector2 in [Vector2(150, 205), Vector2(610, 205)]:
+		_press(_oval(at, Vector2(20, 20)), 0.9) # the foot of a lamp post
+		for side: float in [-1.0, 1.0]: # up on his toes
+			_press(_oval(at + Vector2(signf(380.0 - at.x) * 40.0, side * 14.0), Vector2(11, 9)), 1.0)
+	for drop: Vector2 in [Vector2(560, 258), Vector2(585, 236), Vector2(535, 282), Vector2(600, 262)]:
+		draw_circle(drop, 6.5, Color("4a2c22"))
+		draw_circle(drop + Vector2(-2, -2), 2.0, Color("e9b66a"))
+
+
+func _between() -> void:
+	_press(_oval(Vector2(110, 205), Vector2(56, 108)), 0.75) # the hem of a robe, swung round
+	_groove([Vector2(152, 118), Vector2(170, 205), Vector2(150, 294)], 7.0, 0.7)
+	for side: float in [-1.0, 1.0]: # feet planted wide, turned to the robe
+		_foot(Vector2(355, 205 + side * 62), PI + side * 0.28, side, 1.1, 1.0)
+		_press(_oval(Vector2(398, 205 + side * 66), Vector2(18, 14)), 0.9)
+	# a child, drawn with a finger behind him
+	draw_arc(Vector2(598, 132), 27, 0, TAU, 28, GROUND.lerp(Color("6b3c44"), 0.8), 6.0)
+	_groove([Vector2(598, 160), Vector2(598, 236)], 6.0, 0.8)
+	_groove([Vector2(560, 186), Vector2(598, 178), Vector2(638, 188)], 6.0, 0.8)
+	_groove([Vector2(572, 290), Vector2(598, 236), Vector2(626, 290)], 6.0, 0.8)
+	_groove([Vector2(584, 158), Vector2(568, 170), Vector2(552, 160)], 5.0, 0.6) # with a scarf
+
+
+func _swept() -> void:
+	for row: int in 4: # strokes of a broom, one beside the other
+		var at := Vector2(60 + row * 138, 60)
+		for i: int in 11:
+			var bristle := PackedVector2Array()
+			for k: int in 9:
+				var down := k / 8.0
+				bristle.append(at + Vector2(i * 11.0 + sin(down * PI) * 34.0, down * 285.0 + (i % 3) * 5.0))
+			_groove(bristle, 3.2, 0.42 - 0.02 * (i % 4))
+	_foot(Vector2(664, 205), 0.0, 1.0, 1.0, 1.0)

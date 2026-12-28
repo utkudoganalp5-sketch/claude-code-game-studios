@@ -46,6 +46,7 @@ var _step_phase: float = 0.0
 var _pushing: bool = false
 var _last_speed: float = 0.0
 var _was_on_floor: bool = true
+var _fell: float = 0.0
 
 @onready var rig: SilhouetteRig = $Rig
 
@@ -139,6 +140,7 @@ func _physics_process(delta: float) -> void:
 		_:
 			_walk(axis, delta)
 	_fall(delta)
+	_fell = velocity.y
 	velocity.x += wind
 	move_and_slide()
 	velocity.x -= wind if not is_on_wall() else 0.0
@@ -223,7 +225,7 @@ func _land() -> void:
 	if is_on_floor() and not _was_on_floor:
 		sounded.emit(&"land")
 		rig.crouch = 0.75
-		dusted.emit(global_position, 12)
+		dusted.emit(global_position, int(clampf(_fell / 42.0, 5.0, 26.0)) if LookSteps.has(10) else 12)
 		noise_made.emit(global_position, tuning.noise_land)
 	_was_on_floor = is_on_floor()
 
@@ -243,8 +245,17 @@ func _strike() -> void:
 		var gap := (node as Node2D).global_position - global_position
 		if absf(gap.y) < 90.0 and gap.x * facing > -34.0 and absf(gap.x) < tuning.attack_reach:
 			_hit_done = true
+			if LookSteps.has(10):
+				DustPuff.sparks(get_parent(), global_position + Vector2(facing * minf(absf(gap.x), 60.0), -74.0), facing)
 			node.call(&"strike", global_position)
 			return
+
+
+## How far down the ground is, for the shadow.
+func _gap_below() -> float:
+	var look := PhysicsRayQueryParameters2D.create(global_position, global_position + Vector2(0, 260), collision_mask, [get_rid()])
+	var found := get_world_2d().direct_space_state.intersect_ray(look)
+	return found["position"].y - global_position.y if found else 1000.0
 
 
 func _pose(delta: float) -> void:
@@ -256,6 +267,7 @@ func _pose(delta: float) -> void:
 		rig.advance(delta * speed)
 	rig.crouch = move_toward(rig.crouch, 0.15 if speed > 10.0 and not running and state == State.FREE else 0.0, delta * 3.5)
 	rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, delta * 9.0)
+	rig.over_ground = _gap_below() if not is_on_floor() else 0.0
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
 	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
 	rig.spin = TAU * _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
@@ -272,4 +284,4 @@ func _pose(delta: float) -> void:
 			sounded.emit(&"step" if running else &"soft_step")
 			if running:
 				noise_made.emit(global_position, tuning.noise_run)
-				dusted.emit(global_position, 3)
+				dusted.emit(global_position - Vector2(facing * 12.0, 0), 5 if LookSteps.has(10) else 3)

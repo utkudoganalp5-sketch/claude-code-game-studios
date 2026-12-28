@@ -1,0 +1,789 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/chapters/chapter_5.gd" id="e1"]
+[ext_resource type="Script" path="res://src/world/prop.gd" id="e2"]
+[ext_resource type="Script" path="res://src/gameplay/fx/mirror_glass.gd" id="e3"]
+[ext_resource type="Script" path="res://src/gameplay/light/light_shaft.gd" id="e4"]
+[ext_resource type="Script" path="res://src/world/ground.gd" id="e5"]
+[ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e6"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e7"]
+[ext_resource type="Script" path="res://src/gameplay/light/light_mirror.gd" id="e8"]
+[ext_resource type="Script" path="res://src/gameplay/world/light_lock.gd" id="e9"]
+[ext_resource type="Script" path="res://src/gameplay/world/shade_plate.gd" id="e10"]
+[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e11"]
+[ext_resource type="Script" path="res://src/world/caravan.gd" id="e12"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e13"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/shadow_self.gd" id="e14"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e15"]
+[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e16"]
+[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e17"]
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(40, 900)
+
+[node name="Chapter5" type="Node2D"]
+script = ExtResource("e1")
+data_path = "res://assets/data/chapter_5.json"
+bridge_trace = ""
+palace = 1.0
+storm_from = 6200.0
+storm_to = 10800.0
+
+[node name="Scenery" type="Node2D" parent="."]
+z_index = -2
+
+[node name="Window0" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(560, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column1" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(180, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column2" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(780, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window3" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1270, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column4" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1560, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Banner5" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1720, 392)
+kind = 14
+
+[node name="Column6" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(2020, 392)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window7" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(2640, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column8" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(2820, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column9" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(3240, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window10" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(3820, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column11" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(4180, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window12" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(4560, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column13" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(4980, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Banner14" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(5160, 460)
+kind = 14
+
+[node name="Column15" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(5380, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window16" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(5760, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Jar17" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(6120, 460)
+kind = 2
+
+[node name="Column18" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(6240, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="BrokenPillar19" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(6720, 460)
+kind = 6
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window20" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(6960, 384)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column21" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(7300, 384)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="BrokenPillar22" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(7480, 310)
+kind = 6
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern23" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8190, 460)
+kind = 19
+
+[node name="Lantern24" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8480, 460)
+kind = 19
+
+[node name="Window25" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8420, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern26" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8800, 460)
+kind = 19
+
+[node name="Column27" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8950, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window28" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9150, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern29" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9250, 460)
+kind = 19
+
+[node name="Column30" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9380, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Chair31" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9840, 460)
+kind = 27
+
+[node name="Banner32" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9620, 460)
+kind = 14
+
+[node name="Banner33" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9960, 460)
+kind = 14
+
+[node name="Window34" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(10240, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column35" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(10060, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern36" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(10560, 460)
+kind = 19
+
+[node name="Column37" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(10700, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window38" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(10960, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column39" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(11160, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window40" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(11360, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column41" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(11560, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern42" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(11860, 460)
+kind = 19
+
+[node name="Window43" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(12330, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Column44" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(12620, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern45" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(12760, 460)
+kind = 19
+
+[node name="Window46" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(13040, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern47" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(13430, 460)
+kind = 19
+
+[node name="Column48" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(13620, 460)
+kind = 26
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Window49" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(13850, 460)
+kind = 28
+ink = Color(0.2, 0.15, 0.2, 1)
+z_index = -1
+
+[node name="Lantern50" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(14080, 460)
+kind = 19
+
+[node name="Mirror51" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1120, 460)
+kind = 25
+
+[node name="Mirror52" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1420, 460)
+kind = 25
+
+[node name="Mirror53" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(1850, 392)
+kind = 25
+
+[node name="Mirror54" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(2190, 460)
+kind = 25
+
+[node name="Mirror55" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(4060, 460)
+kind = 25
+
+[node name="Mirror56" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(5250, 460)
+kind = 25
+
+[node name="Mirror57" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(6480, 460)
+kind = 25
+
+[node name="Mirror58" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(8560, 460)
+kind = 25
+
+[node name="Mirror59" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(9480, 460)
+kind = 25
+
+[node name="Mirror60" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(11740, 460)
+kind = 25
+
+[node name="Mirror61" type="Node2D" parent="Scenery"]
+script = ExtResource("e2")
+position = Vector2(12480, 460)
+kind = 25
+
+[node name="Glass" type="Node2D" parent="."]
+
+[node name="Glass0" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(1120, 460)
+shows = 2
+
+[node name="Glass1" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(1420, 460)
+shows = 0
+
+[node name="Glass2" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(1850, 392)
+shows = 1
+
+[node name="Glass3" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(2190, 460)
+shows = 1
+
+[node name="Glass4" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(4060, 460)
+shows = 0
+
+[node name="Glass5" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(5250, 460)
+shows = 1
+
+[node name="Glass6" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(6480, 460)
+shows = 1
+
+[node name="Glass7" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(8560, 460)
+shows = 2
+
+[node name="Glass8" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(9480, 460)
+shows = 0
+
+[node name="Glass9" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(11740, 460)
+shows = 0
+
+[node name="Glass10" type="Node2D" parent="Glass"]
+script = ExtResource("e3")
+position = Vector2(12480, 460)
+shows = 2
+
+[node name="Shafts" type="Node2D" parent="."]
+
+[node name="Door" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(330, 460)
+width = 280.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Glass" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(900, 460)
+width = 240.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Double" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(4300, 460)
+width = 240.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Refuge" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(8110, 460)
+width = 230.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Round" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(8330, 460)
+width = 170.0
+sweep = 0.0
+sweep_period = 9.0
+
+[node name="Between" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(9700, 460)
+width = 240.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Hall" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(10120, 460)
+width = 230.0
+sweep = 0.0
+sweep_period = 9.0
+
+[node name="Extra" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(10420, 460)
+width = 260.0
+sweep = 0.0
+sweep_period = 9.0
+
+[node name="DuelA" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(10930, 460)
+width = 200.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="DuelB" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(11350, 460)
+width = 200.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Swept" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(12300, 460)
+width = 250.0
+sweep = 0.0
+sweep_period = 9.0
+color = Color(0.66, 0.82, 1, 0.34)
+
+[node name="Last" type="Node2D" parent="Shafts"]
+script = ExtResource("e4")
+position = Vector2(13280, 460)
+width = 420.0
+sweep = 0.0
+sweep_period = 9.0
+
+[node name="Ramp" type="StaticBody2D" parent="."]
+script = ExtResource("e5")
+position = Vector2(0, 0)
+surface = PackedVector2Array(-2000, 3000, -1900, 3000)
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="Ground1" type="StaticBody2D" parent="Ground"]
+script = ExtResource("e5")
+surface = PackedVector2Array(-900, 460, 1640, 460, 1642, 392, 2060, 392, 2062, 460, 5900, 460)
+
+[node name="Ground2" type="StaticBody2D" parent="Ground"]
+script = ExtResource("e5")
+surface = PackedVector2Array(6050, 460, 6860, 460, 6862, 384, 7060, 384)
+
+[node name="Ground3" type="StaticBody2D" parent="Ground"]
+script = ExtResource("e5")
+surface = PackedVector2Array(7210, 384, 7400, 384, 7402, 310, 7560, 310)
+
+[node name="Ground4" type="StaticBody2D" parent="Ground"]
+script = ExtResource("e5")
+surface = PackedVector2Array(7848, 310, 8000, 310, 8002, 460, 11900, 460, 11902, 392, 12020, 392)
+
+[node name="Ground5" type="StaticBody2D" parent="Ground"]
+script = ExtResource("e5")
+surface = PackedVector2Array(12170, 392, 12230, 392, 12232, 460, 14700, 460)
+
+[node name="Edge" type="StaticBody2D" parent="."]
+position = Vector2(-300, 200)
+
+[node name="Shape" type="CollisionShape2D" parent="Edge"]
+shape = SubResource("s1")
+
+[node name="Slabs" type="Node2D" parent="."]
+
+[node name="Slab1" type="StaticBody2D" parent="Slabs"]
+script = ExtResource("e6")
+position = Vector2(7650, 310)
+
+[node name="Slab2" type="StaticBody2D" parent="Slabs"]
+script = ExtResource("e6")
+position = Vector2(7775, 310)
+
+[node name="Bridge" type="Node2D" parent="."]
+script = ExtResource("e7")
+position = Vector2(-2000, 3000)
+length = 100.0
+sag = 4.0
+
+[node name="Mirrors" type="Node2D" parent="."]
+
+[node name="First" type="Node2D" parent="Mirrors"]
+script = ExtResource("e8")
+position = Vector2(2450, 460)
+color = Color(0.7, 0.86, 1, 0.42)
+aims = PackedVector2Array(230, 0, 500, 0)
+pools = PackedFloat32Array(200.0, 150.0)
+needs_light = false
+
+[node name="Second" type="Node2D" parent="Mirrors"]
+script = ExtResource("e8")
+position = Vector2(2950, 460)
+color = Color(0.7, 0.86, 1, 0.42)
+aims = PackedVector2Array(180, 0, 470, 0)
+pools = PackedFloat32Array(170.0, 130.0)
+needs_light = true
+
+[node name="Lock" type="Node2D" parent="."]
+script = ExtResource("e9")
+position = Vector2(3420, 460)
+gate_offset = 150.0
+
+[node name="Way" type="Node2D" parent="."]
+script = ExtResource("e9")
+position = Vector2(11600, 460)
+gate_offset = 80.0
+
+[node name="Plates" type="Node2D" parent="."]
+
+[node name="One" type="Node2D" parent="Plates"]
+script = ExtResource("e10")
+position = Vector2(4800, 460)
+gate_offset = 720.0
+close_rate = 1.1
+
+[node name="Two" type="Node2D" parent="Plates"]
+script = ExtResource("e10")
+position = Vector2(5700, 460)
+gate_offset = 640.0
+close_rate = 1.1
+
+[node name="Traces" type="Node2D" parent="."]
+
+[node name="Glass" parent="Traces" instance=ExtResource("e11")]
+position = Vector2(900, 460)
+trace_id = "glass"
+
+[node name="Double" parent="Traces" instance=ExtResource("e11")]
+position = Vector2(4300, 460)
+trace_id = "double"
+
+[node name="Round" parent="Traces" instance=ExtResource("e11")]
+position = Vector2(8330, 460)
+trace_id = "round"
+
+[node name="Between" parent="Traces" instance=ExtResource("e11")]
+position = Vector2(9700, 460)
+trace_id = "between"
+
+[node name="Swept" parent="Traces" instance=ExtResource("e11")]
+position = Vector2(12300, 460)
+trace_id = "swept"
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="SleepA" type="Marker2D" parent="Spawns"]
+position = Vector2(8920, 456)
+
+[node name="SleepB" type="Marker2D" parent="Spawns"]
+position = Vector2(9190, 456)
+
+[node name="HallA" type="Marker2D" parent="Spawns"]
+position = Vector2(10180, 456)
+
+[node name="HallB" type="Marker2D" parent="Spawns"]
+position = Vector2(10480, 456)
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="Start" type="Marker2D" parent="Checkpoints"]
+position = Vector2(330, 458)
+
+[node name="Mirrors" type="Marker2D" parent="Checkpoints"]
+position = Vector2(2380, 456)
+
+[node name="Double" type="Marker2D" parent="Checkpoints"]
+position = Vector2(4180, 456)
+
+[node name="Second" type="Marker2D" parent="Checkpoints"]
+position = Vector2(5570, 456)
+
+[node name="Chase" type="Marker2D" parent="Checkpoints"]
+position = Vector2(6590, 456)
+
+[node name="Lamps" type="Marker2D" parent="Checkpoints"]
+position = Vector2(8250, 456)
+
+[node name="Hall" type="Marker2D" parent="Checkpoints"]
+position = Vector2(9560, 456)
+
+[node name="Duel" type="Marker2D" parent="Checkpoints"]
+position = Vector2(10660, 456)
+
+[node name="Rooms" type="Marker2D" parent="Checkpoints"]
+position = Vector2(11780, 456)
+
+[node name="Hints" type="Node2D" parent="."]
+
+[node name="Lamps" type="Marker2D" parent="Hints"]
+position = Vector2(8620, 460)
+
+[node name="Exit" type="Marker2D" parent="."]
+position = Vector2(13040, 460)
+
+[node name="ArenaLine" type="Marker2D" parent="."]
+position = Vector2(10780, 460)
+
+[node name="LooseLine" type="Marker2D" parent="."]
+position = Vector2(4310, 460)
+
+[node name="ChaseLine" type="Marker2D" parent="."]
+position = Vector2(6620, 460)
+
+[node name="Refuge" type="Marker2D" parent="."]
+position = Vector2(7980, 460)
+
+[node name="Caravan" type="Node2D" parent="."]
+script = ExtResource("e12")
+position = Vector2(-3000, 3000)
+visible = false
+
+[node name="Kerem" type="Node2D" parent="Caravan"]
+script = ExtResource("e13")
+position = Vector2(215, 2)
+kind = 1
+
+[node name="Foes" type="Node2D" parent="."]
+
+[node name="Waves" type="Node2D" parent="."]
+
+[node name="Eli" type="Node2D" parent="."]
+script = ExtResource("e13")
+position = Vector2(13330, 460)
+kind = 1
+has_lamp = true
+
+[node name="Ghost" type="Node2D" parent="."]
+script = ExtResource("e13")
+kind = 3
+visible = false
+
+[node name="Other" type="Node2D" parent="."]
+script = ExtResource("e13")
+kind = 4
+visible = false
+
+[node name="Shade" type="Node2D" parent="."]
+script = ExtResource("e14")
+
+[node name="Rig" type="Node2D" parent="Shade"]
+script = ExtResource("e13")
+kind = 10
+
+[node name="Player" parent="." instance=ExtResource("e15")]
+position = Vector2(330, 458)
+
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("e16")
+process_callback = 0
+
+[node name="Cutscenes" type="Node" parent="."]
+script = ExtResource("e17")

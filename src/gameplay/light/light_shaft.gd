@@ -13,6 +13,11 @@ const TOP := 760.0
 @export var sweep_period: float = 9.0
 @export var color: Color = Color(1.0, 0.68, 0.36, 0.4)
 
+## True while it gives no light.
+var out: bool = false:
+	set(value):
+		out = value
+		visible = not out
 var _time: float = 0.0
 
 
@@ -63,6 +68,8 @@ func restart() -> void:
 
 ## True when a point in the world stands in the light.
 func contains(point: Vector2) -> bool:
+	if out:
+		return false
 	var local := point - global_position
 	var centre := offset_at(_time) + local.y / TOP * slant
 	return local.y <= 40.0 and local.y >= -TOP and absf(local.x - centre) <= width * 0.5
@@ -80,17 +87,33 @@ func _draw() -> void:
 	var x := offset_at(_time)
 	if get_child_count() > 0 and get_child(0) is CPUParticles2D:
 		(get_child(0) as Node2D).position.x = x - 30.0
-	var clear := Color(color, 0.0)
 	draw_set_transform(Vector2(x, 3.0), 0.0, Vector2(1.0, 0.045))
 	draw_circle(Vector2.ZERO, width * 0.62, Color(color.lerp(Color.WHITE, 0.4), 0.5)) # the pool where it lands
 	draw_set_transform(Vector2.ZERO)
-	for layer: float in [1.0, 0.72, 0.4]:
-		var half := width * 0.5 * layer
-		var foot := Color(color, color.a * 0.42)
-		var top := Color(color, color.a * 0.2)
-		var soft := 26.0 * layer
-		var up := Vector2(x - slant, -TOP)
-		var down := Vector2(x, 6.0)
-		draw_polygon([up + Vector2(-half, 0), up + Vector2(half, 0), down + Vector2(half, 0), down + Vector2(-half, 0)], [top, top, foot, foot])
-		draw_polygon([up + Vector2(-half - soft, 0), up + Vector2(-half, 0), down + Vector2(-half, 0), down + Vector2(-half - soft, 0)], [clear, top, foot, clear])
-		draw_polygon([up + Vector2(half, 0), up + Vector2(half + soft, 0), down + Vector2(half + soft, 0), down + Vector2(half, 0)], [top, clear, clear, foot])
+	var up := Vector2(x - slant, -TOP)
+	var down := Vector2(x, 6.0)
+	for layer: Array in [[1.0, 0.5], [0.6, 0.34], [0.26, 0.2]]: # soft at the sides, so no beam has a hard edge
+		var half: float = (width * 0.5 + 30.0) * float(layer[0]) * 1.12
+		var foot := Color(color, color.a * float(layer[1]) * 1.7)
+		var mid := Color(color, foot.a * 0.65)
+		var top := Color(color, 0.0) # fades out, for the wide shots that show where it begins
+		var bend := up.lerp(down, 0.45)
+		var side := Vector2(half, 0)
+		draw_polygon([up - side, up + side, bend + side, bend - side], [top, top, mid, mid], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], across())
+		draw_polygon([bend - side, bend + side, down + side, down - side], [mid, mid, foot, foot], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], across())
+
+
+static var _across: GradientTexture2D
+
+
+## A strip that is clear at both sides and full in the middle.
+static func across() -> GradientTexture2D:
+	if _across == null:
+		_across = GradientTexture2D.new()
+		_across.width = 64
+		_across.height = 4
+		var ramp := Gradient.new()
+		ramp.offsets = [0.0, 0.18, 0.36, 0.64, 0.82, 1.0]
+		ramp.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)]
+		_across.gradient = ramp
+	return _across

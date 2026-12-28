@@ -74,6 +74,12 @@ rüzgâr, duvardan duvara siper alma · gölge tezgâhı (iz) · Kerem'in kuma �
 kepenkler: asayla açılır, rüzgâr seni çatıya taşır (iz; doğru okursan kum Kerem kepengi tutar) · fırtına kapısı (iz) ve
 arkadan gelen fırtınadan kaçış · Aynalar Sarayı görünür.
 
+**5. bölümün durakları (The Palace of Mirrors):** aynalı salon (iz: Eli yansımasını burada bırakmış) · iki ayna ve
+bir mühür · çift ayak izi (iz) ve kahramanın gölgesinin kopması: üç saniye geriden gelip basınç taşlarında durur ·
+gölgenin avcıya dönüşmesi, ilk ışığa kadar kovalamaca · lambalar (iz: Eli her gece onları yakar) ve uyuyan Susuzlar ·
+boş taht (iz: Kervancı ile kahramanın arasında durmuş) · düello: gölge kahramanın adımlarını geriden tekrarlar,
+yalnızca ışıkta tutulurken yaralanır, her vuruşta bir ışık söner · süpürülmüş izler · Eli, kardeşini tanımaz.
+
 **İzlerin sonucu her zaman söylenir:** oyuncu bir cevap verince resim açılır, her işaretin ne anlattığı üstüne yazılır,
 "You read it right / That's not what happened" denir, gerçekte ne olduğu ve bunun oyunda neyi değiştirdiği söylenir.
 Yanlış okuyan isterse yeniden bakar; ama Kerem'in belleğini yalnızca ilk okuma korur (alevler bunu gösterir).

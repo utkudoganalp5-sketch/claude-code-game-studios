@@ -1,0 +1,5 @@
+Reviewed-Content-Hash: assets/shaders/prop.gdshader 798e2e004f4d940ba77f2b71a571d6c67a900d04
+Reviewed-Content-Hash: assets/shaders/ground.gdshader 880f6aa3b2e019551a7ba13ff19d95ebc91c9bde
+Reviewed-Content-Hash: assets/shaders/land.gdshader c729c0e3ef5daf4780fbd478ba41cd44159112c2
+Reviewed-Content-Hash: assets/shaders/sky.gdshader a83f38e84c681322d20f61d9e86cfa50ea31f785
+Reviewed-Content-Hash: src/world/caravan.gd 2fe55484a2f4310ee3597345f1892cd867c4628f

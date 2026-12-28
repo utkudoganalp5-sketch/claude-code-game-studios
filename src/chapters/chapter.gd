@@ -22,6 +22,8 @@ const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 @export var deep: float = 0.0
 ## 1 in the city under the desert.
 @export var buried: float = 0.0
+## 1 in the palace of mirrors.
+@export var palace: float = 0.0
 @export var boss_tuning: SusuzTuning
 ## Names its cutscenes and its hint in the chapter's data.
 @export var boss_name: String = "giant"
@@ -63,6 +65,10 @@ var _ramp_home: float = 0.0
 @onready var _slabs: Node2D = $Slabs
 
 
+func _enter_tree() -> void: # before the ground is built
+	WorldGround.litter = WorldGround.Litter.PALACE if palace > 0.5 else WorldGround.Litter.CITY if buried > 0.5 else WorldGround.Litter.DESERT
+
+
 ## Gives the chapter what it shares with the rest of the game. Call before adding it.
 func setup(progress: SaveStore, bank: SoundBank, sky: Backdrop) -> void:
 	save = progress
@@ -92,6 +98,7 @@ func _ready() -> void:
 	backdrop.night = night
 	backdrop.deep = deep
 	backdrop.buried = buried
+	backdrop.palace = palace
 	for slab: CrumbleSlab in _slabs.get_children():
 		slab.hero = player
 		slab.sounded.connect(sounds.play)
@@ -266,7 +273,7 @@ func _on_cue(cue: String) -> void:
 
 
 func _dust_tint() -> Color:
-	return Color(0.95, 0.72, 0.46, 0.5).lerp(Color(0.6, 0.66, 0.85, 0.42), night).lerp(Color(0.86, 0.78, 0.66, 0.45), buried)
+	return Color(0.95, 0.72, 0.46, 0.5).lerp(Color(0.6, 0.66, 0.85, 0.42), night).lerp(Color(0.86, 0.78, 0.66, 0.45), buried).lerp(Color(0.72, 0.8, 0.9, 0.4), palace)
 
 
 func _on_dusted(at: Vector2, amount: int) -> void:

@@ -22,9 +22,15 @@ const BURIED: Array[Array] = [
 	[Color("a89885"), Color("a0603f")], [Color("83766a"), Color("7a4430")],
 	[Color("584f4a"), Color("50302a")], [Color("332d2d"), Color("2e1d1d")],
 ]
-## The light on the crests and the air at their feet: dawn, storm, night, well, buried, buried storm.
-const LAMPS: Array[Color] = [Color("ffcf8f"), Color("ff8a55"), Color("a9c6ee"), Color("7fd2c6"), Color("f3e3c6"), Color("ffb07a")]
-const AIR: Array[Color] = [Color("e0a07a"), Color("a5493a"), Color("6d86ac"), Color("356a6c"), Color("b8a78f"), Color("a96544")]
+## In the palace the light is cold and comes off the glass; near the danger it turns to dusk.
+const PALACE: Array[Array] = [
+	[Color("8fa3b8"), Color("8c6f96")], [Color("65748f"), Color("664a74")],
+	[Color("3f4863"), Color("40294f")], [Color("232840"), Color("251731")],
+]
+## The light on the crests and the air at their feet: dawn, storm, night, well, buried, buried storm,
+## palace, palace dusk.
+const LAMPS: Array[Color] = [Color("ffcf8f"), Color("ff8a55"), Color("a9c6ee"), Color("7fd2c6"), Color("f3e3c6"), Color("ffb07a"), Color("cfe2f2"), Color("e2a8c8")]
+const AIR: Array[Color] = [Color("e0a07a"), Color("a5493a"), Color("6d86ac"), Color("356a6c"), Color("b8a78f"), Color("a96544"), Color("8ea4bc"), Color("806088")]
 ## Where the picture of the nearest grass ends.
 const NEAR_END := 795.0
 const PICTURES := "res://assets/art/land/%s_%d.png"
@@ -55,6 +61,12 @@ var deep: float = 0.0:
 var buried: float = 0.0:
 	set(value):
 		buried = value
+		_apply()
+
+## 1 is the palace of mirrors.
+var palace: float = 0.0:
+	set(value):
+		palace = value
 		_apply()
 
 var _dunes: Array[Sprite2D] = []
@@ -107,14 +119,14 @@ func _layer(pace: Vector2, z: int) -> Parallax2D:
 	return parallax
 
 
-## One of the six palettes' colours, mixed for this time and place.
+## One of the eight palettes' colours, mixed for this time and place.
 func _mix(of: Array[Color]) -> Color:
-	return of[0].lerp(of[1], mood).lerp(of[2].lerp(of[3], deep), night).lerp(of[4].lerp(of[5], mood), buried)
+	return of[0].lerp(of[1], mood).lerp(of[2].lerp(of[3], deep), night).lerp(of[4].lerp(of[5], mood), buried).lerp(of[6].lerp(of[7], mood), palace)
 
 
 ## The light on edges, for figures and scenery alike.
 func rim() -> Color:
-	return _mix([Color("ffb870"), Color("ff7a4a"), Color("8fb4e8"), Color("78d6cc"), Color("f6dfb8"), Color("ff9c62")])
+	return _mix([Color("ffb870"), Color("ff7a4a"), Color("8fb4e8"), Color("78d6cc"), Color("f6dfb8"), Color("ff9c62"), Color("c4dcf2"), Color("eca6c6")])
 
 
 func _apply() -> void:
@@ -125,7 +137,14 @@ func _apply() -> void:
 	sky.set_shader_parameter(&"night", night)
 	sky.set_shader_parameter(&"deep", deep)
 	sky.set_shader_parameter(&"buried", buried)
-	var pictures := "city" if buried > 0.5 else "desert"
+	sky.set_shader_parameter(&"palace", palace)
+	var pictures := "palace" if palace > 0.5 else "city" if buried > 0.5 else "desert"
+	var sun := Vector2(0.24, 0.55).lerp(Vector2(0.72, 0.2).lerp(Vector2(0.5, 0.13), deep), night)
+	var way := Vector2(-0.88, -0.47).lerp(Vector2(0.6, -0.8).lerp(Vector2(-0.2, -0.98), deep), night).lerp(Vector2(-0.55, -0.83), buried).lerp(Vector2(0.62, -0.78), palace).normalized()
+	SilhouetteRig.sun = way
+	RenderingServer.global_shader_parameter_set(&"sun_at", sun)
+	RenderingServer.global_shader_parameter_set(&"sun_way", way)
+	RenderingServer.global_shader_parameter_set(&"sky_light", _mix([Color("a8788c"), Color("83404a"), Color("4a69a0"), Color("2a6a70"), Color("8d8072"), Color("80503e"), Color("7d9cc0"), Color("7a5a90")]))
 	var air := _mix(AIR)
 	var lamp := _mix(LAMPS)
 	RenderingServer.global_shader_parameter_set(&"rim_light", rim())
@@ -133,7 +152,7 @@ func _apply() -> void:
 	for i: int in _dunes.size():
 		if pictures != _drawn:
 			_dunes[i].texture = load(PICTURES % [pictures, i])
-		var body := (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood).lerp(DEEP[i], deep), night).lerp((BURIED[i][0] as Color).lerp(BURIED[i][1], mood), buried)
+		var body := (LAYERS[i][4] as Color).lerp(LAYERS[i][5], mood).lerp((NIGHT[i][0] as Color).lerp(NIGHT[i][1], mood).lerp(DEEP[i], deep), night).lerp((BURIED[i][0] as Color).lerp(BURIED[i][1], mood), buried).lerp((PALACE[i][0] as Color).lerp(PALACE[i][1], mood), palace)
 		var thick := 0.85 - i * 0.17
 		var paint := _dunes[i].material as ShaderMaterial
 		paint.set_shader_parameter(&"body", body)
@@ -143,4 +162,4 @@ func _apply() -> void:
 		_feet[i].self_modulate = (body * 0.89).lerp(air.lerp(body, i * 0.22), thick)
 		_feet[i].self_modulate.a = 1.0
 	_drawn = pictures
-	_near.self_modulate.a = 0.92
+	_near.self_modulate.a = 0.92 * (1.0 - palace) # nothing grows in there

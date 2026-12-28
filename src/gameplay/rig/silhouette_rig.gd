@@ -4,7 +4,7 @@ extends Node2D
 ## A figure drawn in code from a few pose values: the hero, Kerem, a Susuz or a sand shadow.
 ## The origin is between the feet; it looks right. Its owner sets the pose, it only draws.
 
-enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER, VILLAGER, SAND_CHILD, ECHO }
+enum Kind { HERO, KEREM, SUSUZ, SAND_KEREM, MERCHANT, COLLECTOR, WEIGHER, VILLAGER, SAND_CHILD, ECHO, SHADOW }
 enum Pose { STAND, KNEEL, LIE }
 
 const INK := Color("120d1c")
@@ -12,8 +12,12 @@ const TEAL := Color("2fb3b0")
 const RED := Color("e0483a")
 const SAND := Color("ffd58a")
 const SCARF_POINTS := 8
+const HUSKS: Array[Kind] = [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO]
+const ROBED: Array[Kind] = [Kind.MERCHANT, Kind.COLLECTOR]
+## Sand and shadow have no lit side.
+const FLAT: Array[Kind] = [Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.SHADOW]
 ## The figures that wear a scarf.
-const SCARVED: Array[Kind] = [Kind.HERO, Kind.KEREM, Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.ECHO]
+const SCARVED: Array[Kind] = [Kind.HERO, Kind.KEREM, Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.ECHO, Kind.SHADOW]
 
 @export var kind: Kind = Kind.HERO
 @export var facing: float = 1.0
@@ -33,12 +37,21 @@ var has_staff: bool = true
 var wind: float = 1.0
 ## The light behind every figure; the chapter sets it as day and night change.
 static var rim: Color = Color("ffb870")
+## Which way the sun stands, on the screen. The sky sets it.
+static var sun: Vector2 = Vector2(-0.88, -0.47)
+
+## How far below the feet the ground is, while in the air. Its owner keeps it.
+var over_ground: float = 0.0
+## Whether it throws a shadow on the sand.
+var casts: bool = true
+@export var has_lamp: bool = false
 
 var _scarf: PackedVector2Array = PackedVector2Array()
 var _scarf_old: PackedVector2Array = PackedVector2Array()
 var _clock: float = 0.0
 var _limb := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 var _neck := Vector2(0, -80)
+var _joint: Vector2
 var _lit_pass: bool = false
 var _side: float = 1.0
 
@@ -60,6 +73,24 @@ func _physics_process(delta: float) -> void:
 func reset_scarf() -> void:
 	_scarf.clear()
 	_side = signf(facing)
+
+
+## How it stands and moves right now, for whoever will do the same later.
+func snapshot() -> PackedFloat32Array:
+	return [facing, phase, stride, lean, airborne, rise, spin, crouch, swing]
+
+
+## Takes on what snapshot gave.
+func take(how: PackedFloat32Array) -> void:
+	facing = how[0]
+	phase = how[1]
+	stride = how[2]
+	lean = how[3]
+	airborne = how[4]
+	rise = how[5]
+	spin = how[6]
+	crouch = how[7]
+	swing = how[8]
 
 
 func height_scale() -> float:
@@ -119,12 +150,16 @@ func _draw() -> void:
 			accent = TEAL
 		Kind.VILLAGER:
 			accent = Color("8a4a3c")
+		Kind.SHADOW:
+			ink = Color("07040d")
+			accent = Color("7a4ad0")
 		Kind.ECHO:
 			accent = RED
 			ink = INK.lerp(Color("6b3a2c"), glow * 0.7)
 		Kind.SUSUZ, Kind.WEIGHER:
 			ink = INK.lerp(Color("6b3a2c"), glow * 0.7)
 	ink.a *= fade
+	_draw_shadow()
 	if kind in SCARVED:
 		_draw_scarf(Color(accent, fade))
 	var size := Vector2(_way(), 1.0) * height_scale()
@@ -134,9 +169,10 @@ func _draw() -> void:
 			draw_set_transform_matrix(Transform2D(0.0, Vector2.from_angle(i * TAU / 6.0) * 2.4) * Transform2D(0.0, Vector2.ZERO).scaled(size))
 			_draw_person(edge, edge)
 	if kind not in [Kind.SAND_KEREM, Kind.SAND_CHILD, Kind.ECHO]: # light catches the side turned to the sun
-		draw_set_transform_matrix(Transform2D(0.0, Vector2(-1.7, -1.3)) * _figure())
+		draw_set_transform_matrix(Transform2D(0.0, sun * 2.3 if LookSteps.has(8) else Vector2(-1.7, -1.3)) * _figure())
 		_lit_pass = true
-		_draw_kind(Color(rim, 0.85 * fade), Color(rim, 0.85 * fade))
+		var edge := Color(Color("9a6cff") if kind == Kind.SHADOW else rim, 0.85 * fade)
+		_draw_kind(edge, edge)
 		_lit_pass = false
 	draw_set_transform_matrix(_figure())
 	_draw_kind(ink, Color(accent, fade))
@@ -171,16 +207,62 @@ func _limb_to(a: Vector2, b: Vector2, bone: float, bend: float, from_width: floa
 	var out := sqrt(maxf(0.0, bone * bone - reach * reach * 0.25))
 	var joint := a + dir * reach * 0.5 + dir.orthogonal() * out * bend
 	var tip := a + dir * reach
+	_joint = joint
 	_taper(a, joint, from_width, lerpf(from_width, to_width, 0.45), ink)
 	_taper(joint, tip, lerpf(from_width, to_width, 0.45), to_width, ink)
 
 
 func _taper(a: Vector2, b: Vector2, wa: float, wb: float, ink: Color) -> void:
 	var side := (b - a).orthogonal().normalized()
-	if (b - a).length() > 0.5:
-		draw_colored_polygon([a + side * wa * 0.5, b + side * wb * 0.5, b - side * wb * 0.5, a - side * wa * 0.5], ink)
 	draw_circle(a, wa * 0.5, ink)
 	draw_circle(b, wb * 0.5, ink)
+	if (b - a).length() > 0.5:
+		_cloth([a + side * wa * 0.5, b + side * wb * 0.5, b - side * wb * 0.5, a - side * wa * 0.5], ink)
+
+
+## A filled shape with a lit and a dark side, so a body reads as round.
+func _cloth(shape: PackedVector2Array, ink: Color, strength: float = 1.0) -> void:
+	if _lit_pass or not LookSteps.has(2) or kind in FLAT:
+		draw_colored_polygon(shape, ink)
+		return
+	var middle := Vector2.ZERO
+	for at: Vector2 in shape:
+		middle += at / shape.size()
+	var light := Vector2(sun.x * signf(facing), sun.y)
+	var bright := ink.lerp(Color(rim, ink.a), 0.34 * strength)
+	var shades := PackedColorArray()
+	for at: Vector2 in shape:
+		shades.append(ink.lerp(bright, clampf((at - middle).normalized().dot(light) * 0.75 + 0.1, 0.0, 1.0)))
+	draw_polygon(shape, shades)
+
+
+## The body's shadow on the sand: legs, trunk and head, thrown away from the sun, and a soft
+## dark spot where the feet touch.
+func _draw_shadow() -> void:
+	if not casts or kind in [Kind.SAND_KEREM, Kind.SAND_CHILD] or pose == Pose.LIE or fade < 0.3:
+		return
+	var near := clampf(1.0 - over_ground / 190.0, 0.0, 1.0) * fade
+	if near <= 0.0:
+		return
+	var tall := (126.0 if kind in ROBED else 116.0 if kind in HUSKS else 97.0) * height_scale() * (1.0 - 0.35 * maxf(crouch, 1.0 if spin != 0.0 or pose == Pose.KNEEL else 0.0))
+	var base := Vector2(0, over_ground + 2.0)
+	if LookSteps.has(6):
+		var slant := CastShadow.lean(sun)
+		var on := func(x: float, height: float) -> Vector2: return base + Vector2(x * signf(facing) + slant * (height + over_ground), height * CastShadow.DROP * 1.9)
+		var dark := Color(0.02, 0.01, 0.05, 0.8 * near)
+		var thin := Color(dark, dark.a * 0.3)
+		var hip := tall * 0.48
+		if kind in ROBED:
+			draw_polygon([on.call(-22, 0), on.call(22, 0), on.call(16, tall * 0.7), on.call(-14, tall * 0.7)], [dark, dark, thin, thin])
+		else:
+			for i: int in 2:
+				var foot := _foot(i).x * height_scale()
+				draw_polygon([on.call(foot - 5, 0), on.call(foot + 9, 0), on.call(4, hip), on.call(-5, hip)], [dark, dark, Color(dark, dark.a * 0.6), Color(dark, dark.a * 0.6)])
+			draw_polygon([on.call(-10, hip), on.call(9, hip), on.call(12, tall * 0.8), on.call(5, tall), on.call(-7, tall), on.call(-10, tall * 0.8)], [Color(dark, dark.a * 0.6), Color(dark, dark.a * 0.6), thin, Color(thin, 0), Color(thin, 0), thin])
+	if LookSteps.has(7):
+		var wide := (30.0 if kind in ROBED else 25.0) * height_scale() * (0.6 + 0.4 * near)
+		draw_texture_rect(DustPuff.texture(), Rect2(base + Vector2(-wide, -5), Vector2(wide * 2.0, 12)), false, Color(0, 0, 0.02, near))
+		draw_texture_rect(DustPuff.texture(), Rect2(base + Vector2(-wide * 0.7, -3), Vector2(wide * 1.4, 8)), false, Color(0, 0, 0.02, near))
 
 
 ## Moves the walk cycle on by a distance on the ground, so a planted foot stays where it is.
@@ -240,6 +322,11 @@ func _leg(hip: Vector2, foot: Vector3, bone: float, wide: Vector2, sole: Vector2
 		ankle = heel + Vector2(4, -sole.y).rotated(foot.z)
 		toe = heel + Vector2(sole.x + 4.0, 0).rotated(foot.z)
 	_limb_to(hip, ankle, bone, 1.0, wide.x, wide.y, ink)
+	if LookSteps.has(2) and not _lit_pass and kind in [Kind.HERO, Kind.KEREM]: # cloth wound round the shin
+		var dir := (_joint - ankle).normalized()
+		for i: int in 3:
+			var at := ankle + dir * (4.0 + i * 5.0)
+			draw_line(at - dir.orthogonal() * (wide.y * 0.5 + i * 0.5), at + dir.orthogonal() * (wide.y * 0.5 + i * 0.5) + dir * 1.6, Color(0.36, 0.28, 0.3, fade), 1.5)
 	var down := Vector2(0, sole.y - 1.0).rotated(foot.z)
 	draw_colored_polygon([ankle + Vector2(-wide.y * 0.62, -1).rotated(foot.z), ankle + Vector2(wide.y * 0.55, -1).rotated(foot.z), toe + Vector2(0, -3).rotated(foot.z), toe, ankle + down + Vector2(-wide.y * 0.7, 1).rotated(foot.z)], ink)
 
@@ -266,7 +353,11 @@ func _draw_person(ink: Color, accent: Color) -> void:
 		_leg(hip + Vector2(2.0 - 4.0 * i, 0), foot, 24.0, Vector2(12.0, 6.5), Vector2(10, 5), ink)
 	var back := up.orthogonal() * -1.0
 	var flare := 9.0 * run + 5.0 * airborne + 2.0 * sin(_clock * 3.0 + 1.0) * wind
-	draw_colored_polygon([
+	if LookSteps.has(2): # a cloak behind, that lags and fills with the wind
+		var trail := flare * 1.5 + 4.0 * sin(_clock * 2.3) * wind + 6.0 * absf(lean)
+		_cloth([chest + Vector2(-3, -5), chest + Vector2(-10, 1), chest.lerp(hip, 0.55) + Vector2(-13 - trail * 0.35, 0), hip + Vector2(-13 - trail, 14 - trail * 0.3),
+			hip + Vector2(-9 - trail * 0.8, 22 - trail * 0.42), hip + Vector2(-5 - trail * 0.4, 18), hip + Vector2(0, 22), hip + Vector2(3, 6)], ink, 0.8)
+	_cloth([
 		chest + Vector2(-7, -2), chest + Vector2(6, -3), chest + Vector2(9, 9), hip + Vector2(8, 4),
 		hip + Vector2(11, 17), hip + Vector2(1, 14), hip + Vector2(-9 - flare, 19 - flare * 0.4), hip + Vector2(-10, 0), chest + Vector2(-9.5, 10),
 	], ink)
@@ -276,6 +367,9 @@ func _draw_person(ink: Color, accent: Color) -> void:
 	draw_colored_polygon([head + Vector2(-8, -7), head + Vector2(-15, -3), head + Vector2(-12, 2), head + Vector2(-8, 3)], ink) # the knot of the head wrap
 	if not _lit_pass and kind in [Kind.HERO, Kind.KEREM, Kind.VILLAGER]:
 		_draw_features(head, chest, hip)
+	elif not _lit_pass and kind == Kind.SHADOW: # two pale eyes, and nothing else
+		for x: float in [4.4, 9.4]:
+			draw_circle(head + Vector2(x, -1), 1.9, Color(0.93, 0.88, 1.0, fade * (0.75 + 0.25 * sin(_clock * 3.0))))
 	_taper(_neck + back * 6.0, _neck - back * 6.5, 8.0, 7.0, accent)
 	_draw_arms(ink, chest, run, low)
 
@@ -289,6 +383,18 @@ func _draw_features(head: Vector2, chest: Vector2, hip: Vector2) -> void:
 	var cloth := Color(0.2, 0.14, 0.27, fade)
 	draw_colored_polygon([chest + Vector2(1, 0), chest + Vector2(6.5, 1), chest + Vector2(7.5, 9), hip + Vector2(6, 2), hip + Vector2(1, 1)], cloth)
 	draw_line(hip + Vector2(-9, -1), hip + Vector2(8, 2), Color(0.42, 0.26, 0.16, fade), 3.0)
+	if not LookSteps.has(2):
+		return
+	var light := cloth.lerp(Color(rim, fade), 0.3)
+	draw_polyline([head + Vector2(-7.5, 4), head + Vector2(-5, -4), head + Vector2(2, -8.5), head + Vector2(9, -5.5)], light, 1.3, true) # folds of the wrap
+	draw_polyline([head + Vector2(-8.5, -1), head + Vector2(-3, -8), head + Vector2(3, -10.5)], light, 1.1, true)
+	draw_line(chest + Vector2(5.5, 3), hip + Vector2(3, 0), light, 1.2, true)
+	draw_line(chest + Vector2(3, 6), hip + Vector2(0, 0), Color(cloth.darkened(0.45), fade), 1.4, true)
+	draw_circle(hip + Vector2(4.5, 1.2), 2.1, Color(0.85, 0.6, 0.32, fade)) # buckle
+	if kind == Kind.HERO: # a bag on its strap
+		draw_line(chest + Vector2(-5, -1), hip + Vector2(6, -6), Color(0.34, 0.2, 0.13, fade), 2.2, true)
+		_cloth([hip + Vector2(-11, -5), hip + Vector2(-1, -4), hip + Vector2(0, 7), hip + Vector2(-10, 8)], Color(0.3, 0.18, 0.12, fade), 1.2)
+		draw_line(hip + Vector2(-11, -1), hip + Vector2(-1, 0), Color(0.5, 0.32, 0.18, fade), 1.4)
 
 
 func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
@@ -318,11 +424,21 @@ func _draw_arms(ink: Color, chest: Vector2, run: float, low: float) -> void:
 				shades.append(Color(1.0, 0.86, 0.6, 0.55 * i / 8.0 * fade))
 			draw_polyline_colors(trail, shades, 7.0, true)
 	_limb_to(shoulder, other, 17.0, -1.0, 8.0, 5.5, ink)
-	if has_staff and kind == Kind.HERO and pose != Pose.LIE:
+	if has_staff and kind in [Kind.HERO, Kind.SHADOW] and pose != Pose.LIE:
 		var dir := Vector2.from_angle(staff)
 		_taper(hand - dir * 26.0, hand + dir * 60.0, 4.0, 5.0, ink)
 		draw_arc(hand + dir * 65.0 + dir.orthogonal() * 4.0, 7.0, staff - 2.4, staff + 1.6, 12, ink, 4.0, true)
 	_limb_to(shoulder, hand, 17.0, -1.0, 8.5, 6.0, ink)
+	if LookSteps.has(2) and not _lit_pass and kind in [Kind.HERO, Kind.KEREM, Kind.VILLAGER]:
+		draw_circle(hand, 2.9, Color(0.5, 0.29, 0.2, fade))
+		if has_lamp:
+			draw_line(hand, hand + Vector2(2, 9), INK, 1.6)
+			draw_rect(Rect2(hand + Vector2(-4, 9), Vector2(12, 16)), INK)
+			draw_rect(Rect2(hand + Vector2(-1.5, 12), Vector2(7, 10)), Color(1.0, 0.8, 0.46, fade))
+			draw_texture_rect(DustPuff.texture(), Rect2(hand + Vector2(-44, -30), Vector2(92, 92)), false, Color(1.0, 0.7, 0.36, 0.8 * fade))
+		var cuff := hand.lerp(_joint, 0.32)
+		var over := (hand - _joint).orthogonal().normalized() * 3.6
+		draw_line(cuff - over, cuff + over, Color(0.42, 0.26, 0.16, fade), 2.2)
 
 
 func _draw_scarf(accent: Color) -> void:
@@ -346,13 +462,20 @@ func _draw_susuz(ink: Color) -> void:
 		_neck = chest + up * 6.0
 	for i: int in [1, 0]:
 		_leg(hip, _foot(i), 32.0, Vector2(9.5, 4.5), Vector2(14, 5), ink)
-	draw_colored_polygon([chest + Vector2(-9, -6), chest + Vector2(9, -7), chest + Vector2(12, 9), hip + Vector2(5, 0), hip + Vector2(-5, 2), chest + Vector2(-13, 10)], ink)
+	_cloth([chest + Vector2(-9, -6), chest + Vector2(9, -7), chest + Vector2(12, 9), hip + Vector2(5, 0), hip + Vector2(-5, 2), chest + Vector2(-13, 10)], ink)
 	for i: int in 5: # torn cloth hanging from the back
 		var root := chest.lerp(hip, i / 5.0) + Vector2(-9, 2)
 		var blow := sin(_clock * 2.4 + i * 1.3) * 5.0 * wind
-		draw_colored_polygon([root + Vector2(0, -6), root + Vector2(5, 6), root + Vector2(-15 - blow - i * 2.0, 26 + i * 3.0)], ink)
+		_cloth([root + Vector2(0, -6), root + Vector2(5, 6), root + Vector2(-15 - blow - i * 2.0, 26 + i * 3.0)], ink)
 	var head := chest + up * 14.0 + Vector2(9, 5)
-	draw_colored_polygon([head + Vector2(-12, 3), head + Vector2(-11, -9), head + Vector2(-1, -15), head + Vector2(10, -9), head + Vector2(17, 3), head + Vector2(11, 13), head + Vector2(2, 9), head + Vector2(-6, 12)], ink)
+	_cloth([head + Vector2(-12, 3), head + Vector2(-11, -9), head + Vector2(-1, -15), head + Vector2(10, -9), head + Vector2(17, 3), head + Vector2(11, 13), head + Vector2(2, 9), head + Vector2(-6, 12)], ink)
+	if LookSteps.has(2) and not _lit_pass: # dried out: ribs, and a cracked mask
+		var bone := ink.lerp(Color(rim, ink.a), 0.4)
+		for i: int in 4:
+			var at := chest.lerp(hip, 0.14 + i * 0.15)
+			draw_line(at + Vector2(-5 + i, 1), at + Vector2(8 - i * 1.5, 4), bone, 1.5, true)
+		draw_polyline([head + Vector2(-9, -6), head + Vector2(-3, -8), head + Vector2(0, -3), head + Vector2(4, -7)], bone, 1.2, true)
+		draw_line(head + Vector2(3, 6), head + Vector2(11, 7), bone, 1.2, true)
 	if not _lit_pass:
 		draw_line(head + Vector2(5, -1), head + Vector2(12, 2), Color(1.0, 0.72, 0.4, fade * (0.55 + 0.45 * windup)), 3.0) # one slit where eyes were
 	var raise := windup * (1.0 - ease(clampf(swing, 0.0, 1.0), 0.4))
@@ -382,9 +505,17 @@ func _draw_robed(ink: Color) -> void:
 	var blow := (sin(_clock * 2.0) * 3.0 + 9.0 * run) * wind
 	var neck := Vector2(4.0 + 7.0 * windup, -98.0 - bob)
 	var sway := sin(phase) * 7.0 * run
-	draw_colored_polygon([
+	_cloth([
 		neck + Vector2(-7, 0), neck + Vector2(7, 0), neck + Vector2(20, 13), Vector2(17, -48), Vector2(24 + sway, 0),
 		Vector2(4 + sway * 0.4, -3), Vector2(-20 - blow, 1), Vector2(-36 - blow * 2.0, -7), Vector2(-19, -50), neck + Vector2(-20, 13)], ink)
+	if LookSteps.has(2) and not _lit_pass: # folds, a sash and a hem
+		var fold := ink.lerp(Color(rim, ink.a), 0.3)
+		for i: int in 4:
+			var from := neck.lerp(Vector2(0, -48), 0.45) + Vector2(-9 + i * 7, 0)
+			draw_line(from, Vector2(-24 - blow + i * 14 + sway * 0.5, -4), fold, 1.3, true)
+		var trim := Color(0.62, 0.42, 0.2, fade) if kind == Kind.MERCHANT else Color(0.36, 0.24, 0.6, fade)
+		draw_line(Vector2(-18.5, -51), Vector2(16.5, -47), trim, 4.0, true)
+		draw_polyline([Vector2(-34 - blow * 2.0, -9), Vector2(-20 - blow, -2), Vector2(4 + sway * 0.4, -6), Vector2(23 + sway, -3)], trim, 2.2, true)
 	var head := neck + Vector2(3, -13)
 	draw_circle(head, 10.5, ink)
 	if kind == Kind.MERCHANT:

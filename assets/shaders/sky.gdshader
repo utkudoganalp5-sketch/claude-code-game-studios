@@ -4,7 +4,10 @@ uniform float mood : hint_range(0.0, 1.0) = 0.0;
 uniform float night : hint_range(0.0, 1.0) = 0.0;
 uniform float deep : hint_range(0.0, 1.0) = 0.0;
 uniform float buried : hint_range(0.0, 1.0) = 0.0;
+uniform float palace : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 sun = vec2(0.24, 0.55);
+global uniform float look;
+#include "res://assets/shaders/film.gdshaderinc"
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 uniform sampler2D noise : repeat_enable, filter_linear;
@@ -31,6 +34,9 @@ void vertex() {
 	high = mix(high, mix(vec3(0.15, 0.13, 0.13), vec3(0.17, 0.09, 0.08), mood), buried);
 	middle = mix(middle, mix(vec3(0.42, 0.37, 0.33), vec3(0.46, 0.25, 0.18), mood), buried);
 	low = mix(low, mix(vec3(0.82, 0.74, 0.62), vec3(0.8, 0.45, 0.28), mood), buried);
+	high = mix(high, mix(vec3(0.05, 0.07, 0.14), vec3(0.09, 0.04, 0.13), mood), palace);
+	middle = mix(middle, mix(vec3(0.24, 0.31, 0.45), vec3(0.34, 0.19, 0.38), mood), palace);
+	low = mix(low, mix(vec3(0.68, 0.79, 0.88), vec3(0.8, 0.52, 0.66), mood), palace);
 }
 
 void fragment() {
@@ -46,10 +52,11 @@ void fragment() {
 	float far = length(gap);
 	sky += mix(vec3(1.0, 0.75, 0.42), vec3(0.45, 0.6, 0.85), night) * exp(-far * 4.2) * mix(0.62, 0.4, night);
 	sky = mix(sky, mix(vec3(1.0, 0.95, 0.8), vec3(0.93, 0.96, 1.0) - 0.1 * smooth_noise(gap * 60.0), night), smoothstep(0.062, 0.054, far) * (1.0 - buried * 0.8));
+	sky += step(10.5, look) * mix(vec3(1.0, 0.72, 0.4), vec3(0.6, 0.75, 1.0), night) * (exp(-far * 8.0) * 0.6 + exp(-far * 22.0) * 0.6) * (1.0 - buried * 0.7); // it spills over
 	float drift = TIME * 0.012;
 	float cloud = smooth_noise(vec2(at.x * 3.0 - drift, at.y * 15.0)) * 0.6 + smooth_noise(vec2(at.x * 8.0 - drift * 2.0, at.y * 34.0)) * 0.4;
 	cloud = smoothstep(0.55, 0.85, cloud) * smoothstep(0.62, 0.2, at.y);
 	sky = mix(sky, mix(mix(vec3(0.42, 0.27, 0.45), vec3(0.32, 0.1, 0.16), mood), vec3(0.2, 0.24, 0.42), night), cloud * 0.6);
 	sky += (hash(at * 911.0) - 0.5) * 0.012; // breaks up banding
-	COLOR = vec4(sky, 1.0);
+	COLOR = vec4(film(sky, step(11.5, look)), 1.0);
 }

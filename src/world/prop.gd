@@ -3,7 +3,7 @@ class_name WorldProp
 extends Node2D
 ## One piece of scenery, drawn as a silhouette. It never collides.
 
-enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN, HOUSE, RUIN, CITY, PALACE, SCREEN }
+enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BONES, WALL, WELL, CART, ROCK, BANNER, RIBS, STALL, SHELF, SCALES, LANTERN, HOUSE, RUIN, CITY, PALACE, SCREEN, MIRROR, COLUMN, CHAIR, WINDOW }
 
 @export var kind: Kind = Kind.TENT:
 	set(value):
@@ -19,7 +19,16 @@ enum Kind { TENT, FIRE, JAR, POST, PALM, PILLAR, BROKEN_PILLAR, ARCH, GRASS, BON
 const PICTURES := "res://assets/art/props/%s.png"
 const SWAYING: Array[Kind] = [Kind.PALM, Kind.GRASS, Kind.BANNER]
 ## What stands behind the play and is dimmed by the air.
-const FAR: Array[Kind] = [Kind.PILLAR, Kind.BROKEN_PILLAR, Kind.ARCH, Kind.RIBS, Kind.WALL, Kind.HOUSE, Kind.RUIN, Kind.CITY, Kind.PALACE]
+const FAR: Array[Kind] = [Kind.PILLAR, Kind.BROKEN_PILLAR, Kind.ARCH, Kind.RIBS, Kind.WALL, Kind.HOUSE, Kind.RUIN, Kind.CITY, Kind.PALACE, Kind.COLUMN, Kind.WINDOW]
+## What spills light: where, how wide and which colour.
+const SPILLS: Dictionary = {
+	Kind.FIRE: [[Vector2(0, -26), 150.0, Color("ff8a3c")]],
+	Kind.LANTERN: [[Vector2(36, -166), 105.0, Color("ffb45a")]],
+	Kind.HOUSE: [[Vector2(52, -114), 62.0, Color("ffa850")], [Vector2(88, -228), 62.0, Color("ffa850")]],
+	Kind.MIRROR: [[Vector2(0, -150), 120.0, Color(0.5, 0.68, 0.85, 0.7)]],
+	Kind.CHAIR: [[Vector2(0, -262), 70.0, Color("ffb45a")]],
+	Kind.PALACE: [[Vector2(0, -90), 260.0, Color(0.6, 0.8, 0.95)]],
+}
 
 static var _places: Dictionary = {}
 static var _still: ShaderMaterial
@@ -42,6 +51,17 @@ func _ready() -> void:
 	_picture = load(PICTURES % (Kind.keys()[kind] as String).to_lower())
 	material = _sway if kind in SWAYING else _still
 	queue_redraw()
+	if Engine.is_editor_hint():
+		return
+	var place: Array = _places[Kind.keys()[kind]]
+	if LookSteps.has(6) and kind not in [Kind.WALL, Kind.CITY, Kind.PALACE, Kind.WINDOW]:
+		var shadow := CastShadow.new()
+		shadow.picture = _picture
+		shadow.place = Rect2(place[0], place[1], place[2], place[3])
+		add_child(shadow)
+	if LookSteps.has(11):
+		for spill: Array in SPILLS.get(kind, []):
+			Halo.make(self, spill[0], spill[1], spill[2])
 
 
 func _process(delta: float) -> void:
@@ -216,6 +236,31 @@ func _draw() -> void:
 		Kind.SCREEN: # a standing piece of a wall, high enough to hide behind
 			draw_colored_polygon([Vector2(-34, 8), Vector2(-30, -150), Vector2(-22, -188), Vector2(-4, -176), Vector2(8, -204), Vector2(26, -190), Vector2(31, -96), Vector2(38, 8)], ink)
 			draw_colored_polygon([Vector2(-78, 8), Vector2(-66, -22), Vector2(-30, -34), Vector2(40, -26), Vector2(86, 8)], ink)
+
+		Kind.MIRROR: # as tall as a door, in a frame of bronze
+			draw_colored_polygon([Vector2(-60, 8), Vector2(-48, -8), Vector2(48, -8), Vector2(60, 8)], ink)
+			draw_colored_polygon(_arched(Vector2(0, -4), 108, 262), ink)
+			draw_colored_polygon(_arched(Vector2(0, -16), 82, 234), Color(0.55, 0.72, 0.8, 0.5))
+			draw_colored_polygon([Vector2(-14, -262), Vector2(0, -296), Vector2(14, -262)], ink)
+			draw_circle(Vector2(0, -262), 13.0, ink)
+		Kind.COLUMN:
+			draw_colored_polygon([Vector2(-48, 8), Vector2(-42, -12), Vector2(-30, -26), Vector2(-24, -44), Vector2(-20, -560), Vector2(-46, -596), Vector2(-52, -640), Vector2(52, -640), Vector2(46, -596), Vector2(20, -560), Vector2(24, -44), Vector2(30, -26), Vector2(42, -12), Vector2(48, 8)], ink)
+			for y: float in [-70.0, -330.0, -545.0]:
+				draw_rect(Rect2(-29, y, 58, 11), ink)
+		Kind.CHAIR: # high, narrow, and nobody in it
+			draw_colored_polygon([Vector2(-96, 8), Vector2(-88, -16), Vector2(88, -16), Vector2(96, 8)], ink)
+			draw_colored_polygon([Vector2(-46, -14), Vector2(-52, -250), Vector2(-26, -300), Vector2(0, -350), Vector2(26, -300), Vector2(52, -250), Vector2(46, -14)], ink)
+			draw_colored_polygon([Vector2(-64, -70), Vector2(64, -70), Vector2(58, -14), Vector2(-58, -14)], ink)
+			for x: float in [-70.0, 56.0]:
+				draw_rect(Rect2(x, -112, 14, 100), ink)
+			draw_circle(Vector2(0, -262), 15.0, Color(1.0, 0.8, 0.5))
+		Kind.WINDOW: # a pane of the palace wall, three arches of old glass
+			draw_rect(Rect2(-190, -520, 380, 530), ink)
+			for x: float in [-118.0, 0.0, 118.0]:
+				draw_colored_polygon(_arched(Vector2(x, -70), 92, 380 if x == 0.0 else 320), Color(0.45, 0.62, 0.72, 0.5))
+				draw_line(Vector2(x, -70), Vector2(x, -400), ink, 6.0)
+				for y: float in [-150.0, -240.0, -330.0]:
+					draw_line(Vector2(x - 46, y), Vector2(x + 46, y), ink, 5.0)
 
 
 ## An opening with a round head; at is the middle of its foot.

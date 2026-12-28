@@ -39,6 +39,31 @@ static func make(parent: Node, at: Vector2, amount: int, tint: Color, spread: fl
 	puff.finished.connect(puff.queue_free)
 
 
+## Bright splinters where the staff meets metal, glass or stone.
+static func sparks(parent: Node, at: Vector2, way: float) -> void:
+	var burst := CPUParticles2D.new()
+	burst.amount = 14
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.lifetime = 0.5
+	burst.direction = Vector2(-way, -0.8)
+	burst.spread = 55.0
+	burst.initial_velocity_min = 90.0
+	burst.initial_velocity_max = 260.0
+	burst.gravity = Vector2(0, 700)
+	burst.scale_amount_min = 1.2
+	burst.scale_amount_max = 2.8
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.9, 0.65))
+	fade.set_color(1, Color(1.0, 0.45, 0.15, 0.0))
+	burst.color_ramp = fade
+	burst.z_index = 3
+	parent.add_child(burst)
+	burst.global_position = at
+	burst.emitting = true
+	burst.finished.connect(burst.queue_free)
+
+
 ## A round, soft spot, made once and shared.
 static func texture() -> GradientTexture2D:
 	if _soft == null:

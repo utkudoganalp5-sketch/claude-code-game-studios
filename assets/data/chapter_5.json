@@ -1,0 +1,245 @@
+{
+	"title": "The Palace of Mirrors",
+	"traces": [
+		{
+			"id": "glass",
+			"title": "At the first mirror",
+			"correct": 1,
+			"options": ["He broke the mirror", "He left his reflection here", "He turned back and ran"],
+			"marks": [[150, 205], [330, 205], [520, 205], [640, 205]],
+			"clues": [[180, 205, "His feet, up to the glass"], [470, 205, "One hand, laid flat on it"], [640, 205, "On the other side: nothing at all"]],
+			"truth": "The palace asks a price at the door. Eli put his hand on the glass and left his reflection behind. Only then did it open.",
+			"gain": "Look into the mirrors as you pass. They still remember who looked in.",
+			"no": ["Not one splinter lies on the ground.", "", "No track leads away from the door."]
+		},
+		{
+			"id": "double",
+			"title": "Two sets of tracks",
+			"correct": 2,
+			"options": ["Two boys walked side by side", "Someone was hunting him", "His own shadow was walking behind him"],
+			"marks": [[120, 130], [120, 280], [360, 205], [600, 205]],
+			"clues": [[150, 130, "Eli's steps"], [230, 280, "The same steps again, a little later"], [560, 205, "Same feet. Same limp. No weight"]],
+			"truth": "In this palace a shadow comes loose from its owner. It walks behind him and does everything he did, a moment later.",
+			"gain": "Your shadow is loose now, too. Stand on a plate, then go. Your shadow will stand there after you.",
+			"no": ["Side by side, one would step around the other. These never do.", "A hunter doesn't limp just because you do.", ""]
+		},
+		{
+			"id": "round",
+			"title": "The same path, every night",
+			"correct": 0,
+			"options": ["He walks round and lights the lamps", "He's lost, and going in circles", "He's dancing"],
+			"marks": [[190, 205], [380, 90], [570, 205], [380, 320]],
+			"clues": [[380, 90, "A path worn deep, always the same"], [190, 205, "He stops here every time, up on his toes"], [570, 250, "Drops of lamp oil"]],
+			"truth": "This is Eli's work now. Every night he walks the same round and lights the lamps for the caravan. He no longer asks why.",
+			"gain": "Where a lamp burns, Eli has been. Follow the lamps.",
+			"no": ["", "Someone who's lost doesn't stop at the same spots every time.", "Nobody dances with a can of lamp oil."]
+		},
+		{
+			"id": "between",
+			"title": "Before the empty chair",
+			"correct": 2,
+			"options": ["He was asking for work", "He was asking to go home", "He was standing between the merchant and you"],
+			"marks": [[130, 205], [330, 205], [560, 205], [650, 205]],
+			"clues": [[130, 190, "The hem of a long robe"], [350, 205, "Eli's feet, planted wide"], [600, 205, "Behind him: a child, drawn in the sand"]],
+			"truth": "One shadow wasn't enough. The merchant wanted yours as well. Eli stood in front of you, and gave him his name instead.",
+			"gain": "He lit one more lamp in the hall ahead, for whoever comes after him. Fight in its light.",
+			"no": ["You don't plant your feet like that to ask for something.", "He had his back to the way home. He was guarding it.", ""]
+		},
+		{
+			"id": "swept",
+			"title": "Swept clean",
+			"correct": 1,
+			"options": ["The wind blew them away", "He sweeps away his own tracks", "Nobody was ever here"],
+			"marks": [[140, 205], [330, 205], [520, 205], [660, 205]],
+			"clues": [[250, 120, "Strokes of a broom, side by side"], [400, 300, "The wind never gets in here"], [650, 205, "One last print he missed. Still fresh"]],
+			"truth": "Every night Eli sweeps away his own tracks, so that nobody can follow him. He's forgotten there was ever anyone who would.",
+			"gain": "The last print is still fresh. He's just ahead of you.",
+			"no": ["There's no wind inside the palace.", "", "Somebody has to hold the broom."]
+		}
+	],
+	"cutscenes": {
+		"opening": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 760, "y": 40, "zoom": 0.78, "time": 0},
+			{"do": "card", "title": "Chapter Five", "name": "The Palace of Mirrors", "on": true},
+			{"do": "say", "text": "Eli sold his shadow. The wind took his tracks. Now only his name is left.", "time": 3.2},
+			{"do": "card", "on": false},
+			{"do": "fade", "to": 0, "time": 3.0},
+			{"do": "drift", "x": 420, "y": 330, "zoom": 1.2, "time": 8.0},
+			{"do": "say", "text": "They say these mirrors never forget a face.", "time": 2.6},
+			{"do": "say", "text": "They keep everyone who ever looked into them.", "time": 2.8},
+			{"do": "drift", "x": 420, "y": 390, "zoom": 1.45, "time": 3.0},
+			{"do": "say", "text": "Then you've seen him. Show me my brother.", "mood": "stern", "time": 2.4, "who": "hero"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"gallery": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 2250, "y": 330, "zoom": 1.0, "time": 1.8},
+			{"do": "say", "text": "That's me... But it moved after I did.", "mood": "afraid", "time": 2.6, "who": "hero"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"follow": [
+			{"do": "bars", "on": true},
+			{"do": "cue", "name": "loose"},
+			{"do": "camera", "x": 4300, "y": 400, "zoom": 1.4, "time": 1.2},
+			{"do": "say", "text": "Your shadow stood up. And it waited for you to take the first step.", "time": 3.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"hostile": [
+			{"do": "bars", "on": true},
+			{"do": "cue", "name": "turn"},
+			{"do": "camera", "x": 6700, "y": 380, "zoom": 1.2, "time": 1.4},
+			{"do": "say", "text": "It has followed you long enough. Now it wants to be the one who leads.", "time": 3.6},
+			{"do": "say", "text": "Keep moving. Don't let it catch you.", "time": 2.2},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_glass_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 880, "facing": 1},
+			{"do": "camera", "x": 900, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "ghost_pose", "pose": "stand"},
+			{"do": "say", "text": "Take it. I don't need to look at myself. I need to get in.", "mood": "stern", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "And the mirror took his face.", "time": 2.0},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_glass_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 900, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "The mirror is whole. So what did it cost him to get in?", "time": 2.8},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_round_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 8320, "facing": 1},
+			{"do": "camera", "x": 8330, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "One more lamp. Then the next one. Then the next one.", "mood": "calm", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "Why do I do this? ... One more lamp.", "mood": "sad", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "He used to light a lamp for me when I was scared of the dark.", "mood": "tender", "time": 3.0, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_round_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 8330, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "He walked here a thousand times. Always the same way.", "time": 2.8},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_between_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 9720, "facing": -1},
+			{"do": "camera", "x": 9700, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "other", "x": 9590, "facing": 1},
+			{"do": "say", "text": "There's a second boy. The one with the fever. His shadow would fetch a good price.", "time": 3.6, "who": "merchant"},
+			{"do": "say", "text": "You will never touch him. Take my name. Take everything. But not him.", "mood": "stern", "time": 3.6, "who": "kerem"},
+			{"do": "say", "text": "Everything, then. It's a deal.", "mood": "sly", "time": 2.2, "who": "merchant"},
+			{"do": "say", "text": "Eli... What have you done?", "mood": "sad", "time": 2.0, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_between_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 9700, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Three stood here. One of them was only drawn in the sand.", "time": 3.0},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_swept_right": [
+			{"do": "bars", "on": true},
+			{"do": "ghost", "x": 12290, "facing": 1},
+			{"do": "camera", "x": 12300, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Nobody comes here. Nobody's looking for me.", "mood": "sad", "time": 2.6, "who": "kerem"},
+			{"do": "say", "text": "I am. I'm looking for you!", "mood": "afraid", "time": 2.0, "who": "hero"},
+			{"do": "ghost_end"},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"memory_swept_wrong": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 12300, "y": 400, "zoom": 1.6, "time": 1.3},
+			{"do": "say", "text": "Somebody was here only a moment ago.", "time": 2.2},
+			{"do": "wait", "time": 0.6},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"shadow": [
+			{"do": "bars", "on": true},
+			{"do": "cue", "name": "rise"},
+			{"do": "camera", "x": 11130, "y": 300, "zoom": 0.95, "time": 1.8},
+			{"do": "say", "text": "Whoever loses his shadow becomes a Husk.", "time": 2.6},
+			{"do": "say", "text": "Whoever is beaten by it, disappears.", "time": 2.6},
+			{"do": "say", "text": "It only knows what you've already done. Lead it into the light.", "time": 3.2},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"shadow_down": [
+			{"do": "bars", "on": true},
+			{"do": "camera", "x": 11300, "y": 380, "zoom": 1.3, "time": 1.4},
+			{"do": "say", "text": "It didn't want to hurt you. It only wanted to be let back in.", "time": 3.2},
+			{"do": "cue", "name": "home"},
+			{"do": "wait", "time": 1.6},
+			{"do": "say", "text": "Come on. We're going to get Eli.", "mood": "tender", "time": 2.2, "who": "hero"},
+			{"do": "cue", "name": "open"},
+			{"do": "bars", "on": false},
+			{"do": "camera_follow", "time": 0.9}
+		],
+		"ending": [
+			{"do": "bars", "on": true},
+			{"do": "walk", "who": "player", "to": 13190, "slow": true},
+			{"do": "camera", "x": 13270, "y": 360, "zoom": 1.35, "time": 2.2},
+			{"do": "cue", "name": "lamp"},
+			{"do": "say", "text": "And there he stood. With a lamp in his hand.", "time": 2.8},
+			{"do": "say", "text": "Eli! It's me! I found you!", "mood": "tender", "time": 2.0, "who": "hero"},
+			{"do": "wait", "time": 0.8},
+			{"do": "say", "text": "The palace is closed, little one. Did you lose your way?", "mood": "calm", "time": 3.0, "who": "kerem"},
+			{"do": "say", "text": "Eli... it's me. Your brother.", "mood": "sad", "time": 2.4, "who": "hero"},
+			{"do": "say", "text": "I don't have a brother.", "mood": "calm", "time": 2.2, "who": "kerem"},
+			{"do": "wait", "time": 1.2},
+			{"do": "say", "text": "The boy looked down, at the tracks behind you. And he couldn't help it. He read them.", "time": 4.2},
+			{"do": "say", "text": "Look here. See how deep the heel is? You've come a long way. And you never once stopped.", "mood": "calm", "time": 4.0, "who": "kerem"},
+			{"do": "say", "text": "Who would walk that far... for me?", "mood": "sad", "time": 2.8, "who": "kerem"},
+			{"do": "cue", "name": "merchant"},
+			{"do": "camera", "x": 13400, "y": 330, "zoom": 1.0, "time": 2.0},
+			{"do": "say", "text": "How touching. But a shadow that's been sold can only be bought back with another one.", "mood": "sly", "time": 4.0, "who": "merchant"},
+			{"do": "say", "text": "Think it over, boy. You have until the wind rises.", "mood": "sly", "time": 3.0, "who": "merchant"},
+			{"do": "fade", "to": 1, "time": 2.8}
+		]
+	},
+	"hints": {
+		"glass": "",
+		"mirror": "Strike the mirror with your staff. Send the light to the seal.",
+		"plate": "Stand on the plate for a moment, then run to the gate. Your shadow stands there after you.",
+		"plate_lie": "Nothing followed you. Read the tracks again.",
+		"hostile": "It walks exactly where you walked. Don't turn back into it.",
+		"fight": "It won't fall in the dark. Lure it into the light.",
+		"shadow": "Walk through the light. When your shadow steps into it, strike.",
+		"lamps": "Husks sleep under the lamps. Go slowly.",
+		"light": "",
+		"bridge": "",
+		"lie": ""
+	},
+	"goals": [
+		{"x": 200, "text": "Find Eli in the palace"},
+		{"x": 4300, "text": "Use your shadow to open the gates"},
+		{"x": 6500, "text": "Keep ahead of your own shadow"},
+		{"x": 8000, "text": "Follow the lamps Eli lit"},
+		{"x": 10600, "text": "Face your shadow"},
+		{"x": 12000, "text": "Eli is close"}
+	]
+}

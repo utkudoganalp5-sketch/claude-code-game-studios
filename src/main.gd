@@ -2,8 +2,8 @@ class_name Main
 extends Node
 ## The game's root: title, chapters, trace reader, pause and the end card.
 
-const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn"), preload("res://src/chapters/chapter_4.tscn")]
-const NAMES: Array[String] = ["One", "Two", "Three", "Four"]
+const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn"), preload("res://src/chapters/chapter_4.tscn"), preload("res://src/chapters/chapter_5.tscn")]
+const NAMES: Array[String] = ["One", "Two", "Three", "Four", "Five"]
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
 	"If Eli saw you now, he wouldn't know you.", "Eli remembers a voice. He can't say whose.",
@@ -38,6 +38,7 @@ func _ready() -> void:
 	%Chapter2.pressed.connect(start_chapter.bind(2))
 	%Chapter3.pressed.connect(start_chapter.bind(3))
 	%Chapter4.pressed.connect(start_chapter.bind(4))
+	%Chapter5.pressed.connect(start_chapter.bind(5))
 	%NextChapter.pressed.connect(_to_next)
 	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
