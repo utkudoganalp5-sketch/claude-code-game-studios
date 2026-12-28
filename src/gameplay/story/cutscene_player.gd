@@ -17,6 +17,11 @@ signal memory_wanted(on: bool)
 const POSES: Dictionary[String, SilhouetteRig.Pose] = {
 	"stand": SilhouetteRig.Pose.STAND, "kneel": SilhouetteRig.Pose.KNEEL, "lie": SilhouetteRig.Pose.LIE,
 }
+## Who can be called on by name, as the figure they wear.
+const FIGURES: Dictionary[String, SilhouetteRig.Kind] = {
+	"eli": SilhouetteRig.Kind.KEREM, "merchant": SilhouetteRig.Kind.MERCHANT, "sand": SilhouetteRig.Kind.SAND_KEREM,
+	"child": SilhouetteRig.Kind.SAND_CHILD, "villager": SilhouetteRig.Kind.VILLAGER,
+}
 const WALK_LIMIT := 12.0
 ## Silence after a spoken line before the next step.
 const BREATH := 0.35
@@ -28,7 +33,15 @@ var ghost: SilhouetteRig
 ## Whoever stands with Kerem in a memory.
 var other: SilhouetteRig
 var sounds: SoundBank
+## Set by the chapter: the evening as it is now, 0..1.
+var sky_mood: Callable = func() -> float: return 0.0
 var playing: bool = false
+## Actors on the stage by name. A chapter may put its own figure here before a scene.
+var cast: Dictionary[String, SilhouetteRig] = {}
+## Music of the story instead of the level's; empty when the level's plays.
+var score: StringName = &""
+## The evening the scene wants, 0..1; below 0 the chapter decides.
+var mood_held: float = -1.0
 var _skip: bool = false
 
 
@@ -49,6 +62,7 @@ func play(steps: Array) -> void:
 	line_wanted.emit("", 0.0)
 	card_wanted.emit("", "")
 	speaker_wanted.emit("", "", "")
+	mood_held = -1.0
 	player.script_direction = 0.0
 	player.rig.pose = SilhouetteRig.Pose.STAND
 	player.go(Player.State.FREE)
@@ -78,6 +92,8 @@ func _run(step: Dictionary) -> void:
 		"camera_follow":
 			camera.follow(seconds)
 		"fade":
+			if float(step["to"]) > 0.5: # nobody speaks out of the dark
+				speaker_wanted.emit("", "", "")
 			fade_wanted.emit(float(step["to"]), seconds)
 			await _wait(seconds)
 		"say":
@@ -96,6 +112,32 @@ func _run(step: Dictionary) -> void:
 			if step.has("only_beyond") and player.global_position.x <= float(step["only_beyond"]):
 				return
 			await _walk(float(step["to"]), 0.4 if step.get("slow", false) else 1.0)
+		"walk_on":
+			_walk(float(step["to"]), 0.4)
+		"place":
+			player.velocity = Vector2.ZERO
+			player.global_position.x = float(step["x"])
+			player.rig.facing = float(step.get("facing", 1.0))
+			player.reset_physics_interpolation()
+			player.rig.reset_scarf()
+		"music":
+			score = &"" if step["name"] == "none" else StringName(step["name"])
+		"sky":
+			if mood_held < 0.0 or seconds <= 0.0:
+				mood_held = float(step["mood"]) if seconds <= 0.0 else sky_mood.call()
+			if seconds > 0.0:
+				create_tween().tween_property(self, "mood_held", float(step["mood"]), seconds)
+		"actor":
+			_enter(step)
+		"actor_pose":
+			cast[step["id"]].pose = POSES[step["pose"]]
+		"actor_walk":
+			if step.get("wait", true):
+				await _figure_walk(cast[step["id"]], float(step["to"]), seconds)
+			else:
+				_figure_walk(cast[step["id"]], float(step["to"]), seconds)
+		"actor_end":
+			create_tween().tween_property(cast[step["id"]], "fade", 0.0, seconds)
 		"cue":
 			cue_wanted.emit(step["name"])
 		"ghost":
@@ -132,6 +174,28 @@ func _run(step: Dictionary) -> void:
 					create_tween().tween_property(figure, "fade", 0.0, 0.8)
 		_:
 			push_warning("Unknown cutscene step: %s" % step["do"])
+
+
+## Puts an actor on the stage, on the ground the hero stands on.
+func _enter(step: Dictionary) -> void:
+	var id: String = step["id"]
+	if not cast.has(id):
+		var figure := SilhouetteRig.new()
+		figure.kind = FIGURES[id]
+		get_parent().add_child(figure)
+		cast[id] = figure
+	var actor := cast[id]
+	actor.global_position = Vector2(step["x"], player.global_position.y)
+	actor.reset_physics_interpolation()
+	actor.facing = float(step.get("facing", 1.0))
+	actor.stride = 0.0
+	actor.pose = SilhouetteRig.Pose.STAND
+	actor.visible = true
+	actor.reset_scarf()
+	actor.fade = 1.0
+	if step.has("rise") and not _skip:
+		actor.fade = 0.0
+		create_tween().tween_property(actor, "fade", 1.0, float(step["rise"]))
 
 
 func _walk(to: float, pace: float) -> void:

@@ -15,6 +15,8 @@ var checkpoint: int = 0
 var readings: Dictionary = {}
 ## The traces whose truth the player has found, on the first try or a later one.
 var truths: Array[String] = []
+## The ways the story has ended for this player. A new game keeps them.
+var endings: Array[String] = []
 
 
 func _init(file_path: String = "user://save.json") -> void:
@@ -41,7 +43,7 @@ func begin_chapter(number: int) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate()}
+	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate()}
 
 
 ## Reads a dictionary made by to_dict(). Anything malformed leaves a clean save.
@@ -55,6 +57,7 @@ func from_dict(data: Variant) -> void:
 	if stored is Dictionary:
 		for id: Variant in stored:
 			readings[String(id)] = bool(stored[id])
+	endings.assign((data.get("endings", []) as Array).map(func(id: Variant) -> String: return String(id)))
 	var found: Variant = data.get("truths", [])
 	if found is Array and not found.is_empty():
 		for id: Variant in found:

@@ -47,13 +47,17 @@ Every one is CC0 (public domain), so no credit is owed; it is given here anyway.
 | [387904](https://freesound.org/s/387904/) | sfx_water_drops.wav | bajko |
 | [422153](https://freesound.org/s/422153/) | 7 - running, children laughing.wav | 14G_Panska_Niklova_Michaela |
 | [427369](https://freesound.org/s/427369/) | birds swarm in bush.wav | Douglas711 |
+| [395199](https://freesound.org/s/395199/) | Child Cough.mp3 | bvaudio |
+| [363586](https://freesound.org/s/363586/) | Cute scared little girl gasp | SkyRaeVoicing |
+| [157163](https://freesound.org/s/157163/) | Man Sniffling | SteveOShore |
 | [350707](https://freesound.org/s/350707/) | Cowbell - 01.wav | RP1312 |
 
-**Music** (`loops/music_*`) is written and played by code in `tools/audio/make_sounds.py`.
+**Music** is written and played by code: `loops/music_*` in `tools/audio/make_sounds.py`, the brothers'
+theme (`theme`, `theme_full`) and the merchant's drone (`dark`) in `tools/audio/make_score.py`.
 
 **Voices** (`voice/`) are synthesised with Chatterbox (the characters) and Chatterbox Turbo (the narrator), both by Resemble AI under the MIT licence, from short
 recordings that volunteers gave, under CC0 and for this very purpose, to the Unmute Voice Donation
-Project (Kyutai, https://huggingface.co/kyutai/tts-voices, folder `voice-donations`): Jimmy (the
-hero), Blake (Eli, the Echo, the whisper), Roscoe (the merchant), ClassicWizard (the Weigher) and
+Project (Kyutai, https://huggingface.co/kyutai/tts-voices, folder `voice-donations`): Blake (the
+hero), Jimmy (Eli, the Echo, the whisper), Roscoe (the merchant), ClassicWizard (the Weigher) and
 Midlands_Bedfordshire_Dialect (the narrator). Shaped lightly by `tools/audio/make_voices.py`.
 Mouth shapes (`assets/data/lips.json`) come from Rhubarb Lip Sync (MIT) through `tools/audio/make_lips.py`.

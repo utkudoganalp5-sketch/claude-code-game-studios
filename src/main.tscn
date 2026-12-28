@@ -166,10 +166,13 @@ anchor_bottom = 1.0
 unique_name_in_owner = true
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
+offset_left = 60.0
+offset_top = -82.0
+offset_right = -60.0
 theme_override_font_sizes/font_size = 28
 
 [node name="Hint" type="Label" parent="Screen/Hud"]
@@ -333,10 +336,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -607.0
-offset_top = 184.0
-offset_right = -311.0
-offset_bottom = 248.0
+offset_left = -466.0
+offset_top = 178.0
+offset_right = -158.0
+offset_bottom = 238.0
 
 [node name="Chapter3" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
@@ -346,10 +349,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -301.0
-offset_top = 184.0
-offset_right = -5.0
-offset_bottom = 248.0
+offset_left = -154.0
+offset_top = 178.0
+offset_right = 154.0
+offset_bottom = 238.0
 
 [node name="Chapter4" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
@@ -359,10 +362,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 5.0
-offset_top = 184.0
-offset_right = 301.0
-offset_bottom = 248.0
+offset_left = 158.0
+offset_top = 178.0
+offset_right = 466.0
+offset_bottom = 238.0
 
 [node name="Chapter5" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
@@ -372,10 +375,23 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = 311.0
-offset_top = 184.0
-offset_right = 607.0
-offset_bottom = 248.0
+offset_left = -310.0
+offset_top = 244.0
+offset_right = -2.0
+offset_bottom = 304.0
+
+[node name="Chapter6" type="Button" parent="Screen/Title"]
+unique_name_in_owner = true
+text = "6: Before the Wind"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 2.0
+offset_top = 244.0
+offset_right = 310.0
+offset_bottom = 304.0
 
 [node name="SoundTest" type="Button" parent="Screen/Title"]
 unique_name_in_owner = true
@@ -386,9 +402,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
-offset_top = 264.0
+offset_top = 314.0
 offset_right = 150.0
-offset_bottom = 328.0
+offset_bottom = 370.0
 
 [node name="Pause" type="Control" parent="Screen"]
 unique_name_in_owner = true

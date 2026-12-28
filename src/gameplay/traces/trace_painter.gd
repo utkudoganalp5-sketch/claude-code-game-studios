@@ -37,6 +37,9 @@ func _draw() -> void:
 		"round": _round()
 		"between": _between()
 		"swept": _swept()
+		"beside": _beside()
+		"cloak": _cloak()
+		"all": _all()
 
 
 ## A hollow: lit on its far lip, dark inside, less so towards the sun's far wall.
@@ -441,3 +444,49 @@ func _swept() -> void:
 				bristle.append(at + Vector2(i * 11.0 + sin(down * PI) * 34.0, down * 285.0 + (i % 3) * 5.0))
 			_groove(bristle, 3.2, 0.42 - 0.02 * (i % 4))
 	_foot(Vector2(664, 205), 0.0, 1.0, 1.0, 1.0)
+
+
+## Big feet on the windy side, small ones in their lee; the wind has rippled the sand up to them.
+func _beside() -> void:
+	for i: int in 5:
+		var y := 34.0 + i * 15.0
+		var line: Array[Vector2] = []
+		for k: int in 16:
+			line.append(Vector2(30 + k * 47, y + sin(k * 0.9 + i) * 4.0))
+		_groove(line, 3.0, 0.3)
+	for i: int in 6:
+		var side := -1.0 if i % 2 else 1.0
+		_foot(Vector2(84 + i * 114, 155 + side * 15), 0.04 * side, side, 1.22, 1.0)
+	for i: int in 9:
+		var side := -1.0 if i % 2 else 1.0
+		_foot(Vector2(62 + i * 78, 285 + side * 10), 0.04 * side, side, 0.7, 0.7)
+
+
+## A cold fire, a hollow wrapped in cloth, and a seat scraped by someone who shook all night.
+func _cloak() -> void:
+	_press(_oval(Vector2(372, 205), Vector2(46, 40)), 1.0)
+	for i: int in 7:
+		_press(_oval(Vector2(372, 205) + Vector2.from_angle(i * TAU / 7.0) * Vector2(66, 58), Vector2(13, 10), i), 0.5)
+	_press(_oval(Vector2(180, 205), Vector2(66, 104), 0.12), 0.55)
+	for i: int in 5: # the folds of the cloak round it
+		_groove([Vector2(104 - i * 3, 130 + i * 36), Vector2(130, 138 + i * 34), Vector2(116, 150 + i * 34)], 4.0, 0.45)
+	_press(_oval(Vector2(622, 205), Vector2(42, 56)), 0.8)
+	for side: float in [-1.0, 1.0]:
+		_foot(Vector2(536, 205 + side * 30), PI, side, 1.1, 0.9)
+		for i: int in 4: # heels that would not keep still
+			_groove([Vector2(560 + i * 5, 205 + side * (24 + i * 4)), Vector2(578 + i * 5, 205 + side * (22 + i * 4))], 3.0, 0.4)
+
+
+## All of his tracks at once: by the bed, at the well, before the name, on the windy side.
+func _all() -> void:
+	for side: float in [-1.0, 1.0]:
+		_press(_oval(Vector2(110, 120 + side * 24), Vector2(26, 15)), 0.9)
+	draw_arc(Vector2(300, 300), 48, 0, TAU, 36, GROUND.lerp(Color("5f3440"), 0.7), 9.0)
+	for i: int in 3:
+		_groove([Vector2(420 + i * 40, 78), Vector2(432 + i * 40, 112), Vector2(446 + i * 40, 80)], 6.0, 0.75)
+	var way: Array[Vector2] = [Vector2(60, 200), Vector2(150, 205), Vector2(225, 250), Vector2(235, 330), Vector2(370, 340), Vector2(400, 230), Vector2(400, 150), Vector2(560, 150), Vector2(600, 210), Vector2(690, 270)]
+	for i: int in way.size() - 1:
+		for k: int in 2:
+			var turn := (way[i + 1] - way[i]).angle()
+			var side := -1.0 if k else 1.0
+			_foot(way[i].lerp(way[i + 1], 0.25 + k * 0.5) + Vector2(0, side * 9).rotated(turn), turn, side, 0.8, 1.0)

@@ -80,12 +80,28 @@ gölgenin avcıya dönüşmesi, ilk ışığa kadar kovalamaca · lambalar (iz: 
 boş taht (iz: Kervancı ile kahramanın arasında durmuş) · düello: gölge kahramanın adımlarını geriden tekrarlar,
 yalnızca ışıkta tutulurken yaralanır, her vuruşta bir ışık söner · süpürülmüş izler · Eli, kardeşini tanımaz.
 
+**Giriş (1. bölümün başı):** ateşten önceki son akşam. Eli kardeşine iz okumayı oyun olarak öğretir; hep dışta,
+rüzgârın geldiği yanda yürür. Kardeşi hastalanır, ekran kararır, oyunun adı yazılır.
+
+**6. bölümün durakları (Before the Wind):** gece başlar, yolda şafak söker. Eli seni tanımaz ama feneriyle yanında
+yürür: ışığı kum köprüyü taşır, Susuzları yaralanabilir kılar, rüzgârda söner · iz (büyük ayaklar hep rüzgâr yanında) ·
+uyuyan Susuzlar · rüzgâr sokağı, fener için siper · iz (tek pelerin) · gölgelerden yapılmış dev; Eli karanlıkta bekler,
+bu kez sen öne geçersin · terazi: Kervancı'nın teklifi ve seçim. Seçim menüyle değil, yürüyerek yapılır.
+
 **İzlerin sonucu her zaman söylenir:** oyuncu bir cevap verince resim açılır, her işaretin ne anlattığı üstüne yazılır,
 "You read it right / That's not what happened" denir, gerçekte ne olduğu ve bunun oyunda neyi değiştirdiği söylenir.
 Yanlış okuyan isterse yeniden bakar; ama Kerem'in belleğini yalnızca ilk okuma korur (alevler bunu gösterir).
 Öğrenilenler ve sıradaki iş duraklatma ekranında durur.
 
-**Sonlar:** Kerem'in seni ne kadar hatırladığı, doğru okunan izlere bağlıdır.
+**Sonlar:** üç tanedir ve hepsinde anlatıcının kim olduğu ortaya çıkar: yaşlanmış Eli.
+
+| Son | Nasıl | Ne olur |
+| ---- | ---- | ---- |
+| One Shadow | Terazide dur | Gölgeni verirsin. Eli her şeyi hatırlar, seni hatırlamaz. |
+| Every Evening | Eli'nin yanına dön | Eli hiçbir şey hatırlamaz; her akşam hikâyeyi ona anlatırsın. |
+| Before the Wind | Oyunda en az 20 gerçeği bul, son izleri doğru oku | Okuduğun bütün izler kumdan kalkar ve gölgelerin yerini tutar. |
+
+Son kartından seçime geri dönülebilir; görülen sonlar kayıtta kalır.
 
 ## Player Experience Analysis (MDA Framework)
 

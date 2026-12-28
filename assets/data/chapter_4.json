@@ -235,5 +235,8 @@
 		{"x": 4300, "text": "The whole city sold its shadows. Don't wake them"},
 		{"x": 6500, "text": "Eli is forgetting your name. Hurry"},
 		{"x": 10900, "text": "Outrun the storm"}
+	],
+	"barks": [
+		{"x": 5100, "who": "hero", "text": "If I'd never been sick, he'd still be home.", "mood": "cry"}
 	]
 }

@@ -1,6 +1,6 @@
 """Turns raw spoken lines into the game's voices: trims, gives each speaker a timbre, evens the level.
 Usage: python3 tools/audio/make_voices.py <folder with <id>.wav> <lines.json> <ends.json>   (needs ffmpeg, numpy, soundfile)
-lines.json: id -> [speaker, text, scene]. ends.json: id -> second at which the last word ends, from
+lines.json: id -> [speaker, text, scene, mood]. ends.json: id -> second at which the last word ends, from
 speech recognition; the voice model leaves a swell of noise after it, behind a short silence.
 The id is the first 10 letters of the line's md5, as SoundBank.voice_path has it."""
 import json, subprocess, sys, tempfile
@@ -31,7 +31,9 @@ SPEAKER = { # the voices are left at their own pitch, apart from the two that ar
 }
 LOUD = {'narrator': 0.125}  # the level of every line where it is spoken
 CLOSE = 0.145  # people in the scene stand a little nearer than the narrator
-for key, (who, text, _scene) in LINES.items():
+# How far a mood lifts or lowers the voice: a shout is louder than a word at a bedside.
+MOOD = {'afraid': 1.16, 'stern': 1.08, 'cry': 0.92, 'sad': 0.86, 'tender': 0.82, 'calm': 0.9}
+for key, (who, text, _scene, *mood) in LINES.items():
     d, r = sf.read(RAW / f'{key}.wav')
     w = r // 100
     e = np.array([np.sqrt((d[i:i + w] ** 2).mean()) for i in range(0, len(d) - w, w)])
@@ -43,7 +45,7 @@ for key, (who, text, _scene) in LINES.items():
         sf.write(f'{t}/a.wav', np.concatenate([d, np.zeros(int(0.35 * r))]), r)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{t}/a.wav', '-af', SPEAKER[who] + ',highpass=f=70', '-ar', str(R), '-ac', '1', f'{t}/b.wav'], check=True)
         d, r = sf.read(f'{t}/b.wav')
-    e = np.sqrt((d[:len(d) // 441 * 441].reshape(-1, 441) ** 2).mean(1)); d *= LOUD.get(who, CLOSE) / np.sqrt((e[e > e.max() * .12] ** 2).mean())
+    e = np.sqrt((d[:len(d) // 441 * 441].reshape(-1, 441) ** 2).mean(1)); d *= LOUD.get(who, CLOSE * MOOD.get(mood[0] if mood else '', 1.0)) / np.sqrt((e[e > e.max() * .12] ** 2).mean())
     d = np.where(np.abs(d) > .6, np.sign(d) * (.6 + .3 * np.tanh((np.abs(d) - .6) / .3)), d)
     d[-int(0.12 * r):] *= np.linspace(1, 0, int(0.12 * r))
     with sf.SoundFile(OUT / f'{key}.ogg', 'w', r, 1, format='OGG', subtype='VORBIS') as f:

@@ -16,6 +16,7 @@ const PEOPLE: Dictionary = {
 const MOODS: Dictionary = {
 	"calm": SpeakingFace.Mood.CALM, "sad": SpeakingFace.Mood.SAD, "afraid": SpeakingFace.Mood.AFRAID,
 	"stern": SpeakingFace.Mood.STERN, "sly": SpeakingFace.Mood.SLY, "tender": SpeakingFace.Mood.TENDER,
+	"cry": SpeakingFace.Mood.CRY,
 }
 
 @export var frame: Vector2 = Vector2(430, 430)

@@ -13,6 +13,8 @@ uniform vec3 rim : source_color = vec3(1.0, 0.62, 0.36);
 uniform vec3 iris : source_color = vec3(0.34, 0.2, 0.1);
 // 1 turns the head into something that only sounds like a person.
 uniform float hollow : hint_range(0.0, 1.0) = 0.0;
+// Tears on both cheeks, one slower than the other.
+uniform float tears : hint_range(0.0, 1.0) = 0.0;
 varying vec3 local;
 
 void vertex() { local = VERTEX; }
@@ -34,6 +36,16 @@ void fragment() {
 	color += base * vec3(0.5, 0.12, 0.05) * (painted ? 1.0 : 0.0) * smoothstep(0.0, 0.4, lit) * smoothstep(0.9, 0.4, lit) * 0.28; // blood under the skin where shade begins
 	vec3 half_way = normalize(normalize(key_way) + vec3(0.0, 0.0, 1.0));
 	color += key * gloss * pow(max(dot(n, half_way), 0.0), is_eye ? 90.0 : 14.0) * lit;
+	if (tears > 0.0 && local.z > 0.6) {
+		float down = (5.88 - local.y) / 0.95;
+		float path = 0.29 + 0.07 * down + 0.012 * sin(local.y * 19.0 + sign(local.x));
+		float off_path = abs(abs(local.x) - path);
+		float reach_down = tears * (local.x > 0.0 ? 1.0 : 0.62);
+		float wet = smoothstep(0.034, 0.012, off_path) * smoothstep(0.0, 0.05, down) * smoothstep(reach_down, reach_down - 0.06, down);
+		float bead_at = fract(TIME * 0.23 + (local.x > 0.0 ? 0.0 : 0.45)) * reach_down;
+		float bead = smoothstep(0.045, 0.015, length(vec2(off_path, (down - bead_at) * 0.6))) * step(down, reach_down);
+		color += key * (0.05 + 0.13 * lit) * wet + key * (0.2 + 0.4 * lit) * bead;
+	}
 	float edge = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.6) * smoothstep(0.1, 0.8, dot(n, normalize(vec3(-0.9, 0.35, 0.1))));
 	color += rim * edge * 0.9;
 	vec3 empty = mix(vec3(0.015, 0.03, 0.045), vec3(0.1, 0.42, 0.42), pow(1.0 - clamp(n.z, 0.0, 1.0), 2.2)) + base * 0.07 * lit;

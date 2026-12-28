@@ -9,6 +9,8 @@ signal hint_wanted(text: String)
 signal died
 signal checkpoint_reached(index: int)
 signal goal_changed(text: String)
+## The story is over, in one of its ways.
+signal ended(ending: String)
 signal finished(remembered: int, total: int)
 
 const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
@@ -94,6 +96,7 @@ func _ready() -> void:
 	cutscenes.ghost = $Ghost
 	cutscenes.other = $Other
 	cutscenes.sounds = sounds
+	cutscenes.sky_mood = func() -> float: return backdrop.mood
 	cutscenes.cue_wanted.connect(_on_cue)
 	backdrop.night = night
 	backdrop.deep = deep
@@ -121,6 +124,8 @@ func _ready() -> void:
 func begin() -> void:
 	_restore()
 	if save.checkpoint == 0:
+		if data["cutscenes"].has("prologue"):
+			await cutscenes.play(data["cutscenes"]["prologue"])
 		await cutscenes.play(data["cutscenes"]["opening"])
 		hint_wanted.emit(data["hints"].get("move", ""))
 
@@ -146,6 +151,9 @@ func _restore() -> void:
 	for mark: Marker2D in $Hints.get_children():
 		if mark.global_position.x < here.x - 200.0:
 			_seen[String(mark.name).to_lower()] = true
+	for aside: Dictionary in data.get("barks", []):
+		if float(aside["x"]) < here.x - 100.0:
+			_seen[aside["text"]] = true
 	_sink_ramp(here.x < _exit.global_position.x - 400.0)
 	_boss = null
 	for wave: Node in _waves.get_children():
@@ -179,7 +187,7 @@ func _refresh_targets() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var x := player.global_position.x
-	backdrop.mood = smoothstep(storm_from, storm_to, x)
+	backdrop.mood = cutscenes.mood_held if cutscenes.mood_held >= 0.0 else smoothstep(storm_from, storm_to, x)
 	SilhouetteRig.rim = backdrop.rim()
 	if _dying or _ending or cutscenes.playing:
 		return
@@ -200,6 +208,7 @@ func _physics_process(_delta: float) -> void:
 	if goal() != _goal:
 		_goal = goal()
 		goal_changed.emit(_goal)
+	_murmur(x)
 	_level_tick(x)
 	if _dying or _ending or cutscenes.playing:
 		return
@@ -207,6 +216,17 @@ func _physics_process(_delta: float) -> void:
 		_meet_boss()
 	if x >= _exit.global_position.x and player.is_on_floor() and not _ending:
 		_finish()
+
+
+## What someone says on the way, without stopping the play.
+func _murmur(x: float) -> void:
+	for aside: Dictionary in data.get("barks", []):
+		if x < float(aside["x"]) or _seen.has(aside["text"]) or sounds.is_speaking() or is_hunted():
+			continue
+		_seen[aside["text"]] = true
+		var seconds := maxf(2.2, sounds.speak(aside["text"]) + 0.5)
+		cutscenes.line_wanted.emit(aside["text"], seconds)
+		return
 
 
 func _hint_once(id: String) -> void:
@@ -269,6 +289,8 @@ func _on_cue(cue: String) -> void:
 			sounds.play(&"gate")
 			camera.shake(12.0)
 		"jars", "whisper":
+			sounds.play(StringName(cue))
+		_: # a cue that only sounds
 			sounds.play(StringName(cue))
 
 

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Every spoken line of the story has its recording, and every trace a right answer.
 
-const CHAPTERS := ["res://assets/data/chapter_1.json", "res://assets/data/chapter_2.json", "res://assets/data/chapter_3.json", "res://assets/data/chapter_4.json", "res://assets/data/chapter_5.json"]
+const CHAPTERS := ["res://assets/data/chapter_1.json", "res://assets/data/chapter_2.json", "res://assets/data/chapter_3.json", "res://assets/data/chapter_4.json", "res://assets/data/chapter_5.json", "res://assets/data/chapter_6.json"]
 
 
 func _data(path: String) -> Dictionary:
@@ -15,6 +15,9 @@ func test_every_line_has_a_voice() -> void:
 			for step: Dictionary in scene:
 				if step["do"] == "say" and not ResourceLoader.exists(SoundBank.voice_path(step["text"])):
 					silent.append(step["text"])
+		for aside: Dictionary in _data(path).get("barks", []):
+			if not ResourceLoader.exists(SoundBank.voice_path(aside["text"])):
+				silent.append(aside["text"])
 	assert_array(silent).is_empty()
 
 

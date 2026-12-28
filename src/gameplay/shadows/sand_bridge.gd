@@ -26,6 +26,8 @@ func _ready() -> void:
 	for i: int in plank_count():
 		var body := StaticBody2D.new()
 		body.position = plank_at(i)
+		# Along the curve, so that a slow walk doesn't catch on the next plank's edge.
+		body.rotation = atan(cos((i + 0.5) / plank_count() * PI) * PI * sag / length)
 		var shape := CollisionShape2D.new()
 		var box := RectangleShape2D.new()
 		box.size = Vector2(PLANK + 2.0, 12.0)

@@ -286,5 +286,8 @@
 		{"x": 200, "text": "Find the voice in the well"},
 		{"x": 2300, "text": "This is a memory Eli sold. Follow it to its end"},
 		{"x": 11800, "text": "Silence the Echo"}
+	],
+	"barks": [
+		{"x": 6300, "who": "hero", "text": "This is our house. This is what he gave away.", "mood": "sad"}
 	]
 }

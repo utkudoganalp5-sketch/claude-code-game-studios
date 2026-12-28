@@ -96,7 +96,7 @@ func take(how: PackedFloat32Array) -> void:
 func height_scale() -> float:
 	match kind:
 		Kind.KEREM, Kind.SAND_KEREM:
-			return 0.96
+			return 1.13 # the elder brother
 		Kind.SAND_CHILD:
 			return 0.55
 	return 1.0

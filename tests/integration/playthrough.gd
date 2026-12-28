@@ -116,7 +116,7 @@ func _lights() -> Array[float]:
 		if shaft is LightMirror:
 			if (shaft as LightMirror).shining:
 				found.append((shaft as LightMirror).spot().x)
-		else:
+		elif shaft is not LampLight: # a lamp follows whoever carries it
 			found.append(shaft.global_position.x)
 	return found
 

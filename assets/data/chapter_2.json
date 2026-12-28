@@ -242,5 +242,8 @@
 		{"x": 200, "text": "Follow the caravan's wheels"},
 		{"x": 5600, "text": "Find out what Eli was paid for"},
 		{"x": 8000, "text": "Eli is losing his memories. Reach him before he forgets you"}
+	],
+	"barks": [
+		{"x": 4700, "who": "hero", "text": "Eli, please. Remember me a little longer.", "mood": "cry"}
 	]
 }

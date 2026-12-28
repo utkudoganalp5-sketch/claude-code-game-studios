@@ -4,7 +4,7 @@ extends Node3D
 ## itself: blinks, small looks aside, the head that moves with the stress of the voice.
 ## Heads are built by tools/faces/make_faces.py, mouth shapes by tools/audio/make_lips.py.
 
-enum Mood { CALM, SAD, AFRAID, STERN, SLY, TENDER }
+enum Mood { CALM, SAD, AFRAID, STERN, SLY, TENDER, CRY }
 
 const HEADS := "res://assets/faces/%s.glb"
 const SHADER := preload("res://assets/shaders/face.gdshader")
@@ -18,6 +18,7 @@ const SHAPES: Dictionary = {
 const MOODS: Dictionary = {
 	Mood.CALM: {}, Mood.SAD: {&"brow_sad": 0.9, &"frown": 0.35}, Mood.AFRAID: {&"brow_sad": 0.8, &"brow_up": 0.5, &"stare": 0.55},
 	Mood.STERN: {&"brow_down": 0.8, &"frown": 0.2}, Mood.SLY: {&"smile": 0.5, &"brow_down": 0.25}, Mood.TENDER: {&"smile": 0.4, &"brow_sad": 0.45},
+	Mood.CRY: {&"brow_sad": 1.0, &"brow_up": 0.35, &"frown": 0.5, &"blink": 0.22, &"wide": 0.18},
 }
 
 ## How fast lips reach a shape, per second.
@@ -37,6 +38,7 @@ var _gaze := Vector2.ZERO
 var _look := Vector2.ZERO
 var _next_look: float = 0.8
 var _stress: float = 0.0
+var _tears: float = 0.0
 var _now: Dictionary[StringName, float] = {}
 var _moving: Array[MeshInstance3D] = []
 var _eyes: Array[MeshInstance3D] = []
@@ -102,6 +104,9 @@ func _process(delta: float) -> void:
 	for mesh: MeshInstance3D in _moving:
 		for i: int in mesh.get_blend_shape_count():
 			mesh.set_blend_shape_value(i, _now.get(StringName(mesh.mesh.get_blend_shape_name(i)), 0.0))
+	_tears = move_toward(_tears, 1.0 if mood == Mood.CRY else 0.0, delta * 0.8)
+	for mesh: MeshInstance3D in _moving:
+		(mesh.material_override as ShaderMaterial).set_shader_parameter(&"tears", _tears if mesh.name == &"Skin" else 0.0)
 	rotation = Vector3(0.035 * sin(_clock * 0.9) + 0.13 * _stress - 0.03, turn + 0.05 * sin(_clock * 0.53) + _gaze.x * 0.25, 0.025 * sin(_clock * 0.7 + 1.0) + 0.05 * _stress * sin(_clock * 2.3))
 	for eye: MeshInstance3D in _eyes:
 		eye.rotation = Vector3(-_gaze.y, _gaze.x - turn * 0.35, 0)
@@ -113,7 +118,7 @@ func _blink_and_look(delta: float) -> void:
 		_next_blink = _dice.randf_range(1.8, 4.6)
 		_blink = 1.0
 	_blink = maxf(0.0, _blink - delta * 5.5)
-	_now[&"blink"] = 0.0 if hollow > 0.5 else sin(_blink * PI)
+	_now[&"blink"] = 0.0 if hollow > 0.5 else maxf(sin(_blink * PI), 0.22 if mood == Mood.CRY else 0.0)
 	_next_look -= delta
 	if _next_look < 0.0:
 		_next_look = _dice.randf_range(0.7, 2.4)

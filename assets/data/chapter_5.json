@@ -241,5 +241,8 @@
 		{"x": 8000, "text": "Follow the lamps Eli lit"},
 		{"x": 10600, "text": "Face your shadow"},
 		{"x": 12000, "text": "Eli is close"}
+	],
+	"barks": [
+		{"x": 6250, "who": "hero", "text": "I'm so tired, Eli. But I'm not stopping.", "mood": "cry"}
 	]
 }

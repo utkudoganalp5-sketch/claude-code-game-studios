@@ -284,6 +284,7 @@ def well():
     write('loops', 'village', loop(mix((0, 0.8, birds[:int(20 * R)]), (1.5, 0.55, kids), (13.0, 0.3, edges(kids[:int(5 * R)], 0.5, 1.0))), 18, 1.8), 0.5)
 
 
-for part in (steps, body, foes, world, air, music, well):
-    part()
-    print(part.__name__, 'done', flush=True)
+if __name__ == '__main__':
+    for part in (steps, body, foes, world, air, music, well):
+        part()
+        print(part.__name__, 'done', flush=True)

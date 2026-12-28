@@ -14,8 +14,9 @@ const CUES: Dictionary[StringName, int] = {
 	&"dissolve": 0, &"pull": 0, &"chain": 0, &"stone": 0, &"gate": 0, &"crumble": 0, &"quake": 0,
 	&"jars": 0, &"whisper": 0, &"mirror": 0, &"chime": 0, &"wrong": 0, &"heart": 0,
 	&"bell": 0, &"bell_small": 0, &"forget": 0,
+	&"cough": 0, &"gust": 0, &"breath": 0, &"sob": 0,
 }
-const LOOP_NAMES: Array[StringName] = [&"wind", &"storm", &"night", &"fire", &"sand", &"deep", &"village", &"music_calm", &"music_night", &"music_danger"]
+const LOOP_NAMES: Array[StringName] = [&"wind", &"storm", &"night", &"fire", &"sand", &"deep", &"village", &"music_calm", &"music_night", &"music_danger", &"theme", &"theme_full", &"dark"]
 const VOICES := 12
 const SILENT := -60.0
 
@@ -97,6 +98,11 @@ func speak(text: String) -> float:
 	_speech.volume_db = voice_db
 	_speech.play()
 	return _speech.stream.get_length()
+
+
+## True while a line is being spoken.
+func is_speaking() -> bool:
+	return _speech.playing
 
 
 func hush() -> void:

@@ -2,8 +2,14 @@ class_name Main
 extends Node
 ## The game's root: title, chapters, trace reader, pause and the end card.
 
-const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn"), preload("res://src/chapters/chapter_4.tscn"), preload("res://src/chapters/chapter_5.tscn")]
-const NAMES: Array[String] = ["One", "Two", "Three", "Four", "Five"]
+const CHAPTERS: Array[PackedScene] = [preload("res://src/chapters/chapter_1.tscn"), preload("res://src/chapters/chapter_2.tscn"), preload("res://src/chapters/chapter_3.tscn"), preload("res://src/chapters/chapter_4.tscn"), preload("res://src/chapters/chapter_5.tscn"), preload("res://src/chapters/chapter_6.tscn")]
+const NAMES: Array[String] = ["One", "Two", "Three", "Four", "Five", "Six"]
+## What the last card says: the ending's name and a parting word.
+const ENDINGS: Dictionary[String, Array] = {
+	"give": ["One Shadow", "He remembers everything. Except you."],
+	"stay": ["Every Evening", "He remembers nothing. So you tell him."],
+	"all": ["Before the Wind", "Somebody read every track."],
+}
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
 	"If Eli saw you now, he wouldn't know you.", "Eli remembers a voice. He can't say whose.",
@@ -39,6 +45,7 @@ func _ready() -> void:
 	%Chapter3.pressed.connect(start_chapter.bind(3))
 	%Chapter4.pressed.connect(start_chapter.bind(4))
 	%Chapter5.pressed.connect(start_chapter.bind(5))
+	%Chapter6.pressed.connect(start_chapter.bind(6))
 	%NextChapter.pressed.connect(_to_next)
 	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
@@ -87,6 +94,7 @@ func start(fresh: bool) -> void:
 	chapter.hint_wanted.connect(_hud.hint)
 	chapter.died.connect(_on_died)
 	chapter.finished.connect(_on_finished)
+	chapter.ended.connect(_on_ended)
 	chapter.player.health_changed.connect(func(now: int, full: int) -> void: _hud.wound(1.0 - now / float(full)))
 	chapter.cutscenes.bars_wanted.connect(_on_bars)
 	chapter.cutscenes.line_wanted.connect(_hud.say)
@@ -137,12 +145,15 @@ func _process(delta: float) -> void:
 	_sounds.set_loop(&"night", -8.0 if chapter.night > 0.5 and chapter.deep < 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"deep", -8.0 if chapter.night > 0.5 and chapter.deep > 0.5 else SoundBank.SILENT)
 	_sounds.set_loop(&"village", -10.0 if chapter.night < 0.5 and chapter.deep > 0.5 else SoundBank.SILENT)
-	_sounds.set_loop(&"storm", maxf(lerpf(-34.0, -15.0, mood), lerpf(-34.0, -1.0, gust)) if maxf(mood, gust) > 0.05 and chapter.night < 0.5 else SoundBank.SILENT)
+	_sounds.set_loop(&"storm", maxf(lerpf(-34.0, -15.0, mood), lerpf(-34.0, -1.0, gust)) if maxf(mood, gust) > 0.05 and (chapter.night < 0.5 or gust > 0.05) else SoundBank.SILENT)
 	_sounds.set_loop(&"fire", chapter.fire_db())
 	var hunted := chapter.is_hunted()
-	_sounds.set_loop(&"music_danger", -8.0 if hunted else SoundBank.SILENT)
-	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 else SoundBank.SILENT)
-	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 else SoundBank.SILENT)
+	var score := chapter.cutscenes.score
+	for piece: StringName in [&"theme", &"theme_full", &"dark"]:
+		_sounds.set_loop(piece, -7.0 if piece == score else SoundBank.SILENT)
+	_sounds.set_loop(&"music_danger", -8.0 if hunted and score.is_empty() else SoundBank.SILENT)
+	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 and score.is_empty() else SoundBank.SILENT)
+	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 and score.is_empty() else SoundBank.SILENT)
 	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night).lerp(Color(0.9, 0.8, 0.66), chapter.buried), delta)
 
 
@@ -210,6 +221,22 @@ func _on_finished(right: int, total: int) -> void:
 		(%NextChapter as Button).text = "Chapter %s" % NAMES[save.chapter]
 	save.begin_chapter(save.chapter + 1 if next else save.chapter)
 	save.store()
+
+
+## The last card. The save stays before the choice, so another ending is a short walk away.
+func _on_ended(ending: String) -> void:
+	_touch.visible = false
+	_skip.visible = false
+	_pause_button.visible = false
+	if ending not in save.endings:
+		save.endings.append(ending)
+	save.store()
+	var left := ENDINGS.size() - save.endings.size()
+	(%EndName as Label).text = "The End: %s" % ENDINGS[ending][0]
+	(%Memory as Label).text = "%s\n%s" % [ENDINGS[ending][1], "You have seen every ending. Thank you for reading." if left == 0 else "Endings seen: %d of %d." % [ENDINGS.size() - left, ENDINGS.size()]]
+	(%NextChapter as Button).visible = true
+	(%NextChapter as Button).text = "Back to the choice"
+	_end.visible = true
 
 
 func _to_title() -> void:
