@@ -24,7 +24,7 @@
 			"no": ["There are two places in the sand.", "Nobody's feet ever turned on the other.", ""]
 		},
 		{
-			"id": "all",
+			"id": "all", "slow": true,
 			"title": "Every track you ever read",
 			"correct": 2,
 			"options": ["Many strangers passed through here", "The caravan came this way", "My brother walked here"],

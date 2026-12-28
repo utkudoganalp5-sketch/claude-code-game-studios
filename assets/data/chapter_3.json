@@ -46,7 +46,7 @@
 			"no": ["Stones don't leave footprints.", "", "The boards are broken. Nobody closed this."]
 		},
 		{
-			"id": "climb",
+			"id": "climb", "slow": true,
 			"title": "At the foot of the wall",
 			"correct": 0,
 			"options": ["Eli carried the little one out on his back", "The little one climbed out alone", "The villagers pulled them up with a rope"],

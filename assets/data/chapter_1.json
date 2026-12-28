@@ -35,7 +35,7 @@
 			"no": ["A jump leaves deep toes and no tracks on the planks.", "The tracks go all the way across.", ""]
 		},
 		{
-			"id": "caravan",
+			"id": "caravan", "slow": true,
 			"title": "Where the caravan camped",
 			"correct": 2,
 			"options": ["He hid from the caravan", "He fought the merchant", "He stood face to face and took something"],

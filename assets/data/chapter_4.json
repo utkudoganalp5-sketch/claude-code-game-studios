@@ -24,7 +24,7 @@
 			"no": ["Nobody runs in a line this straight.", "Bread doesn't make your footsteps lighter.", ""]
 		},
 		{
-			"id": "name",
+			"id": "name", "slow": true,
 			"title": "Something written, over and over",
 			"correct": 2,
 			"options": ["He was counting the days", "He was drawing a map of the city", "He was writing your name, so he wouldn't forget"],

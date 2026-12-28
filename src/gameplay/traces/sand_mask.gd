@@ -3,6 +3,9 @@ extends RefCounted
 ## Where the sand has been swept away, as a small grid: 0 covered, 255 bare.
 ## Usage: mask.sweep(from, to, radius); if mask.bare_share(marks) >= 0.8: ...
 
+## How uneven the edge is that the wind leaves, in patch units.
+const RAGGED := 34.0
+
 var size: Vector2i
 var cell: float
 var bytes: PackedByteArray
@@ -24,6 +27,17 @@ func sweep(from: Vector2, to: Vector2, radius: float) -> void:
 ## Wind lays sand back over a spot.
 func cover(at: Vector2, radius: float) -> void:
 	_stamp(at, radius, 0)
+
+
+## Wind bares the sand on both sides of x, from one reach to a farther one, with a ragged edge.
+func blow(x: float, before: float, now: float) -> void:
+	for row: int in size.y:
+		var uneven := RAGGED * (0.65 * sin(row * 0.17) + 0.35 * sin(row * 0.61))
+		var near := maxf(0.0, before + uneven) if before > 0.0 else 0.0 # nothing is left where it starts
+		var far := maxf(0.0, now + uneven)
+		for side: Vector2 in [Vector2(x - far, x - near), Vector2(x + near, x + far)]:
+			for column: int in range(maxi(0, floori(side.x / cell)), mini(size.x, ceili(side.y / cell) + 1)):
+				bytes[row * size.x + column] = 255
 
 
 func is_bare(at: Vector2) -> bool:

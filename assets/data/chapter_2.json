@@ -46,7 +46,7 @@
 			"no": ["", "The tracks stand still, right in the middle of the light.", "The robe never came close enough to touch him."]
 		},
 		{
-			"id": "mouth",
+			"id": "mouth", "slow": true,
 			"title": "Tracks at the well's mouth",
 			"correct": 1,
 			"options": ["Someone pushed him", "He climbed down by himself", "He drew water from the well"],

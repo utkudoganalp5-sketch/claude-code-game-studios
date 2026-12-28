@@ -16,6 +16,29 @@ var shown: float = 0.0:
 		queue_redraw()
 
 
+## Marks already uncovered, ringed so that none is overlooked. What they say comes later.
+var rings: PackedVector2Array = PackedVector2Array():
+	set(value):
+		rings = value
+		_ages.clear()
+		queue_redraw()
+var _ages: Array[float] = []
+
+
+func find(mark: Vector2) -> void:
+	if not rings.has(mark):
+		rings.append(mark)
+		_ages.append(0.0)
+
+
+func _process(delta: float) -> void:
+	if _ages.is_empty():
+		return
+	for i: int in _ages.size():
+		_ages[i] += delta
+	queue_redraw()
+
+
 ## Clears the notes and lets them come out one by one. Returns how long that takes.
 func unfold(notes: Array, pause: float) -> float:
 	clues = notes
@@ -28,6 +51,9 @@ func unfold(notes: Array, pause: float) -> float:
 func _draw() -> void:
 	var font := get_theme_default_font()
 	var taken: Array[Rect2] = []
+	for i: int in _ages.size():
+		var come := ease(clampf(_ages[i] / 0.45, 0.0, 1.0), 0.3)
+		draw_arc(rings[i], lerpf(58.0, 24.0, come), 0.0, TAU, 32, Color(RING, 0.8 * come * (0.8 + 0.2 * sin(_ages[i] * 3.0))), 3.0, true)
 	for i: int in clues.size():
 		var at := Vector2(clues[i][0], clues[i][1])
 		var text: String = clues[i][2]

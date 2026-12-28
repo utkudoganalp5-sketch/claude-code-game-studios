@@ -57,6 +57,7 @@ func _ready() -> void:
 	_reader.answered.connect(func(trace: TraceData, choice: int) -> void: chapter.answer(trace, choice))
 	_reader.believed.connect(func(trace: TraceData, choice: int) -> void: chapter.believe(trace, choice))
 	_reader.closed.connect(_show_play_ui.bind(true))
+	_reader.blown.connect(func() -> void: _sounds.play(&"gust", -6.0))
 	_reader.sweeping.connect(func(on: bool) -> void: _sounds.set_loop(&"sand", -13.0 if on else SoundBank.SILENT))
 	_show_title()
 

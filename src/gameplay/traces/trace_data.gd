@@ -7,6 +7,8 @@ var id: String
 var title: String
 var options: PackedStringArray
 var correct: int
+## The trace its chapter turns on: the sand comes away more slowly.
+var slow: bool
 ## The marks that must be uncovered before it can be read, in patch units.
 var marks: PackedVector2Array
 ## Notes pinned to the marks once it is read right: x, y, text.
@@ -27,6 +29,7 @@ static func from_dict(data: Dictionary) -> TraceData:
 	trace.correct = int(data["correct"])
 	for mark: Array in data["marks"]:
 		trace.marks.append(Vector2(mark[0], mark[1]))
+	trace.slow = data.get("slow", false)
 	trace.clues = data["clues"]
 	trace.truth = data["truth"]
 	trace.gain = data["gain"]

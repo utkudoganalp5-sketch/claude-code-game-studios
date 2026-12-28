@@ -35,7 +35,7 @@
 			"no": ["", "Someone who's lost doesn't stop at the same spots every time.", "Nobody dances with a can of lamp oil."]
 		},
 		{
-			"id": "between",
+			"id": "between", "slow": true,
 			"title": "Before the empty chair",
 			"correct": 2,
 			"options": ["He was asking for work", "He was asking to go home", "He was standing between the merchant and you"],

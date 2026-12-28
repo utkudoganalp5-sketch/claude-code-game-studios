@@ -10,11 +10,19 @@ signal believed(trace: TraceData, choice: int)
 signal answered(trace: TraceData, choice: int)
 signal closed
 signal sweeping(active: bool)
+## Enough lies bare: the wind takes the rest of the sand.
+signal blown
 
 const PATCH := Vector2(760, 400)
 const CELL := 4.0
-const BRUSH := 44.0
-const NEEDED := 0.8
+## How wide a finger clears, and the share of the marks it must find before the wind does the rest.
+## A trace that matters most in its chapter ("slow" in the data) asks for a little more care.
+const BRUSH := 80.0
+const NEEDED := 0.5
+const SLOW_BRUSH := 62.0
+const SLOW_NEEDED := 0.75
+## How fast the wind bares the patch, in patch units a second.
+const WIND := 950.0
 const RIGHT := Color("9fe8c9")
 const WRONG := Color("ff9d85")
 const PLAIN := Color("fff0d6")
@@ -32,6 +40,8 @@ var _texture: ImageTexture
 var _finger: int = -1
 var _last := Vector2.ZERO
 var _known: bool = false
+var _blow_from: float = 0.0
+var _blown: float = -1.0
 var _dirty: bool = false
 var _choice: int = -1
 var _ids: Array = []
@@ -84,6 +94,8 @@ func open(data: TraceData, save: SaveStore, ids: Array) -> void:
 	sand.set_shader_parameter(&"swept", _texture)
 	sand.set_shader_parameter(&"trace", _viewport.get_texture())
 	_known = false
+	_blown = -1.0
+	_clues.rings = PackedVector2Array()
 	_say_title("Sweep the sand with your finger", PLAIN)
 	for i: int in _options.get_child_count():
 		(_options.get_child(i) as Button).text = data.options[i]
@@ -97,10 +109,20 @@ func open(data: TraceData, save: SaveStore, ids: Array) -> void:
 
 ## Sweeps between two points of the patch, as a finger would.
 func sweep(from: Vector2, to: Vector2) -> void:
-	mask.sweep(from, to, BRUSH)
+	mask.sweep(from, to, SLOW_BRUSH if trace.slow else BRUSH)
 	_dirty = true
-	if not _known and mask.bare_share(trace.marks) >= NEEDED:
+	if _known:
+		return
+	for mark: Vector2 in trace.marks:
+		if mask.is_bare(mark):
+			_clues.find(mark)
+	if mask.bare_share(trace.marks) >= (SLOW_NEEDED if trace.slow else NEEDED):
 		_known = true
+		_blow_from = to.x
+		_blown = 0.0
+		blown.emit()
+		var grains := SandBurst.make(_patch, PATCH * 0.5, PATCH * 0.5, 110)
+		grains.finished.connect(grains.queue_free)
 		_say_title("What happened here?", PLAIN)
 		_set_options(true)
 		create_tween().tween_property(_options, "modulate:a", 1.0, 0.35)
@@ -116,7 +138,17 @@ func _set_options(on: bool) -> void:
 		button.modulate.a = 1.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _blown >= 0.0 and visible:
+		var before := _blown
+		_blown += WIND * delta
+		mask.blow(_blow_from, before, _blown)
+		_dirty = true
+		for mark: Vector2 in trace.marks:
+			if mask.is_bare(mark):
+				_clues.find(mark)
+		if _blown > PATCH.x + SandMask.RAGGED * 2.0:
+			_blown = -1.0
 	if _dirty:
 		_dirty = false
 		_image.set_data(mask.size.x, mask.size.y, false, Image.FORMAT_L8, mask.bytes)
@@ -165,6 +197,8 @@ func _answer(choice: int) -> void:
 	_choice = choice
 	var right := choice == trace.correct
 	believed.emit(trace, choice)
+	_blown = -1.0
+	_clues.rings = PackedVector2Array()
 	_finger = -1
 	sweeping.emit(false)
 	mask.sweep(Vector2(0, PATCH.y * 0.5), Vector2(PATCH.x, PATCH.y * 0.5), PATCH.y)
