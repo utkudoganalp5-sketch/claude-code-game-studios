@@ -13,13 +13,15 @@
 [ext_resource type="Shader" path="res://assets/shaders/close_up.gdshader" id="e11"]
 [ext_resource type="Script" path="res://src/ui/journal.gd" id="e12"]
 [ext_resource type="Texture2D" path="res://assets/art/land/noise.png" id="e13"]
+[ext_resource type="FontFile" path="res://assets/fonts/marcellus.ttf" id="e14"]
+[ext_resource type="PackedScene" path="res://src/ui/title_stage.tscn" id="e15"]
 
 [sub_resource type="ShaderMaterial" id="s9"]
 shader = ExtResource("e11")
 
 [sub_resource type="StyleBoxFlat" id="s1"]
-bg_color = Color(0.07, 0.05, 0.11, 0.72)
-border_color = Color(1, 0.86, 0.6, 0.45)
+bg_color = Color(0.09, 0.07, 0.15, 0.5)
+border_color = Color(1, 0.93, 0.8, 0.7)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -82,6 +84,8 @@ script = ExtResource("e2")
 [node name="Backdrop" parent="." instance=ExtResource("e3")]
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="TitleStage" parent="." instance=ExtResource("e15")]
 
 [node name="Sounds" type="Node" parent="."]
 script = ExtResource("e4")
@@ -223,7 +227,8 @@ anchor_right = 1.0
 anchor_bottom = 0.5
 offset_top = -62.0
 offset_bottom = 20.0
-theme_override_font_sizes/font_size = 60
+theme_override_fonts/font = ExtResource("e14")
+theme_override_font_sizes/font_size = 68
 
 [node name="Touch" type="Control" parent="Screen"]
 unique_name_in_owner = true
@@ -276,20 +281,21 @@ grow_vertical = 2
 [node name="Name" type="Label" parent="Screen/Title"]
 text = "Before the Wind"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 78
+theme_override_fonts/font = ExtResource("e14")
+theme_override_font_sizes/font_size = 96
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -500.0
-offset_top = -190.0
-offset_right = 500.0
-offset_bottom = -80.0
+offset_left = -600.0
+offset_top = -300.0
+offset_right = 600.0
+offset_bottom = -180.0
 
 [node name="Sub" type="Label" parent="Screen/Title"]
 unique_name_in_owner = true
-text = "A story told in footprints"
+text = "Your brother is gone. The sand still remembers him."
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 26
 anchors_preset = 8
@@ -297,12 +303,21 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -500.0
-offset_top = -76.0
-offset_right = 500.0
-offset_bottom = -36.0
+offset_left = -600.0
+offset_top = -172.0
+offset_right = 600.0
+offset_bottom = -132.0
 
-[node name="Continue" type="Button" parent="Screen/Title"]
+[node name="Menu" type="Control" parent="Screen/Title"]
+unique_name_in_owner = true
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Continue" type="Button" parent="Screen/Title/Menu"]
 unique_name_in_owner = true
 text = "Continue"
 anchors_preset = 8
@@ -310,12 +325,12 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = 24.0
-offset_right = 150.0
-offset_bottom = 88.0
+offset_left = -190.0
+offset_top = 136.0
+offset_right = 190.0
+offset_bottom = 200.0
 
-[node name="NewGame" type="Button" parent="Screen/Title"]
+[node name="NewGame" type="Button" parent="Screen/Title/Menu"]
 unique_name_in_owner = true
 text = "New game"
 anchors_preset = 8
@@ -323,77 +338,26 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = 104.0
-offset_right = 150.0
-offset_bottom = 168.0
+offset_left = -190.0
+offset_top = 212.0
+offset_right = 190.0
+offset_bottom = 276.0
 
-[node name="Chapter2" type="Button" parent="Screen/Title"]
+[node name="Chapters" type="Button" parent="Screen/Title/Menu"]
 unique_name_in_owner = true
-text = "2: The Caravan Road"
+visible = false
+text = "Chapters"
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -466.0
-offset_top = 178.0
-offset_right = -158.0
-offset_bottom = 238.0
+offset_left = -190.0
+offset_top = 288.0
+offset_right = -5.0
+offset_bottom = 344.0
 
-[node name="Chapter3" type="Button" parent="Screen/Title"]
-unique_name_in_owner = true
-text = "3: The First Well"
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -154.0
-offset_top = 178.0
-offset_right = 154.0
-offset_bottom = 238.0
-
-[node name="Chapter4" type="Button" parent="Screen/Title"]
-unique_name_in_owner = true
-text = "4: The Buried City"
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 158.0
-offset_top = 178.0
-offset_right = 466.0
-offset_bottom = 238.0
-
-[node name="Chapter5" type="Button" parent="Screen/Title"]
-unique_name_in_owner = true
-text = "5: The Palace of Mirrors"
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = 244.0
-offset_right = -2.0
-offset_bottom = 304.0
-
-[node name="Chapter6" type="Button" parent="Screen/Title"]
-unique_name_in_owner = true
-text = "6: Before the Wind"
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 2.0
-offset_top = 244.0
-offset_right = 310.0
-offset_bottom = 304.0
-
-[node name="SoundTest" type="Button" parent="Screen/Title"]
+[node name="SoundTest" type="Button" parent="Screen/Title/Menu"]
 unique_name_in_owner = true
 text = "Test sound"
 anchors_preset = 8
@@ -401,10 +365,116 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = 314.0
-offset_right = 150.0
-offset_bottom = 370.0
+offset_left = 5.0
+offset_top = 288.0
+offset_right = 190.0
+offset_bottom = 344.0
+
+[node name="ChapterList" type="Control" parent="Screen/Title"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Chapter1" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+text = "1: The Camp"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -482.0
+offset_top = 136.0
+offset_right = -166.0
+offset_bottom = 200.0
+
+[node name="Chapter2" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+visible = false
+text = "2: The Caravan Road"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.0
+offset_top = 136.0
+offset_right = 158.0
+offset_bottom = 200.0
+
+[node name="Chapter3" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+visible = false
+text = "3: The First Well"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 166.0
+offset_top = 136.0
+offset_right = 482.0
+offset_bottom = 200.0
+
+[node name="Chapter4" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+visible = false
+text = "4: The Buried City"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -482.0
+offset_top = 212.0
+offset_right = -166.0
+offset_bottom = 276.0
+
+[node name="Chapter5" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+visible = false
+text = "5: The Palace of Mirrors"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.0
+offset_top = 212.0
+offset_right = 158.0
+offset_bottom = 276.0
+
+[node name="Chapter6" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+visible = false
+text = "6: Before the Wind"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 166.0
+offset_top = 212.0
+offset_right = 482.0
+offset_bottom = 276.0
+
+[node name="ChaptersBack" type="Button" parent="Screen/Title/ChapterList"]
+unique_name_in_owner = true
+text = "Back"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -92.0
+offset_top = 288.0
+offset_right = 92.0
+offset_bottom = 344.0
 
 [node name="Pause" type="Control" parent="Screen"]
 unique_name_in_owner = true

@@ -17,6 +17,8 @@ var readings: Dictionary = {}
 var truths: Array[String] = []
 ## The ways the story has ended for this player. A new game keeps them.
 var endings: Array[String] = []
+## The furthest chapter played to, which the title offers again. A new game keeps it.
+var reached: int = 1
 
 
 func _init(file_path: String = "user://save.json") -> void:
@@ -40,10 +42,11 @@ func clear() -> void:
 func begin_chapter(number: int) -> void:
 	chapter = number
 	checkpoint = 0
+	reached = maxi(reached, number)
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate()}
+	return {"version": VERSION, "chapter": chapter, "checkpoint": checkpoint, "readings": readings.duplicate(), "truths": truths.duplicate(), "endings": endings.duplicate(), "reached": reached}
 
 
 ## Reads a dictionary made by to_dict(). Anything malformed leaves a clean save.
@@ -52,6 +55,7 @@ func from_dict(data: Variant) -> void:
 	if data is not Dictionary or int(data.get("version", 0)) not in [VERSION, ONE_CHAPTER_VERSION]:
 		return
 	chapter = maxi(1, int(data.get("chapter", 1)))
+	reached = maxi(1, int(data.get("reached", 1)))
 	checkpoint = maxi(0, int(data.get("checkpoint", 0)))
 	var stored: Variant = data.get("readings", {})
 	if stored is Dictionary:

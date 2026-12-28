@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/title_stage.gd" id="e1"]
+[ext_resource type="Script" path="res://src/world/ground.gd" id="e2"]
+[ext_resource type="Script" path="res://src/world/prop.gd" id="e3"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e4"]
+
+[node name="TitleStage" type="Node2D"]
+script = ExtResource("e1")
+position = Vector2(700, 460)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+script = ExtResource("e2")
+surface = PackedVector2Array(-1500, -14, -700, -6, -420, 0, 1500, 0)
+z_index = -1
+
+[node name="Tent" type="Node2D" parent="."]
+script = ExtResource("e3")
+position = Vector2(-430, 0)
+kind = 0
+z_index = -2
+
+[node name="Fire" type="Node2D" parent="."]
+script = ExtResource("e3")
+position = Vector2(-190, 0)
+kind = 1
+z_index = -2
+
+[node name="Jar" type="Node2D" parent="."]
+script = ExtResource("e3")
+position = Vector2(-300, 0)
+kind = 2
+z_index = -2
+
+[node name="Hero" type="Node2D" parent="."]
+script = ExtResource("e4")
+position = Vector2(-60, 2)
+
+[node name="Eli" type="Node2D" parent="."]
+script = ExtResource("e4")
+position = Vector2(20, 2)
+kind = 1
+visible = false
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, -64)
+zoom = Vector2(1.4, 1.4)

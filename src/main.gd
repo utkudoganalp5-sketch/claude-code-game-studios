@@ -10,6 +10,7 @@ const ENDINGS: Dictionary[String, Array] = {
 	"stay": ["Every Evening", "He remembers nothing. So you tell him."],
 	"all": ["Before the Wind", "Somebody read every track."],
 }
+const NEW_GAME := "New game"
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
 	"If Eli saw you now, he wouldn't know you.", "Eli remembers a voice. He can't say whose.",
@@ -22,6 +23,7 @@ var chapter: Chapter
 @onready var _backdrop: Backdrop = $Backdrop
 @onready var _sounds: SoundBank = $Sounds
 @onready var _world: Node2D = $World
+@onready var _stage: TitleStage = $TitleStage
 @onready var _hud: Hud = %Hud
 @onready var _touch: TouchControls = %Touch
 @onready var _reader: TraceReader = %Reader
@@ -38,14 +40,12 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	save.load_file()
-	%Continue.visible = save.has_progress()
 	%Continue.pressed.connect(start.bind(false))
-	%NewGame.pressed.connect(start.bind(true))
-	%Chapter2.pressed.connect(start_chapter.bind(2))
-	%Chapter3.pressed.connect(start_chapter.bind(3))
-	%Chapter4.pressed.connect(start_chapter.bind(4))
-	%Chapter5.pressed.connect(start_chapter.bind(5))
-	%Chapter6.pressed.connect(start_chapter.bind(6))
+	%NewGame.pressed.connect(_new_game)
+	%Chapters.pressed.connect(_show_chapters.bind(true))
+	%ChaptersBack.pressed.connect(_show_chapters.bind(false))
+	for number: int in range(1, CHAPTERS.size() + 1):
+		(get_node("%%Chapter%d" % number) as Button).pressed.connect(start_chapter.bind(number))
 	%NextChapter.pressed.connect(_to_next)
 	%SoundTest.pressed.connect(_test_sound)
 	%Resume.pressed.connect(_set_paused.bind(false))
@@ -61,7 +61,21 @@ func _ready() -> void:
 	_show_title()
 
 
+## A first visit offers one way in, the beginning. Chapters come up once they were reached.
 func _show_title() -> void:
+	%Continue.visible = save.has_progress()
+	(%NewGame as Button).text = NEW_GAME if save.has_progress() else "Begin"
+	%Chapters.visible = save.reached > 1
+	if save.reached < 2: # alone in its row
+		(%SoundTest as Button).offset_left = -92.0
+		(%SoundTest as Button).offset_right = 92.0
+	for number: int in range(1, CHAPTERS.size() + 1):
+		(get_node("%%Chapter%d" % number) as Button).visible = number <= save.reached
+	_show_chapters(false)
+	var home := not save.endings.is_empty()
+	_stage.show_story(home)
+	if home:
+		(%Sub as Label).text = "The sand remembers you both."
 	_title.visible = true
 	_end.visible = false
 	_pause.visible = false
@@ -78,6 +92,20 @@ func _show_title() -> void:
 	_sounds.set_loop(&"music_calm", -12.0)
 
 
+func _show_chapters(on: bool) -> void:
+	%Menu.visible = not on
+	%ChapterList.visible = on
+
+
+## Starting over forgets every track read, so with progress it takes a second tap.
+func _new_game() -> void:
+	var button := %NewGame as Button
+	if save.has_progress() and button.text == NEW_GAME:
+		button.text = "Start over? Tap again"
+		return
+	start(true)
+
+
 ## Begins the chapter, from the start or from the last checkpoint.
 func start(fresh: bool) -> void:
 	if fresh:
@@ -85,6 +113,8 @@ func start(fresh: bool) -> void:
 		save.store()
 	_sounds.hush()
 	_title.visible = false
+	if is_instance_valid(_stage): # its ground and camera must not meet the chapter's
+		_stage.free()
 	_hud.fade(1.0, 0.0)
 	chapter = CHAPTERS[clampi(save.chapter, 1, CHAPTERS.size()) - 1].instantiate()
 	chapter.setup(save, _sounds, _backdrop)
@@ -137,7 +167,7 @@ func _test_sound() -> void:
 
 func _process(delta: float) -> void:
 	if chapter == null:
-		_hud.haze(0.12, 0.0, Color(1.0, 0.78, 0.5), delta)
+		_hud.haze(0.0, 0.0, Color(1.0, 0.78, 0.5), delta)
 		return
 	var gust := chapter.gust()
 	var mood := _backdrop.mood
@@ -154,7 +184,7 @@ func _process(delta: float) -> void:
 	_sounds.set_loop(&"music_danger", -8.0 if hunted and score.is_empty() else SoundBank.SILENT)
 	_sounds.set_loop(&"music_calm", (-24.0 if hunted else -11.0) if chapter.night < 0.5 and score.is_empty() else SoundBank.SILENT)
 	_sounds.set_loop(&"music_night", (-24.0 if hunted else -11.0) if chapter.night > 0.5 and score.is_empty() else SoundBank.SILENT)
-	_hud.haze(clampf(0.1 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night).lerp(Color(0.9, 0.8, 0.66), chapter.buried), delta)
+	_hud.haze(clampf(0.04 + 0.16 * mood + 0.55 * gust, 0.0, 0.8), chapter.camera.global_position.x * chapter.camera.zoom.x, Color(1.0, 0.78, 0.5).lerp(Color(0.6, 0.7, 0.95).lerp(Color(0.5, 0.8, 0.8), chapter.deep), chapter.night).lerp(Color(0.9, 0.8, 0.66), chapter.buried), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

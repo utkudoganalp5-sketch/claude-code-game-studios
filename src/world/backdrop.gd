@@ -17,6 +17,8 @@ const NIGHT: Array[Array] = [
 ## And at the bottom of the well, where the only moon is the well's own mouth.
 const DEEP: Array[Color] = [Color("3d7478"), Color("28545d"), Color("17363f"), Color("0d2028")]
 const REPEAT := 2400.0
+## How wide the painted pictures are.
+const PIXELS := 4096.0
 ## Under the sand, where the light has no colour left: calm and in the storm.
 const BURIED: Array[Array] = [
 	[Color("a89885"), Color("a0603f")], [Color("83766a"), Color("7a4430")],
@@ -82,7 +84,7 @@ func _ready() -> void:
 		var parallax := _layer(Vector2(layer[0], layer[0] * 0.35), -50 + int(layer[0] * 40.0))
 		var dune := Sprite2D.new()
 		dune.centered = false
-		dune.scale = Vector2.ONE * REPEAT / 2048.0
+		dune.scale = Vector2((REPEAT + 1.0) / PIXELS, REPEAT / PIXELS)
 		dune.position.y = layer[1] - PICTURE_ZERO
 		var paint := ShaderMaterial.new()
 		paint.shader = preload("res://assets/shaders/land.gdshader")
@@ -98,7 +100,7 @@ func _ready() -> void:
 	_near = Sprite2D.new()
 	_near.texture = preload("res://assets/art/land/near.png")
 	_near.centered = false
-	_near.scale = Vector2(REPEAT / 2048.0, 0.62)
+	_near.scale = Vector2((REPEAT + 2.0) / PIXELS, 0.31) # a hair wider, so no seam shows
 	_near.position.y = NEAR_END - 512.0 * 0.62
 	close.add_child(_near)
 	var below := Polygon2D.new() # a tall screen sees past the picture's end

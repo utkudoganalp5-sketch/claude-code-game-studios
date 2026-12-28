@@ -12,6 +12,8 @@ const TEAL := Color("2fb3b0")
 const RED := Color("e0483a")
 const SAND := Color("ffd58a")
 const SCARF_POINTS := 8
+## How much higher the hips are when standing still, on legs that are almost straight.
+const TALLER := 4.2
 const HUSKS: Array[Kind] = [Kind.SUSUZ, Kind.WEIGHER, Kind.ECHO]
 const ROBED: Array[Kind] = [Kind.MERCHANT, Kind.COLLECTOR]
 ## Sand and shadow have no lit side.
@@ -341,7 +343,7 @@ func _draw_person(ink: Color, accent: Color) -> void:
 	var run := clampf(stride, 0.0, 1.0)
 	var low := maxf(crouch, 1.0 if pose == Pose.KNEEL else 0.0)
 	var breath := sin(_clock * 2.1) * 0.9 * (1.0 - run)
-	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 + 18.0 * low - _bob())
+	var hip := Vector2(-3.0 * low + 1.5 * run, -47.0 + 18.0 * low - _bob() - TALLER * (1.0 - low) * (1.0 - airborne) * (1.0 - smoothstep(0.0, 0.3, stride)))
 	var tilt := lean + 0.17 * run + 0.35 * low
 	var up := Vector2(sin(tilt), -cos(tilt))
 	var chest := hip + up * (35.0 + breath)

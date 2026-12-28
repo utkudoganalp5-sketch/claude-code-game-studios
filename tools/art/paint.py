@@ -114,19 +114,20 @@ def props(raw):
 
 # ---------------------------------------------------------------- far land
 W, H, REPEAT = 2048, 512, 2400.0
+K = 2 # pixels to a unit, so the far land stays sharp on a tablet
 def ridge(seed, base, wave):
-    x = np.linspace(0, 2 * math.pi, W, endpoint=False)
+    x = np.linspace(0, 2 * math.pi, W * K, endpoint=False)
     crest = 1 - np.abs(np.sin(x * 1.5 + seed)) * 1.3
     return base - wave * (crest + 0.55 * np.sin(x * 2 + seed * 1.7) + 0.2 * np.sin(x * 7 + seed) + 0.05 * np.sin(x * 23 + seed * 3))
 
 def shapes(kind, line, count, size, seed):
     """Silhouettes standing on the ridge, drawn three times so they wrap."""
-    r = np.random.default_rng(seed); im = Image.new('L', (W * 2, H * 2), 0); d = ImageDraw.Draw(im)
+    r = np.random.default_rng(seed); im = Image.new('L', (W * 2 * K, H * 2 * K), 0); d = ImageDraw.Draw(im)
     for n in range(count):
-        x = (n + 0.2 + 0.6 * r.random()) * W / count; s = size * (0.6 + 0.8 * r.random()); y = float(line[int(x) % W]) + s * 0.16
+        x = (n + 0.2 + 0.6 * r.random()) * W / count; s = size * (0.6 + 0.8 * r.random()); y = float(line[int(x) % W * K]) + s * 0.16
         what = kind[int(r.integers(len(kind)))]
         for off in (-W, 0, W):
-            P = lambda *q: [((x + off + a * s) * 2, (y + b * s) * 2) for a, b in q]
+            P = lambda *q: [((x + off + a * s) * 2 * K, (y + b * s) * 2 * K) for a, b in q]
             if what == 'mesa': d.polygon(P((-1.5, .2), (-1.0, -.62), (-.78, -.9), (.5, -.94), (.74, -.6), (1.4, .2)), 255)
             if what == 'peak': d.polygon(P((-1.6, .2), (-.5, -.8), (-.1, -1.25), (.2, -.95), (.9, -.3), (1.7, .2)), 255)
             if what == 'column':
@@ -157,7 +158,7 @@ def shapes(kind, line, count, size, seed):
                     d.pieslice([*P((c - .25, -1.5))[0], *P((c + .25, -.7))[0]], 180, 360, 0); d.rectangle([*P((c - .25, -1.1))[0], *P((c + .25, .4))[0]], fill=0)
             if what == 'mirror':
                 d.ellipse([*P((-.3, -1.5))[0], *P((.3, -.3))[0]], fill=255); d.polygon(P((-.07, -.4), (.07, -.4), (.2, .2), (-.2, .2)), 255)
-    return np.asarray(im.resize((W, H), Image.LANCZOS), np.float32) / 255
+    return np.asarray(im.resize((W * K, H * K), Image.LANCZOS), np.float32) / 255
 
 SETS = {
  'desert': [('mesa peak'.split(), 5, 120), ('mesa column tower'.split(), 6, 62), ('column arch palm'.split(), 7, 80), ('tree palm'.split(), 6, 92)],
@@ -169,36 +170,36 @@ def land():
     for name, layers in SETS.items():
         for i, (kinds, count, size) in enumerate(layers):
             line = ridge(SHAPE[i][2], 235, SHAPE[i][1] * W / REPEAT * {'desert': 1, 'city': .55, 'palace': .22}[name])
-            y = np.arange(H, dtype=np.float32)[:, None]
-            dune = np.clip(y - line[None] + .5, 0, 1)
+            y = np.arange(H * K, dtype=np.float32)[:, None] / K
+            dune = np.clip((y - line[None]) * K + .5, 0, 1); h, w = H * K, W * K
             built = shapes(kinds, line, count, size * W / REPEAT * 1.15, 40 + i) * (1 - dune)
             if i < 3: # worn edges
-                gy, gx = np.mgrid[0:H, 0:W].astype(np.float32); built = nd.map_coordinates(built, [gy + (noise(H, W, 7, 2, True) - .5) * 4, gx + (noise(H, W, 7, 2, True) - .5) * 4], order=1, mode='wrap')
+                gy, gx = np.mgrid[0:h, 0:w].astype(np.float32); built = nd.map_coordinates(built, [gy + (noise(h, w, 9 * K, 3, True) - .5) * 2.6 * K, gx + (noise(h, w, 9 * K, 3, True) - .5) * 2.6 * K], order=1, mode='wrap')
             a = np.clip(dune + built, 0, 1)
             depth = np.clip((y - line[None]) / 270, 0, 1)
             # the edge between the lit and the dark side winds down the face of a dune
-            turn = nd.gaussian_filter1d(np.gradient(line), 7, mode='wrap'); gx = np.arange(W)[None].astype(np.float32)
+            turn = nd.gaussian_filter1d(np.gradient(line) * K, 7 * K, mode='wrap'); gx = np.arange(w)[None].astype(np.float32) / K
             wind = 230 * depth ** 0.75 * (0.6 + 0.4 * np.sin(gx * 2 * math.pi / W * 3 + i)) + 60 * np.sin(depth * 6)
-            slope = turn[((gx - wind).astype(int)) % W]
-            ripple = noise(H, W, (5, 90), 4, True)
+            slope = turn[((gx - wind) * K).astype(int) % w]
+            ripple = noise(h, w, (5 * K, 90 * K), 5, True)
             lit = 0.30 + np.clip(0.34 - slope * 0.75, 0, 1) * np.exp(-depth * 5) + (ripple - .5) * 0.28 * np.exp(-depth * 3)
             crest = np.exp(-np.clip(y - line[None], 0, 99) / 2.6) * dune * 0.55
-            soft = nd.gaussian_filter(built, 1.2, mode=('nearest', 'wrap'))
-            edge = np.clip(soft - np.roll(np.roll(soft, 2, 1), 2, 0), 0, 1) * 0.9
-            shade = np.where(dune > .5, lit + crest, 0.17 + edge + (noise(H, W, 12, 3, True) - .5) * .1)
+            soft = nd.gaussian_filter(built, 1.0 * K, mode=('nearest', 'wrap'))
+            edge = np.clip(soft - np.roll(np.roll(soft, 2 * K, 1), 2 * K, 0), 0, 1) * 0.9
+            shade = np.where(dune > .5, lit + crest, 0.17 + edge + (noise(h, w, 12 * K, 4, True) - .5) * .12)
             fog = np.where(dune > .5, np.clip(depth * 1.15, 0, 1) ** .8, np.clip((y - line[None] + 40) / 130, 0, .35))
-            save(OUT / f'land/{name}_{i}.png', np.dstack([shade, fog, np.zeros((H, W)), a]))
-    # near the eye, out of focus
+            save(OUT / f'land/{name}_{i}.png', np.dstack([shade, fog, np.zeros((h, w)), a]))
+    # near the eye, dark but sharp
     line = 300 + 26 * np.sin(np.linspace(0, 6 * math.pi, W)) + 14 * np.sin(np.linspace(0, 14 * math.pi, W) + 1)
-    r = np.random.default_rng(5); im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
-    d.polygon([(0, H)] + [(x, line[x]) for x in range(W)] + [(W, H)], 255)
+    r = np.random.default_rng(5); Z = 2 * K; im = Image.new('L', (W * Z, H * Z), 0); d = ImageDraw.Draw(im); big = lambda q: [(a * Z, b * Z) for a, b in q]
+    d.polygon(big([(0, H)] + [(x, line[x]) for x in range(W)] + [(W, H)]), 255)
     for n in range(8):
         x = n * W / 8 + r.random() * 150
         for k in range(14):
             lean = (k - 6.5) * 7 + r.random() * 12; tall = 60 + r.random() * 110; foot = line[int(x) % W] + 12
-            for off in (-W, 0, W): d.polygon([(x + off + k * 5 - 5, foot), (x + off + k * 5 + lean, foot - tall), (x + off + k * 5 + 5, foot)], 255)
-    a = nd.gaussian_filter(np.asarray(im, np.float32) / 255, 6.5, mode=('nearest', 'wrap'))
-    Image.fromarray((np.dstack([np.zeros((H, W, 3)), a]) * 255).astype(np.uint8)).save(OUT / 'land/near.png')
+            for off in (-W, 0, W): d.polygon(big([(x + off + k * 5 - 3, foot), (x + off + k * 5 + lean * .35 - 1.6, foot - tall * .55), (x + off + k * 5 + lean, foot - tall), (x + off + k * 5 + lean * .35 + 1.6, foot - tall * .55), (x + off + k * 5 + 3, foot)]), 255)
+    a = nd.gaussian_filter(np.asarray(im.resize((W * K, H * K), Image.LANCZOS), np.float32) / 255, 1.0, mode=('nearest', 'wrap'))
+    Image.fromarray((np.dstack([np.zeros((H * K, W * K, 3)), a]) * 255).astype(np.uint8)).save(OUT / 'land/near.png')
     # the ground's face: loose sand over packed layers with stones in them, fading into the dark.
     h, w = 384, 1024; y = np.linspace(0, 1, h)[:, None]
     bend = (noise(h, w, (110, 170), 2, True) - .5) * .55
