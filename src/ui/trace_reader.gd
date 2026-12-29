@@ -298,7 +298,7 @@ func _choice_again() -> void:
 	if not trace.order.is_empty():
 		_choice = -1
 		_unpick()
-		_say_title("Look at what lies on top. " + ORDER_TITLE, PLAIN)
+		_say_title("What lies on top came last. Tap them again.", PLAIN)
 		return
 	_set_options(true)
 	var button := _options.get_child(_choice) as Button
