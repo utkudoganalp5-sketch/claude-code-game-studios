@@ -41,6 +41,7 @@ var _page_hidden: JavaScriptObject # kept, or the page could not call it
 @onready var _touch: TouchControls = %Touch
 @onready var _reader: TraceReader = %Reader
 @onready var _name_sand: NameSand = %NameSand
+@onready var _farewell: Farewell = %Farewell
 @onready var _title: Control = %Title
 @onready var _pause: Control = %Pause
 @onready var _end: Control = %End
@@ -70,7 +71,11 @@ func _ready() -> void:
 	%Again.pressed.connect(_to_title)
 	%Sound.pressed.connect(_toggle_sound)
 	_pause_button.pressed.connect(_set_paused.bind(true))
-	_skip.pressed.connect(func() -> void: chapter.cutscenes.skip())
+	_skip.pressed.connect(func() -> void:
+		if _farewell.playing:
+			_farewell.skip()
+		else:
+			chapter.cutscenes.skip())
 	_reader.answered.connect(func(trace: TraceData, choice: int) -> void: chapter.answer(trace, choice))
 	_reader.believed.connect(func(trace: TraceData, choice: int) -> void: chapter.believe(trace, choice))
 	_reader.closed.connect(_show_play_ui.bind(true))
@@ -199,7 +204,8 @@ func start_chapter(number: int) -> void:
 
 func _to_next() -> void:
 	_end.visible = false
-	_clear_chapter()
+	if chapter:
+		_clear_chapter()
 	start(false)
 
 
@@ -341,13 +347,23 @@ func _on_finished(right: int, total: int) -> void:
 	save.store()
 
 
-## The last card. The save stays before the choice, so another ending is a short walk away.
+## The farewell, then the last card. The save stays before the choice, so another ending is a short walk away.
 func _on_ended(ending: String) -> void:
 	_touch.visible = false
 	_skip.visible = false
 	_pause_button.visible = false
 	save.see_ending(ending)
 	save.store()
+	if chapter:
+		_clear_chapter()
+	_hud.fade(0.0, 0.0)
+	_hud.goal("")
+	_hud.bars(false)
+	_hud.say("", 0.0)
+	_skip.visible = true
+	await _farewell.run(ending, _world, _backdrop, _sounds)
+	_skip.visible = false
+	_hud.fade(1.0, 0.0)
 	(%EndRow as MemoryRow).visible = false
 	(%EndName as Label).text = "The End: %s" % ENDINGS[ending][0]
 	(%Memory as Label).text = "%s\n%s" % [ENDINGS[ending][1], UnreadTracks.parting(save, ENDINGS.keys())]

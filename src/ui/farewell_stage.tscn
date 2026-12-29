@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/farewell_stage.gd" id="e1"]
+[ext_resource type="Script" path="res://src/world/ground.gd" id="e2"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e4"]
+
+[node name="FarewellStage" type="Node2D"]
+script = ExtResource("e1")
+position = Vector2(700, 460)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+script = ExtResource("e2")
+surface = PackedVector2Array(-1800, 0, 4200, 0)
+z_index = -1
+
+[node name="Trail" type="Node2D" parent="."]
+
+[node name="Merchant" type="Node2D" parent="."]
+script = ExtResource("e4")
+position = Vector2(260, 2)
+kind = 4
+visible = false
+
+[node name="Eli" type="Node2D" parent="."]
+script = ExtResource("e4")
+position = Vector2(-170, 2)
+kind = 1
+
+[node name="Hero" type="Node2D" parent="."]
+script = ExtResource("e4")
+position = Vector2(-250, 2)
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, -120)
+zoom = Vector2(1.15, 1.15)

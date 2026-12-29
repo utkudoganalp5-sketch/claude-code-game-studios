@@ -50,7 +50,12 @@ func _play() -> void:
 	await _frames(300)
 	await _shot("01-opening")
 	while not main._end.visible and frames < LIMIT:
+		if main.chapter == null: # the farewell is playing
+			await _frames(1)
+			continue
 		await _step()
+		if main.chapter == null:
+			continue
 		var x := main.chapter.player.global_position.x
 		if x > _best_x + 5.0:
 			_best_x = x
@@ -144,6 +149,8 @@ func _common_step() -> bool:
 	if chapter.cutscenes.playing:
 		_go(0.0)
 		await _frames(1)
+		if main.chapter == null:
+			return true
 		if main._name_sand.visible:
 			await _shot("06-name-%s" % main._name_sand._mode)
 		if chapter.camera.global_position.x > 7000.0 and chapter.camera.global_position.x < 7060.0:

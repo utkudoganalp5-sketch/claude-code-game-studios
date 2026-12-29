@@ -112,6 +112,11 @@ her gün yeniden yazılır, ya da bedel olarak verilir. Yazmayan için okunamaya
 | Every Evening | Eli'nin yanına dön | Birlikte yaşarsınız; her akşam hikâyeyi anlatırsın. | Eli hiçbir şey hatırlamaz. |
 | Before the Wind | En az 20 gerçeği bul, bütün izleri, sonra **tüccarın izini** oku | Tüccar hatırlar, gölgeler ve Eli geri döner. | Rüzgâr bir ad ister: oyuncu adını **kendi parmağıyla siler**, kayıttan da silinir. Eli yeni bir ad verir; oyuncu onu yazar, bu kez silinmez ve ana ekranda durur. |
 
+**Teşekkür:** her sondan sonra, son kartından önce gelir (yaklaşık 50 saniye, atlanabilir). Kardeşler akşamdan geceye
+yürür, rüzgâr emeği geçenlerin adlarını savurur. Görünmez bir parmak kuma "Thank you" ve stüdyonun adını yazar.
+Rüzgâr teşekkürü siler, adı silemez. Boşalan yere kardeşlerin gölgeleri düşer: gölgesini veren orada yoktur.
+Stüdyo adı `assets/data/farewell.json` içindedir, `tools/credits/sand_writing.py` ile değişir.
+
 Son kartından seçime geri dönülebilir; görülen sonlar kayıtta kalır. Sonlar menüden seçilmez ve sayılmaz.
 Üçüncü sonun yolu yalnızca sezdirilir: son kartındaki cümle (eksik izler var / son iz okunmadı) ve hikâyeyi bir
 kez bitirene bölüm listesinde her çözülmemiş iz için bir ayak izi. Ana ekran son yaşanan sonu gösterir: "One

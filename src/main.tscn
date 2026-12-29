@@ -15,6 +15,11 @@
 [ext_resource type="PackedScene" path="res://src/ui/title_stage.tscn" id="e15"]
 [ext_resource type="Script" path="res://src/ui/memory_row.gd" id="e16"]
 [ext_resource type="PackedScene" path="res://src/ui/name_sand.tscn" id="e17"]
+[ext_resource type="Script" path="res://src/ui/farewell.gd" id="e18"]
+[ext_resource type="Shader" path="res://assets/shaders/blown_words.gdshader" id="e19"]
+[ext_resource type="Shader" path="res://assets/shaders/low_light.gdshader" id="e21"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e22"]
+[ext_resource type="Shader" path="res://assets/shaders/sand_cover.gdshader" id="e20"]
 
 [sub_resource type="StyleBoxFlat" id="s1"]
 bg_color = Color(0.09, 0.07, 0.15, 0.5)
@@ -75,6 +80,15 @@ shader_parameter/noise = ExtResource("e13")
 
 [sub_resource type="ShaderMaterial" id="s8"]
 shader = ExtResource("e9")
+
+[sub_resource type="ShaderMaterial" id="fw1"]
+shader = ExtResource("e19")
+
+[sub_resource type="ShaderMaterial" id="fw3"]
+shader = ExtResource("e21")
+
+[sub_resource type="ShaderMaterial" id="fw2"]
+shader = ExtResource("e20")
 
 [node name="Main" type="Node"]
 script = ExtResource("e2")
@@ -254,6 +268,119 @@ offset_left = -92.0
 offset_top = 20.0
 offset_right = -24.0
 offset_bottom = 78.0
+
+[node name="Farewell" type="Control" parent="Screen"]
+unique_name_in_owner = true
+theme = SubResource("s4")
+script = ExtResource("e18")
+visible = false
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FarewellWords" type="Label" parent="Screen/Farewell"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+material = SubResource("fw1")
+theme_override_fonts/font = ExtResource("e14")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.94, 0.84, 1)
+anchor_left = 0.5
+anchor_top = 0.3
+anchor_right = 0.5
+anchor_bottom = 0.3
+offset_left = -560.0
+offset_top = -70.0
+offset_right = 560.0
+offset_bottom = 30.0
+
+[node name="FarewellWhom" type="Label" parent="Screen/Farewell"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+material = SubResource("fw1")
+theme_override_fonts/font = ExtResource("e14")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.82, 0.48, 1)
+anchor_left = 0.5
+anchor_top = 0.3
+anchor_right = 0.5
+anchor_bottom = 0.3
+offset_left = -560.0
+offset_top = 34.0
+offset_right = 560.0
+offset_bottom = 84.0
+
+[node name="FarewellSand" type="ColorRect" parent="Screen/Farewell"]
+unique_name_in_owner = true
+mouse_filter = 2
+material = SubResource("fw2")
+modulate = Color(1, 0.86, 0.8, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FarewellShadows" type="CanvasGroup" parent="Screen/Farewell/FarewellSand"]
+unique_name_in_owner = true
+modulate = Color(0.1, 0.02, 0.12, 0)
+
+[node name="Hero" type="Node2D" parent="Screen/Farewell/FarewellSand/FarewellShadows"]
+script = ExtResource("e22")
+
+[node name="Eli" type="Node2D" parent="Screen/Farewell/FarewellSand/FarewellShadows"]
+script = ExtResource("e22")
+kind = 1
+
+[node name="FarewellInk" type="Control" parent="Screen/Farewell/FarewellSand"]
+unique_name_in_owner = true
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FarewellLight" type="ColorRect" parent="Screen/Farewell/FarewellSand"]
+mouse_filter = 2
+material = SubResource("fw3")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FarewellBy" type="Label" parent="Screen/Farewell/FarewellSand"]
+unique_name_in_owner = true
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("e14")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_shadow_color = Color(1, 0.88, 0.64, 0)
+theme_override_colors/font_color = Color(0.36, 0.18, 0.17, 1)
+anchor_left = 0.5
+anchor_top = 0.56
+anchor_right = 0.5
+anchor_bottom = 0.56
+offset_left = -560.0
+offset_top = -24.0
+offset_right = 560.0
+offset_bottom = 24.0
+
+[node name="FarewellBlack" type="ColorRect" parent="Screen/Farewell"]
+unique_name_in_owner = true
+mouse_filter = 2
+color = Color(0.03, 0.02, 0.05, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Skip" type="Button" parent="Screen"]
 unique_name_in_owner = true

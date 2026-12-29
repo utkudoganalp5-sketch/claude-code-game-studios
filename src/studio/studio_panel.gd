@@ -16,6 +16,8 @@ const PLACES: Array[Array] = [
 const ENDINGS: Dictionary[String, String] = {
 	"give": "Son 1: Gölgeni ver", "stay": "Son 2: Eli'yle kal", "all": "Son 3: Tüccarın izi",
 }
+## Not an ending: only what comes after one.
+const FAREWELL := "farewell"
 const SAVE := "user://studio.json"
 const LAST_CHAPTER := 6
 
@@ -58,6 +60,7 @@ func _ready() -> void:
 		_button(_chapters, "Bölüm %d" % number).pressed.connect(_choose.bind(number))
 	for ending: String in ENDINGS:
 		_button(_endings, ENDINGS[ending]).pressed.connect(jump.bind(LAST_CHAPTER, PLACES[-1].size() - 1, ending))
+	_button(_endings, "Teşekkür ekranı").pressed.connect(jump.bind(LAST_CHAPTER, PLACES[-1].size() - 1, FAREWELL))
 	_say_switches()
 	if not _wanted.is_empty():
 		_arrive.call_deferred()
@@ -99,7 +102,9 @@ func _arrive() -> void:
 	_wanted = {}
 	prepare(_main.save, to["chapter"], to["place"], well_read or to["ending"] == "all")
 	_main.start(false)
-	if to["ending"] != "":
+	if to["ending"] == FAREWELL:
+		_main.chapter.ended.emit("all")
+	elif to["ending"] != "":
 		_play_ending(to["ending"])
 
 
