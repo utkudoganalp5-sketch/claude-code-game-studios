@@ -171,15 +171,16 @@ func _plate() -> void:
 
 
 func _trail() -> void:
-	for y: float in [118.0, 300.0]: # two wheels, one behind the other's rut
+	_steps(Vector2(735, 96), Vector2(575, 176), 3, 13.0, 0.95, 0.6)
+	for side: float in [-1.0, 1.0]: # his knees
+		_press(_oval(Vector2(494, 214 + side * 19), Vector2(36, 17), -0.05), 0.75)
+	for side: float in [-1.0, 1.0]: # big feet, stepping on the marks of his knees
+		_press(_oval(Vector2(428, 214 + side * 32), Vector2(46, 19), 0.1 * side), 0.95)
+	for x: float in [404.0, 196.0]: # and the wheels, over everything
 		var rut := PackedVector2Array()
-		for i: int in 40:
-			rut.append(Vector2(i * 20.0 - 10.0, y - i * 0.5 + sin(i * 0.4) * 3.0))
-		_groove(rut, 15.0, 0.8)
-	_steps(Vector2(60, 268), Vector2(330, 236), 4, 13.0, 0.95, 0.6)
-	for side: float in [-1.0, 1.0]: # knees, then big feet that came for him, and nothing after
-		_press(_oval(Vector2(395, 230 + side * 19), Vector2(34, 17), 0.05), 0.9)
-		_press(_oval(Vector2(486, 206 + side * 27), Vector2(46, 18), 0.4 * side + 2.9), 0.85)
+		for i: int in 24:
+			rut.append(Vector2(x + sin(i * 0.35) * 5.0 - i * 0.6, i * 18.0 - 6.0))
+		_groove(rut, 17.0, 0.95)
 
 
 func _ledge() -> void:
@@ -299,10 +300,10 @@ func _climb() -> void:
 	draw_rect(Rect2(640, 0, 120, 400), Color("4a3b48"))
 	for row: int in 9:
 		draw_line(Vector2(640, row * 46.0), Vector2(760, row * 46.0), Color("2f2433"), 4.0)
-	for side: float in [-1.0, 1.0]: # one pair of feet, pressed twice as deep as a boy weighs
-		_foot(Vector2(590, 200 + side * 24), 0.0, side, 0.95, 1.0)
-	_steps(Vector2(80, 215), Vector2(520, 200), 5, 17.0, 0.95, 1.0)
-	_press(_oval(Vector2(80, 330), Vector2(44, 26), 0.2), 0.55) # where the small one had lain
+	_press(_oval(Vector2(306, 268), Vector2(74, 38), 0.2), 0.5) # where the small one had lain
+	_press(_oval(Vector2(228, 246), Vector2(19, 17)), 0.45)
+	_steps(Vector2(606, 92), Vector2(352, 236), 5, 15.0, 0.95, 0.35) # down, and light
+	_steps(Vector2(396, 232), Vector2(600, 232), 4, 17.0, 0.95, 1.0) # back, pressed twice as deep
 	for i: int in 3:
 		_hand(Vector2(672, 95 + i * 100), 1.0 if i % 2 else -1.0)
 
@@ -431,15 +432,16 @@ func _between() -> void:
 
 
 func _swept() -> void:
-	for row: int in 4: # strokes of a broom, one beside the other
-		var at := Vector2(60 + row * 138, 60)
-		for i: int in 11:
+	_steps(Vector2(60, 205), Vector2(700, 205), 9, 19.0, 0.95, 0.6)
+	for row: int in 3: # strokes of a broom over his steps, one beside the other
+		var at := Vector2(212 + row * 128, 60)
+		for i: int in 14:
 			var bristle := PackedVector2Array()
 			for k: int in 9:
 				var down := k / 8.0
-				bristle.append(at + Vector2(i * 11.0 + sin(down * PI) * 34.0, down * 285.0 + (i % 3) * 5.0))
-			_groove(bristle, 3.2, 0.42 - 0.02 * (i % 4))
-	_foot(Vector2(664, 205), 0.0, 1.0, 1.0, 1.0)
+				bristle.append(at + Vector2(i * 9.0 + sin(down * PI) * 34.0, down * 285.0 + (i % 3) * 5.0))
+			_groove(bristle, 4.6, 0.42 - 0.02 * (i % 4))
+	_foot(Vector2(560, 205), -0.15, 1.0, 1.1, 1.0) # on top of them: one more
 
 
 ## Big feet on the windy side, small ones in their lee; the wind has rippled the sand up to them.
@@ -463,12 +465,14 @@ func _cloak() -> void:
 	_press(_oval(Vector2(372, 205), Vector2(46, 40)), 1.0)
 	for i: int in 7:
 		_press(_oval(Vector2(372, 205) + Vector2.from_angle(i * TAU / 7.0) * Vector2(66, 58), Vector2(13, 10), i), 0.5)
-	_press(_oval(Vector2(180, 205), Vector2(66, 104), 0.12), 0.55)
-	for i: int in 5: # the folds of the cloak round it
-		_groove([Vector2(104 - i * 3, 130 + i * 36), Vector2(130, 138 + i * 34), Vector2(116, 150 + i * 34)], 4.0, 0.45)
+	# The cloak, spread out over the edge of the ashes, and somebody small in its folds.
+	_press(PackedVector2Array([Vector2(70, 92), Vector2(292, 74), Vector2(322, 178), Vector2(314, 330), Vector2(92, 346), Vector2(58, 220)]), 0.3)
+	_press(_oval(Vector2(180, 205), Vector2(58, 92), 0.12), 0.6)
+	for i: int in 7: # its fringe
+		_groove([Vector2(312, 176 + i * 23), Vector2(332, 180 + i * 23)], 4.0, 0.5)
+	_steps(Vector2(300, 306), Vector2(520, 262), 4, 15.0, 1.05, 0.95) # off its hem, to the cold side
 	_press(_oval(Vector2(622, 205), Vector2(42, 56)), 0.8)
 	for side: float in [-1.0, 1.0]:
-		_foot(Vector2(536, 205 + side * 30), PI, side, 1.1, 0.9)
 		for i: int in 4: # heels that would not keep still
 			_groove([Vector2(560 + i * 5, 205 + side * (24 + i * 4)), Vector2(578 + i * 5, 205 + side * (22 + i * 4))], 3.0, 0.4)
 
@@ -501,15 +505,11 @@ func _limp(from: Vector2, to: Vector2, count: int, depth: float) -> void:
 
 ## Up with a weight on his back, and down again without a shadow: hers run after his.
 func _roof() -> void:
-	_limp(Vector2(60, 215), Vector2(310, 215), 4, 1.0)
-	for side: float in [-1.0, 1.0]:
-		_press(_oval(Vector2(392, 175 + side * 24), Vector2(34, 17), 0.05), 0.9)
-	_press(_oval(Vector2(440, 268), Vector2(62, 24), 0.08), 0.6) # she lay here
-	_press(_oval(Vector2(388, 262), Vector2(15, 14)), 0.55)
-	_limp(Vector2(510, 160), Vector2(735, 130), 4, 0.24)
-	_steps(Vector2(520, 285), Vector2(690, 215), 5, 9.0, 0.55, 0.75)
-	_foot(Vector2(712, 206), -0.35, -1.0, 0.55, 0.9)
-	_foot(Vector2(714, 226), -0.35, 1.0, 0.55, 0.9)
+	_limp(Vector2(705, 102), Vector2(462, 196), 4, 1.0)
+	_press(_oval(Vector2(410, 226), Vector2(74, 34), -0.12), 0.55) # she lay here, over his last step
+	_press(_oval(Vector2(482, 212), Vector2(17, 15)), 0.5)
+	_limp(Vector2(352, 176), Vector2(60, 132), 4, 0.24)
+	_steps(Vector2(372, 240), Vector2(110, 318), 6, 9.0, 0.55, 0.85)
 
 
 ## The merchant's own: light as nothing, always turning to look behind, and one empty jar.

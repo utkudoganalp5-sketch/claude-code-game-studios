@@ -9,6 +9,8 @@ signal believed(trace: TraceData, choice: int)
 ## What the player goes on with.
 signal answered(trace: TraceData, choice: int)
 signal closed
+## A mark was numbered, or gave its number back.
+signal picked
 signal sweeping(active: bool)
 ## Enough lies bare: the wind takes the rest of the sand.
 signal blown
@@ -28,6 +30,10 @@ const WRONG := Color("ff9d85")
 const PLAIN := Color("fff0d6")
 ## Seconds between two notes.
 const NOTE_PAUSE := 0.75
+## How far from a mark a finger may land and still mean it.
+const TAP := 85.0
+const ORDER_TITLE := "What happened first? Tap the marks in order."
+const ORDER_DONE := "This is how it went"
 ## How the patch makes room for the outcome, on a wide screen and on a tall one.
 const SMALL := 0.84
 const TALL := 880.0
@@ -45,6 +51,8 @@ var _blown: float = -1.0
 var _dirty: bool = false
 var _choice: int = -1
 var _ids: Array = []
+## The marks tapped so far, as places in the trace's order.
+var _picked: Array[int] = []
 var _save: SaveStore
 
 @onready var _patch: ColorRect = %Patch
@@ -97,9 +105,12 @@ func open(data: TraceData, save: SaveStore, ids: Array) -> void:
 	_known = false
 	_blown = -1.0
 	_clues.rings = PackedVector2Array()
+	_unpick()
 	_say_title("Sweep the sand with your finger", PLAIN)
 	for i: int in _options.get_child_count():
-		(_options.get_child(i) as Button).text = data.options[i]
+		var button := _options.get_child(i) as Button
+		button.visible = data.order.is_empty() or i == 0
+		button.text = data.options[i] if data.order.is_empty() else ORDER_DONE
 	_options.modulate.a = 0.0
 	_set_options(false)
 	visible = true
@@ -115,7 +126,7 @@ func sweep(from: Vector2, to: Vector2) -> void:
 	if _known:
 		return
 	for mark: Vector2 in trace.marks:
-		if mask.is_bare(mark):
+		if mask.is_bare(mark) and _counts(mark):
 			_clues.find(mark)
 	if mask.bare_share(trace.marks) >= (SLOW_NEEDED if trace.slow else NEEDED):
 		_known = true
@@ -124,9 +135,48 @@ func sweep(from: Vector2, to: Vector2) -> void:
 		blown.emit()
 		var grains := SandBurst.make(_patch, PATCH * 0.5, PATCH * 0.5, 110)
 		grains.finished.connect(grains.queue_free)
-		_say_title("What happened here?", PLAIN)
-		_set_options(true)
+		_say_title(_question(), PLAIN)
+		_set_options(trace.order.is_empty())
 		create_tween().tween_property(_options, "modulate:a", 1.0, 0.35)
+
+
+## Whether a mark is worth a ring: among tracks to put in order, only those that have a place.
+func _counts(mark: Vector2) -> bool:
+	return trace.order.is_empty() or trace.order.has(mark)
+
+
+func _question() -> String:
+	return "What happened here?" if trace.order.is_empty() else ORDER_TITLE
+
+
+## Numbers the mark under the finger. A numbered one gives its number back, and so do all after it.
+func pick(at: Vector2) -> void:
+	var best := -1
+	for i: int in trace.order.size():
+		if at.distance_to(trace.order[i]) < (TAP if best < 0 else at.distance_to(trace.order[best])):
+			best = i
+	if best < 0:
+		return
+	if best in _picked:
+		_picked.resize(_picked.find(best))
+	else:
+		_picked.append(best)
+	_show_picked()
+
+
+func _unpick() -> void:
+	_picked.clear()
+	_show_picked()
+
+
+func _show_picked() -> void:
+	var numbered := PackedVector2Array()
+	for i: int in _picked:
+		numbered.append(trace.order[i])
+	_clues.numbered = numbered
+	if not trace.order.is_empty():
+		_set_options(_picked.size() == trace.order.size())
+		picked.emit()
 
 
 func is_known() -> bool:
@@ -146,7 +196,7 @@ func _process(delta: float) -> void:
 		mask.blow(_blow_from, before, _blown)
 		_dirty = true
 		for mark: Vector2 in trace.marks:
-			if mask.is_bare(mark):
+			if mask.is_bare(mark) and _counts(mark):
 				_clues.find(mark)
 		if _blown > PATCH.x + SandMask.RAGGED * 2.0:
 			_blown = -1.0
@@ -174,6 +224,9 @@ func _input(event: InputEvent) -> void:
 
 func _press(index: int, at: Vector2, down: bool) -> void:
 	if down and _choice < 0 and _finger < 0 and _patch.get_global_rect().grow(24.0).has_point(at):
+		if _known and not trace.order.is_empty():
+			pick(at - _patch.global_position)
+			return
 		_finger = index
 		_last = at - _patch.global_position
 		sweep(_last, _last)
@@ -195,11 +248,17 @@ func _say_title(text: String, tint: Color) -> void:
 
 
 func _answer(choice: int) -> void:
+	if not trace.order.is_empty():
+		if _picked.size() < trace.order.size():
+			return
+		choice = trace.judge(_picked)
 	_choice = choice
 	var right := choice == trace.correct
 	believed.emit(trace, choice)
 	_blown = -1.0
 	_clues.rings = PackedVector2Array()
+	if right: # the notes say it now
+		_clues.numbered = PackedVector2Array()
 	_finger = -1
 	sweeping.emit(false)
 	mask.sweep(Vector2(0, PATCH.y * 0.5), Vector2(PATCH.x, PATCH.y * 0.5), PATCH.y)
@@ -231,12 +290,21 @@ func _answer(choice: int) -> void:
 func _look_again() -> void:
 	_outcome.visible = false
 	_options.visible = true
+	_choice_again()
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_stage, "scale", Vector2.ONE, 0.3)
+
+
+func _choice_again() -> void:
+	if not trace.order.is_empty():
+		_choice = -1
+		_unpick()
+		_say_title("Look at what lies on top. " + ORDER_TITLE, PLAIN)
+		return
 	_set_options(true)
 	var button := _options.get_child(_choice) as Button
 	button.disabled = true
 	button.modulate.a = 0.35
-	_say_title("Look at the marks again. What happened here?", PLAIN)
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(_stage, "scale", Vector2.ONE, 0.3)
+	_say_title("Look at the marks again. " + _question(), PLAIN)
 
 
 func _go_on() -> void:

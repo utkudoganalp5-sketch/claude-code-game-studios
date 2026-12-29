@@ -38,13 +38,12 @@
 		{
 			"id": "roof",
 			"title": "Up on the highest roof",
-			"correct": 1,
-			"options": ["Two people climbed up here", "He carried someone small up here", "Someone fell from here"],
-			"marks": [[130, 205], [330, 215], [470, 205], [650, 205]],
-			"clues": [[150, 130, "One pair of feet, very deep. The left one drags"], [380, 300, "Someone small lay here"], [640, 110, "Two pairs go down, not together"]],
+			"order": [[640, 122], [410, 226], [170, 300]],
+			"marks": [[640, 122], [410, 226], [170, 300], [200, 165]],
+			"clues": [[640, 122, "One pair of feet, very deep. The left one drags"], [410, 226, "Then someone small was laid down here"], [170, 300, "Two pairs go down, not together"]],
 			"truth": "Long ago, a father carried his little girl up here, away from the wind that was killing her. Then he gave it his shadow, so it would let her live.",
 			"gain": "Remember the left foot that drags. You'll see it again.",
-			"no": ["Only one pair of feet came up. And they carried a lot of weight.", "", "Nobody fell. Two pairs of feet walked away."]
+			"no": ["", "The hollow lies over the deep steps. He came first, with a heavy load.", "The small feet start on top of the hollow. She lay here before she walked."]
 		},
 		{
 			"id": "shutter",
@@ -278,13 +277,14 @@
 		"lie": "",
 		"held": "Someone has to hold this shutter open. The tracks will tell you who did.",
 		"run": "The storm is right behind you. Run, and don't stop.",
+		"digger": "One of them is under the sand. Walk softly, or lure it into the light.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
 		{"x": 1960, "hint": "gust"},
 		{"x": 3950, "hint": ""},
 		{"x": 4240, "hint": "sleepers"},
-		{"x": 5400, "hint": "fight"},
+		{"x": 5130, "hint": "digger"},
 		{"x": 5700, "hint": "shutter"},
 		{"x": 6370, "hint": ""},
 		{"x": 7200, "hint": "timed"},

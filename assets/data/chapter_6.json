@@ -16,13 +16,12 @@
 		{
 			"id": "cloak",
 			"title": "Where a fire burned",
-			"correct": 2,
-			"options": ["A traveler slept here alone", "They fought over the fire", "One of them gave his cloak away"],
-			"marks": [[200, 210], [360, 130], [380, 290], [600, 210]],
-			"clues": [[360, 205, "A fire, long cold"], [180, 260, "Someone small slept here, wrapped up warm"], [590, 150, "Someone sat here all night, shivering"]],
+			"order": [[372, 205], [180, 205], [610, 205]],
+			"marks": [[372, 205], [180, 205], [610, 205]],
+			"clues": [[372, 205, "First there was a fire. It burned out"], [180, 205, "Then someone small, wrapped up warm"], [610, 205, "And someone who sat here shivering till morning"]],
 			"truth": "There was one cloak, and two brothers. Eli wrapped you in it and sat by the fire until morning, freezing. In the morning he said he'd slept well.",
 			"gain": "Eli nearly remembered. Stay close to him.",
-			"no": ["There are two places in the sand.", "Nobody's feet ever turned on the other.", ""]
+			"no": ["", "The cloak lies over the ashes of the fire. The fire was here first.", "The restless feet have trodden on the cloak's edge. He'd already given it away."]
 		},
 		{
 			"id": "all", "slow": true,
@@ -420,6 +419,7 @@
 		"fight": "It can't be hurt in the dark.",
 		"lie": "",
 		"unread": "The sand here is blank. There are still tracks of his you haven't read.",
+		"digger": "Something digs under here. Let it come up beside Eli's lamp, then strike.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [

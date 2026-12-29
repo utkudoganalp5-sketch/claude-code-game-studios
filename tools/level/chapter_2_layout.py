@@ -75,10 +75,10 @@ for i, x, y in (('trail',960,460),('ledge',2300,460),('scales',6320,460),('decoy
 def marks(group, spots):
     t.n(group, 'Node2D')
     for n, x, y in spots: t.n(n, 'Marker2D', group, position=v(x, y))
-marks('Spawns', [('Seal',8210,456),('PairA',11870,456),('PairB',12250,456),('Boss',13700,552)])
+marks('Spawns', [('Seal',8210,456),('Digger',12080,456),('Boss',13700,552)])
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',300,458),('Ledge',2080,456),('Across',3220,456),('Market',5230,456),('Mirrors',7220,456),('Gate',8800,456),('Crust',10560,456),('Shore',11400,456),('Brink',12660,366),('Ridge',14420,366)])
-marks('Hints', [('Trail',760,460),('Mirror',2370,460),('Chain',7260,460),('Lock',8440,460),('Slab',10760,460)])
+marks('Hints', [('Trail',760,460),('Mirror',2370,460),('Chain',7260,460),('Lock',8440,460),('Slab',10760,460),('Digger',11480,460)])
 for n, x, y in (('Exit',15130,370),('ArenaLine',13150,560),('CollectorLine',3420,460),('MarketLine',5420,460),('DecoyGoal',9450,460),('DecoyDark',9290,460)):
     t.n(n, 'Marker2D', position=v(x, y))
 t.n('Caravan', 'Node2D', script=C+'caravan.gd', position=v(15500, 336), sand='Color(0.32, 0.4, 0.62, 1)')

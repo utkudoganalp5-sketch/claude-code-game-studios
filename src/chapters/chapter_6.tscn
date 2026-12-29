@@ -409,8 +409,8 @@ trace_id = "his"
 [node name="SleepA" type="Marker2D" parent="Spawns"]
 position = Vector2(4180, 456)
 
-[node name="SleepB" type="Marker2D" parent="Spawns"]
-position = Vector2(4620, 456)
+[node name="Digger" type="Marker2D" parent="Spawns"]
+position = Vector2(4640, 456)
 
 [node name="Boss" type="Marker2D" parent="Spawns"]
 position = Vector2(8820, 456)
@@ -442,6 +442,9 @@ position = Vector2(9900, 456)
 
 [node name="Lamp" type="Marker2D" parent="Hints"]
 position = Vector2(640, 460)
+
+[node name="Digger" type="Marker2D" parent="Hints"]
+position = Vector2(4300, 460)
 
 [node name="Exit" type="Marker2D" parent="."]
 position = Vector2(30000, 460)

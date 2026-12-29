@@ -78,6 +78,7 @@ func _ready() -> void:
 			chapter.cutscenes.skip())
 	_reader.answered.connect(func(trace: TraceData, choice: int) -> void: chapter.answer(trace, choice))
 	_reader.believed.connect(func(trace: TraceData, choice: int) -> void: chapter.believe(trace, choice))
+	_reader.picked.connect(func() -> void: _sounds.play(&"soft_step"))
 	_reader.closed.connect(_show_play_ui.bind(true))
 	_reader.blown.connect(func() -> void: _sounds.play(&"gust", -6.0))
 	for sand: Signal in [_reader.sweeping, _name_sand.drawing]:

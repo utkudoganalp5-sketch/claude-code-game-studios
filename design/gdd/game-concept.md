@@ -152,6 +152,12 @@ dinler; "Before the Wind"de ikisi de tamdır.
 **Anti-pillars:** NOT kombo ve seviye atlama (3) · NOT açık dünya (tempoyu bozar) · NOT uzun diyalog (1) ·
 NOT enerji veya bekleme (4)
 
+## İz bulmacaları
+
+İki tür. **Ne oldu?** üç anlamdan birini seç. **Önce hangisi?** (2-6. bölümlerde birer iz: tekerlek, kuyu duvarı, çatı,
+süpürge, pelerin) üst üste binen izlere oluş sırasıyla dokun; üstte duran sonra gelmiştir. Yanlışta, sırası ters olan
+ilk çiftin hangi işaretle çeliştiği söylenir. Veri: `order` alanı, `TraceData.judge()`.
+
 ## Combat
 
 Asa, yuvarlanma ve ışık. Oyuncu iki darbede ölür, birkaç saniye geriden başlar. Susuz karanlıkta darbeden
@@ -159,7 +165,9 @@ yılmaz; **ışıkta sersemler ve dağılır.** Koşmak ses çıkarır, yavaş y
 **Ayna:** asayla vurunca ışığı başka yere çevirir; ışık aynadan aynaya sıçrar.
 **Çan:** asayla vurunca kuyu geçmişi hatırlar. Anıda köprüler, su ve güneş geri gelir, Susuzlar insandır; büyük çan yeniden
 vurulana dek, küçük çan sesi sönene dek sürer. Halka, kalan süreyi gösterir. Kimse duvarın içinde kalmaz.
-Düşmanlar: Susuz (sese gelir) · Toplayıcı (ölmez; yalnızca önündeki, ışıkta duranı görür ve gölgesini çeker) · Tartıcı
+Düşmanlar: Susuz (sese gelir) · Kazıcı (Digger: su ararken kuma gömülmüş kör Susuz; koşma sesine kumun altından gelir, koşanın
+varacağı yere nişan alır, titrer ve fırlar; yavaş yürüyeni duymaz, titrerken durmak ya da yuvarlanmak kurtarır,
+yalnızca dışarıdayken ve ışıkta vurulur; 2., 4. ve 6. bölümde) · Toplayıcı (ölmez; yalnızca önündeki, ışıkta duranı görür ve gölgesini çeker) · Tartıcı
 (aynaları geri çevirir) · Yankı (yalnızca anının güneşinde yaralanır, her sersemleyişinde anıyı bitirir) · Kervan Köpeği (iz sürer) · bölüm sonu devleri.
 
 ## Visual Identity Anchor

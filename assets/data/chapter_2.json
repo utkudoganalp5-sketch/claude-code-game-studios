@@ -5,13 +5,12 @@
 		{
 			"id": "trail",
 			"title": "Wheel tracks",
-			"correct": 0,
-			"options": ["He was worn out, and they put him on the cart", "He jumped off the cart and ran", "He pushed the cart from behind"],
-			"marks": [[110, 262], [250, 250], [385, 232], [480, 205], [610, 120], [610, 300]],
-			"clues": [[395, 230, "Knees: he fell"], [486, 206, "Big feet came to him"], [640, 200, "After that, only the wheels"]],
+			"order": [[494, 214], [428, 182], [394, 332]],
+			"marks": [[494, 214], [428, 182], [394, 332], [640, 140]],
+			"clues": [[530, 254, "First his knees: he fell"], [420, 166, "Then big feet, right over them"], [196, 312, "The wheels cut through it all"]],
 			"truth": "Eli hadn't slept for three days, and he collapsed. The caravan put him on a cart, like cargo.",
 			"gain": "Follow the wheels, not the footprints. Eli is on the cart.",
-			"no": ["", "There are no tracks leading away from the cart.", "Someone pushing would leave tracks behind the wheels, all the way."]
+			"no": ["", "The big feet stand on top of the knees. He was already down when they came.", "The wheel cuts through the big feet. The cart moved off last."]
 		},
 		{
 			"id": "ledge",
@@ -239,6 +238,7 @@
 		"decoy_lie": "The sand figure hid in the dark. Read the trace again.",
 		"slab": "Dry crust won't hold you for long. Keep moving.",
 		"weigher": "Turn the mirrors with your staff. When the Weigher stands in the light, strike.",
+		"digger": "Something is moving under the sand. It can't see you, but it hears you run. Walk softly.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
@@ -251,7 +251,7 @@
 		{"x": 8800, "hint": "decoy"},
 		{"x": 10550, "hint": ""},
 		{"x": 10760, "hint": "slab"},
-		{"x": 11400, "hint": "fight"},
+		{"x": 11400, "hint": "digger"},
 		{"x": 12750, "hint": ""},
 		{"x": 13150, "hint": "weigher"},
 		{"x": 14550, "hint": ""}

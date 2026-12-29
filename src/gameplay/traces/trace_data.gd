@@ -6,6 +6,8 @@ extends RefCounted
 var id: String
 var title: String
 var options: PackedStringArray
+## Instead of options: the marks in the order they were made. What lies on top came later.
+var order: PackedVector2Array
 var correct: int
 ## The trace its chapter turns on: the sand comes away more slowly.
 var slow: bool
@@ -25,8 +27,10 @@ static func from_dict(data: Dictionary) -> TraceData:
 	var trace := TraceData.new()
 	trace.id = data["id"]
 	trace.title = data["title"]
-	trace.options = PackedStringArray(data["options"])
-	trace.correct = int(data["correct"])
+	trace.options = PackedStringArray(data.get("options", []))
+	trace.correct = int(data.get("correct", 0))
+	for mark: Array in data.get("order", []):
+		trace.order.append(Vector2(mark[0], mark[1]))
 	for mark: Array in data["marks"]:
 		trace.marks.append(Vector2(mark[0], mark[1]))
 	trace.slow = data.get("slow", false)
@@ -35,3 +39,12 @@ static func from_dict(data: Dictionary) -> TraceData:
 	trace.gain = data["gain"]
 	trace.against = PackedStringArray(data["no"])
 	return trace
+
+
+## What putting the marks in this order means: the right answer, or the first two that are the
+## wrong way round, 1 for the first pair. picked holds places in order.
+func judge(picked: Array[int]) -> int:
+	for i: int in order.size() - 1:
+		if picked.find(i) > picked.find(i + 1):
+			return i + 1
+	return correct

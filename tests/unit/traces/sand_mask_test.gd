@@ -27,7 +27,7 @@ func test_chapter_traces_are_readable_and_have_a_true_answer() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chapter_1.json"))
 	for entry: Dictionary in data["traces"]:
 		var trace := TraceData.from_dict(entry)
-		assert_int(trace.options.size()).is_equal(3)
+		assert_int(maxi(trace.options.size(), trace.order.size())).is_equal(3)
 		assert_int(trace.correct).is_between(0, 2)
 		for mark: Vector2 in trace.marks:
 			assert_bool(Rect2(Vector2.ZERO, TraceReader.PATCH).has_point(mark)).is_true()

@@ -13,6 +13,7 @@ signal goal_changed(text: String)
 signal ended(ending: String)
 signal finished(remembered: int, total: int)
 
+const DIGGER := preload("res://src/gameplay/enemies/digger.tscn")
 const SUSUZ := preload("res://src/gameplay/enemies/susuz.tscn")
 
 @export_file("*.json") var data_path: String = "res://assets/data/chapter_1.json"
@@ -216,7 +217,10 @@ func _restore() -> void:
 	for mark: Marker2D in _spawns.get_children():
 		if mark.global_position.x < here.x:
 			continue
-		var foe := SUSUZ.instantiate() as Susuz
+		var digs := mark.name.begins_with("Digger")
+		var foe := (DIGGER if digs else SUSUZ).instantiate() as Susuz
+		if digs:
+			(foe as Digger).sand = Color(_dust_tint().darkened(0.35), 1.0)
 		foe.position = mark.position
 		if boss_tuning and mark.name == &"Boss":
 			foe.tuning = boss_tuning

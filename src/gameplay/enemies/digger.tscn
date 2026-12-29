@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://assets/data/digger_tuning.tres" id="e1"]
+[ext_resource type="Script" path="res://src/gameplay/enemies/digger.gd" id="e2"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e3"]
+
+[sub_resource type="CapsuleShape2D" id="s1"]
+radius = 16.0
+height = 100.0
+
+[node name="Digger" type="CharacterBody2D"]
+script = ExtResource("e2")
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 10.0
+tuning = ExtResource("e1")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -50.0)
+shape = SubResource("s1")
+
+[node name="Rig" type="Node2D" parent="."]
+script = ExtResource("e3")
+kind = 2

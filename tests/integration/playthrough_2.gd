@@ -82,13 +82,9 @@ func _step() -> void:
 		await _decoy(x)
 		return
 	if x > 11560.0 and x < 12560.0:
-		var foe := _foe_near(700.0)
-		if foe == null:
-			for node: Node in get_nodes_in_group(&"susuz"):
-				if (node as Susuz).can_be_hit() and absf((node as Susuz).global_position.x - x) < 330.0:
-					foe = node as Susuz
+		var foe := _digger()
 		if foe:
-			await _fight(foe)
+			await _dig_out(foe)
 			return
 	await _run_on(x)
 

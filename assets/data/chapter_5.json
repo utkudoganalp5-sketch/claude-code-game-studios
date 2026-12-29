@@ -49,13 +49,12 @@
 		{
 			"id": "swept",
 			"title": "Swept clean",
-			"correct": 1,
-			"options": ["The wind blew them away", "He sweeps away his own tracks", "Nobody was ever here"],
-			"marks": [[140, 205], [330, 205], [520, 205], [660, 205]],
-			"clues": [[250, 120, "Strokes of a broom, side by side"], [400, 300, "The wind never gets in here"], [650, 205, "One last print he missed. Still fresh"]],
+			"order": [[120, 205], [322, 300], [560, 205]],
+			"marks": [[120, 205], [322, 300], [560, 205]],
+			"clues": [[120, 205, "First he walked here, every night"], [322, 300, "Then a broom, over his own steps"], [560, 205, "One last print he missed. Still fresh"]],
 			"truth": "Every night Eli sweeps away his own tracks, so that nobody can follow him. He's forgotten there was ever anyone who would.",
 			"gain": "The last print is still fresh. He's just ahead of you.",
-			"no": ["There's no wind inside the palace.", "", "Somebody has to hold the broom."]
+			"no": ["", "The broom runs over the steps. Someone wanted them gone.", "This print lies on top of the broom's strokes. Nobody has swept since."]
 		}
 	],
 	"cutscenes": {

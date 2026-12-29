@@ -542,7 +542,7 @@ position = Vector2(4760, 456)
 [node name="SleepB" type="Marker2D" parent="Spawns"]
 position = Vector2(5080, 456)
 
-[node name="SleepC" type="Marker2D" parent="Spawns"]
+[node name="Digger" type="Marker2D" parent="Spawns"]
 position = Vector2(5400, 456)
 
 [node name="Roof" type="Marker2D" parent="Spawns"]
@@ -587,6 +587,9 @@ position = Vector2(13200, 456)
 
 [node name="Doors" type="Marker2D" parent="Hints"]
 position = Vector2(620, 460)
+
+[node name="Digger" type="Marker2D" parent="Hints"]
+position = Vector2(5130, 460)
 
 [node name="Shutter" type="Marker2D" parent="Hints"]
 position = Vector2(5700, 460)

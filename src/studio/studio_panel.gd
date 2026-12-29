@@ -7,11 +7,11 @@ extends CanvasLayer
 ## What waits at each checkpoint, chapter by chapter, in the order of the scene's Checkpoints.
 const PLACES: Array[Array] = [
 	["Baştan: giriş, adını yazma", "Yola çıkış", "Dere yatağı", "Kuyu izi", "Yüksek düzlük", "Çöken kabuk", "Köprü izi", "Köprüden sonra", "Kervanın konak yeri", "Ağırlık kapısı", "Uyuyan Husk'lar", "Salon", "Bölüm sonu devi", "Devden sonra: çıkış"],
-	["Baştan", "Uçurum izi", "Uçurumdan sonra", "Gölge Pazarı", "Aynalar", "Mühürlü kapı", "Çöken kabuk", "Kabuktan sonra", "Bölüm sonu: Tartıcı", "Kuyunun ağzı"],
+	["Baştan", "Uçurum izi", "Uçurumdan sonra", "Gölge Pazarı", "Aynalar", "Mühürlü kapı", "Çöken kabuk", "Kazıcı (yeni düşman)", "Bölüm sonu: Tartıcı", "Kuyunun ağzı"],
 	["Baştan: kuyunun dibi", "İlk çan", "Eski köy", "Husk sokağı", "Sarnıç", "Çıkıntı", "Çatı katı", "Güneş köprüsü", "Köprüden sonra", "Bölüm sonu: Yankı", "Çıkış"],
-	["Baştan", "Rüzgârlı sokak", "Gölge tezgâhı", "Uyuyanlar", "Rüzgâr kuyusu", "Kuma yazılan ad", "Babanın çatısı", "Tutulan kepenk", "Meydan", "Fırtınadan kaçış", "Kaçışın ortası"],
+	["Baştan", "Rüzgârlı sokak", "Gölge tezgâhı", "Uyuyanlar ve Kazıcı", "Rüzgâr kuyusu", "Kuma yazılan ad", "Babanın çatısı", "Tutulan kepenk", "Meydan", "Fırtınadan kaçış", "Kaçışın ortası"],
 	["Baştan", "İki ayna", "Çift ayak izi", "İkinci kapı", "Gölgenden kaçış", "Lambalar", "Taht salonu", "Gölgenle düello", "Eli'nin odası"],
-	["Baştan", "Lambayla köprü", "Uyuyanlar", "Rüzgâr sokağı", "Pelerin izi", "Dev", "Terazi: teklif ve seçim"],
+	["Baştan", "Lambayla köprü", "Uyuyanlar ve Kazıcı", "Rüzgâr sokağı", "Pelerin izi", "Dev", "Terazi: teklif ve seçim"],
 ]
 const ENDINGS: Dictionary[String, String] = {
 	"give": "Son 1: Gölgeni ver", "stay": "Son 2: Eli'yle kal", "all": "Son 3: Tüccarın izi",

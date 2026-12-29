@@ -281,6 +281,49 @@ func _fight_giant(giant: Susuz) -> void:
 	await _frames(1)
 
 
+func _digger() -> Digger:
+	for node: Node in get_nodes_in_group(&"susuz"):
+		if node is Digger and (node as Digger).brain.state != SusuzBrain.State.DISSOLVE:
+			return node as Digger
+	return null
+
+
+## Calls it into the light with a jump, rolls clear when the sand trembles, and strikes.
+func _dig_out(foe: Digger) -> void:
+	var hero := main.chapter.player
+	var gap := foe.global_position.x - hero.global_position.x
+	var way := signf(gap) if gap != 0.0 else 1.0
+	if foe.brain.state == SusuzBrain.State.WINDUP and absf(gap) < 100.0:
+		await _shot("30-tremble")
+		_go(-way)
+		await _tap(&"roll")
+		await _frames(26)
+		return
+	if foe.can_be_hit() and main.chapter._is_lit(foe.global_position + Vector2(0, -50)):
+		await _shot("31-out")
+		if absf(gap) > 78.0:
+			_go(way)
+			await _frames(2)
+			return
+		_go(way * 0.5)
+		await _frames(2)
+		_go(0.0)
+		await _tap(&"attack")
+		await _frames(24)
+		return
+	var light := _nearest_light(hero.global_position.x) - hero.global_position.x
+	if absf(light) > 30.0:
+		_go(signf(light))
+		await _frames(2)
+	elif not foe.can_be_hit() and foe.brain.state != SusuzBrain.State.WINDUP and hero.is_on_floor():
+		await _hop(4, 0.0)
+		if absf(gap) > 150.0:
+			await _shot("32-ridge")
+	else:
+		_go(0.0)
+		await _frames(2)
+
+
 func _fight(foe: Susuz) -> void:
 	var chapter := main.chapter
 	var hero := chapter.player
@@ -350,6 +393,10 @@ func _read() -> void:
 	var choice := reader.trace.correct
 	if wrong and not main.save.readings.has(id):
 		choice = (choice + 1) % 3
+	for i: int in reader.trace.order.size(): # wrong here is back to front
+		reader.pick(reader.trace.order[i if choice == reader.trace.correct else 2 - i])
+	await _frames(4)
+	await _shot("02c-order-%s" % id)
 	reader._answer(choice)
 	await _frames(230)
 	await _shot("02d-outcome-%s" % id)

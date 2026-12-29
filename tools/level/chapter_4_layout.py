@@ -64,10 +64,10 @@ for i, x, y in (('doors',900,460),('queue',3960,460),('name',6260,160),('roof',8
 def marks(group, spots):
     t.n(group, 'Node2D')
     for n, x, y in spots: t.n(n, 'Marker2D', group, position=v(x, y))
-marks('Spawns', [('SleepA',4760,456),('SleepB',5080,456),('SleepC',5400,456),('Roof',9900,156)])
+marks('Spawns', [('SleepA',4760,456),('SleepB',5080,456),('Digger',5400,456),('Roof',9900,156)])
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',330,458),('Street',1960,456),('Queue',3700,456),('Sleepers',4240,456),('Lift',5740,456),('Name',6120,156),('Ledge',7820,156),('Held',8560,456),('Square',10480,456),('Run',11040,456),('Middle',13200,456)])
-marks('Hints', [('Doors',620,460),('Shutter',5700,460),('Timed',7270,160)])
+marks('Hints', [('Doors',620,460),('Digger',5130,460),('Shutter',5700,460),('Timed',7270,160)])
 for n, x, y in (('Exit',16440,370),('ArenaLine',30000,460),('ChaseLine',11000,460)):
     t.n(n, 'Marker2D', position=v(x, y))
 t.n('StormGate', 'Node2D', script=G+'world/storm_gate.gd', position=v(16120, 460), z_index=-1)

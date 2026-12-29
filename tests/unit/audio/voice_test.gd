@@ -24,8 +24,8 @@ func test_every_line_has_a_voice() -> void:
 func test_every_trace_has_three_answers_and_one_is_right() -> void:
 	for path: String in CHAPTERS:
 		for trace: Dictionary in _data(path)["traces"]:
-			assert_array(trace["options"]).has_size(3)
-			assert_int(int(trace["correct"])).is_between(0, 2)
+			assert_array(trace.get("options", trace.get("order", []))).has_size(3)
+			assert_int(int(trace.get("correct", 0))).is_between(0, 2)
 
 
 func test_every_trace_explains_itself_whatever_the_answer() -> void:

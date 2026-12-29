@@ -3,6 +3,7 @@ extends Control
 ## Pins short notes on an uncovered trace, one after another: what each mark tells.
 
 const SIZE := 25
+const NUMBER := 34
 const PAD := Vector2(12, 6)
 const RING := Color("fff1cf")
 const PLATE := Color(0.09, 0.055, 0.13, 0.94)
@@ -21,6 +22,11 @@ var rings: PackedVector2Array = PackedVector2Array():
 	set(value):
 		rings = value
 		_ages.clear()
+		queue_redraw()
+## Marks numbered by the player, the first one first.
+var numbered: PackedVector2Array = PackedVector2Array():
+	set(value):
+		numbered = value
 		queue_redraw()
 var _ages: Array[float] = []
 
@@ -54,6 +60,12 @@ func _draw() -> void:
 	for i: int in _ages.size():
 		var come := ease(clampf(_ages[i] / 0.45, 0.0, 1.0), 0.3)
 		draw_arc(rings[i], lerpf(58.0, 24.0, come), 0.0, TAU, 32, Color(RING, 0.8 * come * (0.8 + 0.2 * sin(_ages[i] * 3.0))), 3.0, true)
+	for i: int in numbered.size():
+		var number := str(i + 1)
+		var wide := font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER)
+		draw_circle(numbered[i], 27.0, PLATE)
+		draw_arc(numbered[i], 27.0, 0.0, TAU, 40, RING, 3.0, true)
+		draw_string(font, numbered[i] + Vector2(-wide.x * 0.5, font.get_ascent(NUMBER) - wide.y * 0.5), number, HORIZONTAL_ALIGNMENT_LEFT, -1, NUMBER, RING)
 	for i: int in clues.size():
 		var at := Vector2(clues[i][0], clues[i][1])
 		var text: String = clues[i][2]

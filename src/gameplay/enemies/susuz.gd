@@ -31,7 +31,7 @@ var _hit_done: bool = false
 
 func _ready() -> void:
 	add_to_group(&"susuz")
-	brain = SusuzBrain.new(tuning)
+	brain = _make_brain()
 	brain.changed.connect(_on_brain_changed)
 	rig.pose = SilhouetteRig.Pose.KNEEL
 	rig.crouch = 1.0
@@ -45,6 +45,10 @@ func _ready() -> void:
 		capsule.radius *= tuning.size
 		shape.shape = capsule
 		shape.position.y *= tuning.size
+
+
+func _make_brain() -> SusuzBrain:
+	return SusuzBrain.new(tuning)
 
 
 ## A noise in the world; it hears it when inside the radius.
