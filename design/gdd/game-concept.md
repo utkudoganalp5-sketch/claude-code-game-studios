@@ -112,7 +112,11 @@ her gün yeniden yazılır, ya da bedel olarak verilir. Yazmayan için okunamaya
 | Every Evening | Eli'nin yanına dön | Birlikte yaşarsınız; her akşam hikâyeyi anlatırsın. | Eli hiçbir şey hatırlamaz. |
 | Before the Wind | En az 20 gerçeği bul, bütün izleri, sonra **tüccarın izini** oku | Tüccar hatırlar, gölgeler ve Eli geri döner. | Rüzgâr bir ad ister: oyuncu adını **kendi parmağıyla siler**, kayıttan da silinir. Eli yeni bir ad verir; oyuncu onu yazar, bu kez silinmez ve ana ekranda durur. |
 
-Son kartından seçime geri dönülebilir; görülen sonlar kayıtta kalır.
+Son kartından seçime geri dönülebilir; görülen sonlar kayıtta kalır. Sonlar menüden seçilmez ve sayılmaz.
+Üçüncü sonun yolu yalnızca sezdirilir: son kartındaki cümle (eksik izler var / son iz okunmadı) ve hikâyeyi bir
+kez bitirene bölüm listesinde her çözülmemiş iz için bir ayak izi. Ana ekran son yaşanan sonu gösterir: "One
+Shadow"da oyuncunun gölgesi yoktur ve Eli diz çöküp iz okur; "Every Evening"de Eli'nin gölgesi yoktur ve oyuncuyu
+dinler; "Before the Wind"de ikisi de tamdır.
 
 ## Player Experience Analysis (MDA Framework)
 

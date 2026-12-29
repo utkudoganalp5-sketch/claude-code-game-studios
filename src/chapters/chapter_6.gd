@@ -72,7 +72,7 @@ func trace_ids() -> Array:
 
 
 func _can_read_last() -> bool:
-	return save.truths.filter(func(id: String) -> bool: return id not in LAST).size() >= ENOUGH
+	return UnreadTracks.can_read_last(save)
 
 
 func _level_tick(x: float) -> void:

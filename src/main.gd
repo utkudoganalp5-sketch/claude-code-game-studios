@@ -10,7 +10,16 @@ const ENDINGS: Dictionary[String, Array] = {
 	"stay": ["Every Evening", "He remembers nothing. So you tell him."],
 	"all": ["Before the Wind", "Somebody read every track. Even his."],
 }
+## What stands under the title once the story has ended, by the ending seen last.
+const HOME: Dictionary[String, String] = {
+	"give": "He still reads your tracks, every evening.",
+	"stay": "Every evening, you tell him about two brothers.",
+	"all": "The sand remembers you both.",
+}
+const FIRST_LINE := "Your brother is gone. The sand still remembers him."
+const UNREAD := "The footprints mark tracks you have not understood yet."
 const DATA := "res://assets/data/chapter_%d.json"
+const UNREAD_INK := Color("ffd27a")
 const NEW_GAME := "New game"
 const SOUND_LINE := "For three days, you burned with fever."
 const MEMORY: Array[String] = [
@@ -86,12 +95,9 @@ func _show_title() -> void:
 	for number: int in range(1, CHAPTERS.size() + 1):
 		_lock_chapter(number, number > save.reached)
 	_show_chapters(false)
-	var home := not save.endings.is_empty()
-	_stage.show_story(home)
+	_stage.show_story("" if save.endings.is_empty() else save.endings.back())
 	_stage.show_keepsakes(save.keepsakes)
 	_stage.show_name(save.written if "all" in save.endings else [])
-	if home:
-		(%Sub as Label).text = "The sand remembers you both."
 	_title.visible = true
 	_end.visible = false
 	_pause.visible = false
@@ -115,7 +121,9 @@ func _lock_chapter(number: int, locked: bool) -> void:
 		button.set_meta(&"name", button.text)
 		button.draw.connect(func() -> void:
 			if button.disabled:
-				Padlock.paint(button, button.size * Vector2(0.5, 0.5) + Vector2(20.0, 0.0)))
+				Padlock.paint(button, button.size * Vector2(0.5, 0.5) + Vector2(20.0, 0.0))
+			elif not save.endings.is_empty():
+				UnreadTracks.paint(button, Vector2(button.size.x * 0.5, button.size.y - 10.0), UnreadTracks.left_in(save, number), UNREAD_INK))
 	button.visible = true
 	button.disabled = locked
 	button.modulate.a = 0.5 if locked else 1.0
@@ -125,6 +133,10 @@ func _lock_chapter(number: int, locked: bool) -> void:
 
 func _show_chapters(on: bool) -> void:
 	(%NewGame as Button).text = NEW_GAME if save.has_progress() else "Begin"
+	var line := FIRST_LINE if save.endings.is_empty() else HOME[save.endings.back()]
+	if on and not save.endings.is_empty() and range(1, CHAPTERS.size() + 1).any(func(n: int) -> bool: return UnreadTracks.left_in(save, n) > 0):
+		line = UNREAD
+	(%Sub as Label).text = line
 	%Menu.visible = not on
 	%ChapterList.visible = on
 
@@ -334,13 +346,11 @@ func _on_ended(ending: String) -> void:
 	_touch.visible = false
 	_skip.visible = false
 	_pause_button.visible = false
-	if ending not in save.endings:
-		save.endings.append(ending)
+	save.see_ending(ending)
 	save.store()
-	var left := ENDINGS.size() - save.endings.size()
 	(%EndRow as MemoryRow).visible = false
 	(%EndName as Label).text = "The End: %s" % ENDINGS[ending][0]
-	(%Memory as Label).text = "%s\n%s" % [ENDINGS[ending][1], "You have seen every ending. Thank you for reading." if left == 0 else "Endings seen: %d of %d." % [ENDINGS.size() - left, ENDINGS.size()]]
+	(%Memory as Label).text = "%s\n%s" % [ENDINGS[ending][1], UnreadTracks.parting(save, ENDINGS.keys())]
 	(%NextChapter as Button).visible = true
 	(%NextChapter as Button).text = "Back to the choice"
 	_end.visible = true

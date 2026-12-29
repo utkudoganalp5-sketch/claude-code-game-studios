@@ -15,7 +15,7 @@ var checkpoint: int = 0
 var readings: Dictionary = {}
 ## The traces whose truth the player has found, on the first try or a later one.
 var truths: Array[String] = []
-## The ways the story has ended for this player. A new game keeps them.
+## The ways the story has ended for this player, the latest one last. A new game keeps them.
 var endings: Array[String] = []
 ## The furthest chapter played to, which the title offers again. A new game keeps it.
 var reached: int = 1
@@ -89,6 +89,12 @@ func from_dict(data: Variant) -> void:
 		for id: String in readings:
 			if readings[id]:
 				learn(id)
+
+
+## Notes how the story ended this time.
+func see_ending(ending: String) -> void:
+	endings.erase(ending)
+	endings.append(ending)
 
 
 ## Notes that the truth of a trace is known.

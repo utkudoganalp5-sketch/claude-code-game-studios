@@ -1,7 +1,8 @@
 class_name TitleStage
 extends Node2D
 ## The picture behind the title: the camp on the morning Eli was gone, the hero at the dying
-## fire, and one line of tracks leading away. Once the story has ended, Eli stands there again.
+## fire, and one line of tracks leading away. Once the story has ended, Eli is there again, and
+## who still has a shadow shows how it ended.
 
 ## How the tracks run: where they start, how far apart, how many.
 @export var tracks_from: float = 80.0
@@ -24,9 +25,14 @@ var _name: Array[PackedVector2Array] = []
 @onready var _eli: SilhouetteRig = $Eli
 
 
-## home: whether Eli is back.
-func show_story(home: bool) -> void:
-	_eli.visible = home
+## ending: how the story ended last, or "" while it has not. Given: he reads the tracks of someone
+## he can't see. Stayed: he listens. All read: they stand together, whole.
+func show_story(ending: String) -> void:
+	_eli.visible = ending != ""
+	_eli.casts = ending != "stay"
+	_eli.facing = 1.0 if ending != "stay" else -1.0
+	_eli.pose = SilhouetteRig.Pose.KNEEL if ending == "give" else SilhouetteRig.Pose.STAND
+	_hero.casts = ending != "give"
 	_hero.facing = 1.0
 	_hero.reset_scarf()
 	queue_redraw()
