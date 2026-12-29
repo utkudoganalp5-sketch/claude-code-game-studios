@@ -25,7 +25,7 @@ Yalnızca ilkeler örnek alındı; hiçbir oyunun sahnesi, karakteri veya bulmac
    anlatıcı yol gösterir, takılma sürdükçe her `AGAIN` saniyede yeniden söyler. Hiç kıpırdamayana en çok `IDLE_TURNS` kez.
    Ne söyleneceğini yer belirler: `chapter_N.json` → `guide` her engelin ipucunu tutar. Sıra: o anın ipucu, önerilmiş ipucu,
    geride okunmamış iz, yerin ipucu; birden çoksa her seferinde sıradaki. Hiçbiri yoksa hedef yeniden görünür.
-   Tahmin edilemeyecek kurallar (`AT_ONCE`) beklemez. Gölge dövüşü üç anı hemen söyler: tuttu, karanlıkta vurdun, ışık söndü.
+   Tahmin edilemeyecek kurallar (`AT_ONCE`) beklemez, ilk gerektiği an söylenir: yavaş geç, ışıkta vur, altından yuvarlan. Gölge dövüşü üç anı hemen söyler: tuttu, karanlıkta vurdun, ışık söndü.
 2. **Sessiz merhamet** (`Mercy`): aynı kayıt noktasında tekrar ölünürse düşman yavaşlar, darbesini daha uzun
    belli eder; yarı yoldan sonra kahraman bir darbe fazla kaldırır. Oyuncuya söylenmez, sonraki kayıt noktasında sıfırlanır.
 3. **İçinden geçilen darbe:** darbe indiği anda yuvarlanan oyuncu yaralanmaz, dünya kısa an yavaşlar,
@@ -59,6 +59,6 @@ Düşman: hız × lerp(1, 0.8, ease) · hazırlanma × lerp(1, 1.35, ease) · to
 
 ## Acceptance Criteria
 
-- İlerleyen oyuncu ipucu duymaz; 9 s takılan veya ölen duyar ve takıldıkça yeniden duyar; her ipucu seslidir (`tests/unit/core/quiet_guidance_test.gd`).
+- İlerleyen oyuncu `AT_ONCE` dışında ipucu duymaz; 9 s takılan veya ölen duyar ve takıldıkça yeniden duyar; her ipucu seslidir (`tests/unit/core/quiet_guidance_test.gd`).
 - 12 oyuncağın hepsine ulaşılır ve asayla çıkarılır (`tests/integration/keepsakes.gd`).
 - Durdurma ekranında hikâye bilgisi yoktur (`production/qa/evidence/quiet/`).

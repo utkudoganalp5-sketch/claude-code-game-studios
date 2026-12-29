@@ -59,7 +59,7 @@ def marks(group, spots):
 marks('Spawns', [('SleepA',4180,456),('Digger',4640,456),('Boss',8820,456)])
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',330,458),('Bridge',2020,456),('Sleepers',3800,456),('Wind',4860,456),('Cloak',6620,456),('Court',7980,388),('Scales',9900,456)])
-marks('Hints', [('Lamp',640,460),('Digger',4300,460)])
+marks('Hints', [('Lamp',640,460),('Sleepers',3800,460),('Digger',4300,460)])
 for n, x in (('Exit',30000),('ArenaLine',8330),('BridgeLine',2080),('Plaza',10230)):
     t.n(n, 'Marker2D', position=v(x, 460))
 for n, x in (('Give',10520),('Stay',10110)):

@@ -420,6 +420,7 @@
 		"lie": "",
 		"unread": "The sand here is blank. There are still tracks of his you haven't read.",
 		"digger": "Something digs under here. Let it come up beside Eli's lamp, then strike.",
+		"through": "It won't let you past. When it raises its arm, roll through.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [

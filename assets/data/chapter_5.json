@@ -236,6 +236,8 @@
 		"shadow_now": "Now! Strike it!",
 		"shadow_dark": "You can't hurt it in the dark. Lead it through the light first.",
 		"shadow_moved": "One of the lights has gone out. Lead it through the one that still burns.",
+		"roll": "The gap is too low to walk through. Roll under it.",
+		"through": "It won't let you past. When it raises its arm, roll through.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
@@ -243,13 +245,15 @@
 		{"x": 3810, "hint": ""},
 		{"x": 4400, "hint": "plate"},
 		{"x": 6590, "hint": "hostile"},
+		{"x": 6640, "hint": "roll"},
 		{"x": 8350, "hint": ""},
 		{"x": 8600, "hint": "lamps"},
 		{"x": 9650, "hint": ""},
 		{"x": 9800, "hint": "fight"},
-		{"x": 10660, "hint": "shadow"},
+		{"x": 10380, "hint": "roll"},
+		{"x": 10850, "hint": "shadow"},
 		{"x": 11950, "hint": ""}
-	],
+],
 	"goals": [
 		{"x": 200, "text": "Find Eli in the palace"},
 		{"x": 4300, "text": "Open the gates"},

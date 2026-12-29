@@ -165,6 +165,11 @@ yılmaz; **ışıkta sersemler ve dağılır.** Koşmak ses çıkarır, yavaş y
 **Ayna:** asayla vurunca ışığı başka yere çevirir; ışık aynadan aynaya sıçrar.
 **Çan:** asayla vurunca kuyu geçmişi hatırlar. Anıda köprüler, su ve güneş geri gelir, Susuzlar insandır; büyük çan yeniden
 vurulana dek, küçük çan sesi sönene dek sürer. Halka, kalan süreyi gösterir. Kimse duvarın içinde kalmaz.
+**Yolu kapatan Susuz:** uyanık Susuz'un içinden ya da üstünden geçilmez. İki yol vardır: uyandırmadan yavaş geçmek, ya da
+kolunu kaldırınca (hazırlanmanın `opens_at` kadarı, kıvılcımla belli olur) altından yuvarlanmak. Erken yuvarlanan çarpıp geri
+seker, canı gitmez. Darbe indiği anda yuvarlanan Susuz'u sendeletir: öne savrulur, sonraki darbe ışıkta `counter_wounds` yara açar.
+**Alçak geçit** (`LowGate`): dibinde boşluk olan kırık duvar; yalnızca yuvarlanarak geçilir, Susuz geçemez ve ötesine
+vuramaz. 1. bölümde öğretir ve salondan kaçırır; 2., 3. ve 5. bölümde sığınak, 4. bölümde fırtınadan kaçarken engel.
 Düşmanlar: Susuz (sese gelir) · Kazıcı (Digger: su ararken kuma gömülmüş kör Susuz; koşma sesine kumun altından gelir, koşanın
 varacağı yere nişan alır, titrer ve fırlar; yavaş yürüyeni duymaz, titrerken durmak ya da yuvarlanmak kurtarır,
 yalnızca dışarıdayken ve ışıkta vurulur; 2., 4. ve 6. bölümde) · Toplayıcı (ölmez; yalnızca önündeki, ışıkta duranı görür ve gölgesini çeker) · Tartıcı

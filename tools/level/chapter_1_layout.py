@@ -58,6 +58,9 @@ for i, x in enumerate((4775, 4920, 5065)):
 t.n('Stones', 'Node2D')
 t.n('Stone1', 'CharacterBody2D', 'Stones', script=G+'world/push_stone.gd', position=v(3330, 459), reach=v(240, 321))
 t.n('Shape', 'CollisionShape2D', 'Stones/Stone1', position=v(0, -46), shape=t.r('RectangleShape2D', size=v(92, 92)))
+t.n('Gates', 'Node2D')
+for i, (x, y) in enumerate(((6400,460),(14400,460))):
+    t.n(f'Gate{i+1}', 'StaticBody2D', 'Gates', script=G+'world/low_gate.gd', position=v(x, y))
 t.n('Bridge', 'Node2D', script=G+'shadows/sand_bridge.gd', position=v(5500, 460), length=520.0, sag=12.0)
 t.n('Gate', 'Node2D', script=G+'world/weight_gate.gd', position=v(9700, 460))
 t.n('Traces', 'Node2D')
@@ -70,7 +73,7 @@ marks('Spawns', [('First',7040,458),('SleepA',10950,456),('SleepB',11350,456),('
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',330,458),('Road',720,458),('Gap',1960,458),('Well',2750,456),('Plateau',3770,258),('Crust',4540,456),('Shore',5230,456),('Across',6160,456),('Rest',8060,456),
   ('Gate',9350,456),('Sleepers',10510,376),('Hall',13140,456),('Brink',14700,366),('Ridge',16600,366)])
-marks('Hints', [('Jump',880,460),('Stone',3180,460),('Slab',4580,460),('Plate',9400,460),('Gust',10500,380)])
+marks('Hints', [('Jump',880,460),('Stone',3180,460),('Slab',4580,460),('Plate',9400,460),('Howl',10500,380),('Roll',6230,460)])
 for n, x, y in (('LureGoal',13860,460),('Exit',16920,370),('WatchPoint',6640,460),('ArenaLine',15240,560)):
     t.n(n, 'Marker2D', position=v(x, y))
 t.n('Caravan', 'Node2D', script=C+'caravan.gd', position=v(17520, 336))

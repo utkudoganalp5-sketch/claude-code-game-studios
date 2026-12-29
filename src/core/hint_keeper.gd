@@ -13,8 +13,8 @@ const PATIENCE_PLACE := 14.0
 const AGAIN := 16.0
 ## How often it is said to someone who does nothing at all. They may have put the game down.
 const IDLE_TURNS := 2
-## Rules nobody could guess in time. They are said at once.
-const AT_ONCE: Array[String] = ["fight", "unread"]
+## Rules nobody could guess in time. They are said at once, the first time they matter.
+const AT_ONCE: Array[String] = ["fight", "unread", "quiet", "howl", "sleepers", "lamps", "digger", "roll", "through", "counter"]
 ## How far on the hero must be for a step to count, and for a hint to be left behind.
 const STEP := 45.0
 const BEHIND := 700.0

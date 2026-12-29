@@ -25,6 +25,14 @@ extends Resource
 @export var recover_time: float = 0.85
 ## Seconds longer it stands open when the hero rolls through its blow.
 @export var off_balance: float = 0.7
+## How far its own missed blow throws it then, in pixels a second.
+@export var stumble: float = 0.0
+## Stands in the way: nobody walks or rolls through it until it lifts its arm to strike.
+@export var bars_way: bool = false
+## The part of the windup after which its raised arm leaves room to roll through.
+@export_range(0.0, 1.0) var opens_at: float = 0.4
+## How many wounds a blow makes while it is off balance.
+@export var counter_wounds: int = 2
 @export var strike_height: float = 80.0
 ## A strike also sends a ridge of sand along the ground.
 @export var shockwave: bool = false

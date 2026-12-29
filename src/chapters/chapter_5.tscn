@@ -6,17 +6,18 @@
 [ext_resource type="Script" path="res://src/gameplay/light/light_shaft.gd" id="e4"]
 [ext_resource type="Script" path="res://src/world/ground.gd" id="e5"]
 [ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e6"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e7"]
-[ext_resource type="Script" path="res://src/gameplay/light/light_mirror.gd" id="e8"]
-[ext_resource type="Script" path="res://src/gameplay/world/light_lock.gd" id="e9"]
-[ext_resource type="Script" path="res://src/gameplay/world/shade_plate.gd" id="e10"]
-[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e11"]
-[ext_resource type="Script" path="res://src/world/caravan.gd" id="e12"]
-[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e13"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/shadow_self.gd" id="e14"]
-[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e15"]
-[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e16"]
-[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e17"]
+[ext_resource type="Script" path="res://src/gameplay/world/low_gate.gd" id="e7"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e8"]
+[ext_resource type="Script" path="res://src/gameplay/light/light_mirror.gd" id="e9"]
+[ext_resource type="Script" path="res://src/gameplay/world/light_lock.gd" id="e10"]
+[ext_resource type="Script" path="res://src/gameplay/world/shade_plate.gd" id="e11"]
+[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e12"]
+[ext_resource type="Script" path="res://src/world/caravan.gd" id="e13"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e14"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/shadow_self.gd" id="e15"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e16"]
+[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e17"]
+[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e18"]
 
 [sub_resource type="RectangleShape2D" id="s1"]
 size = Vector2(40, 900)
@@ -606,8 +607,18 @@ position = Vector2(7650, 310)
 script = ExtResource("e6")
 position = Vector2(7775, 310)
 
-[node name="Bridge" type="Node2D" parent="."]
+[node name="Gates" type="Node2D" parent="."]
+
+[node name="Gate1" type="StaticBody2D" parent="Gates"]
 script = ExtResource("e7")
+position = Vector2(6700, 460)
+
+[node name="Gate2" type="StaticBody2D" parent="Gates"]
+script = ExtResource("e7")
+position = Vector2(10590, 460)
+
+[node name="Bridge" type="Node2D" parent="."]
+script = ExtResource("e8")
 position = Vector2(-2000, 3000)
 length = 100.0
 sag = 4.0
@@ -615,7 +626,7 @@ sag = 4.0
 [node name="Mirrors" type="Node2D" parent="."]
 
 [node name="First" type="Node2D" parent="Mirrors"]
-script = ExtResource("e8")
+script = ExtResource("e9")
 position = Vector2(2450, 460)
 color = Color(0.7, 0.86, 1, 0.42)
 aims = PackedVector2Array(230, 0, 500, 0)
@@ -623,7 +634,7 @@ pools = PackedFloat32Array(200.0, 150.0)
 needs_light = false
 
 [node name="Second" type="Node2D" parent="Mirrors"]
-script = ExtResource("e8")
+script = ExtResource("e9")
 position = Vector2(2950, 460)
 color = Color(0.7, 0.86, 1, 0.42)
 aims = PackedVector2Array(180, 0, 470, 0)
@@ -631,48 +642,48 @@ pools = PackedFloat32Array(170.0, 130.0)
 needs_light = true
 
 [node name="Lock" type="Node2D" parent="."]
-script = ExtResource("e9")
+script = ExtResource("e10")
 position = Vector2(3420, 460)
 gate_offset = 150.0
 
 [node name="Way" type="Node2D" parent="."]
-script = ExtResource("e9")
+script = ExtResource("e10")
 position = Vector2(11600, 460)
 gate_offset = 80.0
 
 [node name="Plates" type="Node2D" parent="."]
 
 [node name="One" type="Node2D" parent="Plates"]
-script = ExtResource("e10")
+script = ExtResource("e11")
 position = Vector2(4800, 460)
 gate_offset = 720.0
 close_rate = 1.1
 
 [node name="Two" type="Node2D" parent="Plates"]
-script = ExtResource("e10")
+script = ExtResource("e11")
 position = Vector2(5700, 460)
 gate_offset = 640.0
 close_rate = 1.1
 
 [node name="Traces" type="Node2D" parent="."]
 
-[node name="Glass" parent="Traces" instance=ExtResource("e11")]
+[node name="Glass" parent="Traces" instance=ExtResource("e12")]
 position = Vector2(900, 460)
 trace_id = "glass"
 
-[node name="Double" parent="Traces" instance=ExtResource("e11")]
+[node name="Double" parent="Traces" instance=ExtResource("e12")]
 position = Vector2(4300, 460)
 trace_id = "double"
 
-[node name="Round" parent="Traces" instance=ExtResource("e11")]
+[node name="Round" parent="Traces" instance=ExtResource("e12")]
 position = Vector2(8330, 460)
 trace_id = "round"
 
-[node name="Between" parent="Traces" instance=ExtResource("e11")]
+[node name="Between" parent="Traces" instance=ExtResource("e12")]
 position = Vector2(9700, 460)
 trace_id = "between"
 
-[node name="Swept" parent="Traces" instance=ExtResource("e11")]
+[node name="Swept" parent="Traces" instance=ExtResource("e12")]
 position = Vector2(12300, 460)
 trace_id = "swept"
 
@@ -740,12 +751,12 @@ position = Vector2(6620, 460)
 position = Vector2(7980, 460)
 
 [node name="Caravan" type="Node2D" parent="."]
-script = ExtResource("e12")
+script = ExtResource("e13")
 position = Vector2(-3000, 3000)
 visible = false
 
 [node name="Kerem" type="Node2D" parent="Caravan"]
-script = ExtResource("e13")
+script = ExtResource("e14")
 position = Vector2(215, 2)
 kind = 1
 
@@ -754,34 +765,34 @@ kind = 1
 [node name="Waves" type="Node2D" parent="."]
 
 [node name="Eli" type="Node2D" parent="."]
-script = ExtResource("e13")
+script = ExtResource("e14")
 position = Vector2(13330, 460)
 kind = 1
 has_lamp = true
 
 [node name="Ghost" type="Node2D" parent="."]
-script = ExtResource("e13")
+script = ExtResource("e14")
 kind = 3
 visible = false
 
 [node name="Other" type="Node2D" parent="."]
-script = ExtResource("e13")
+script = ExtResource("e14")
 kind = 4
 visible = false
 
 [node name="Shade" type="Node2D" parent="."]
-script = ExtResource("e14")
+script = ExtResource("e15")
 
 [node name="Rig" type="Node2D" parent="Shade"]
-script = ExtResource("e13")
+script = ExtResource("e14")
 kind = 10
 
-[node name="Player" parent="." instance=ExtResource("e15")]
+[node name="Player" parent="." instance=ExtResource("e16")]
 position = Vector2(330, 458)
 
 [node name="Camera" type="Camera2D" parent="."]
-script = ExtResource("e16")
+script = ExtResource("e17")
 process_callback = 0
 
 [node name="Cutscenes" type="Node" parent="."]
-script = ExtResource("e17")
+script = ExtResource("e18")

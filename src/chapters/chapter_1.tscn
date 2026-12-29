@@ -7,17 +7,18 @@
 [ext_resource type="Script" path="res://src/world/ground.gd" id="e5"]
 [ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e6"]
 [ext_resource type="Script" path="res://src/gameplay/world/push_stone.gd" id="e7"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e8"]
-[ext_resource type="Script" path="res://src/gameplay/world/weight_gate.gd" id="e9"]
-[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e10"]
-[ext_resource type="Script" path="res://src/world/caravan.gd" id="e11"]
-[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e12"]
-[ext_resource type="PackedScene" path="res://src/gameplay/shadows/sand_lure.tscn" id="e13"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e14"]
-[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e15"]
-[ext_resource type="Script" path="res://src/gameplay/world/gust_zone.gd" id="e16"]
-[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e17"]
-[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e18"]
+[ext_resource type="Script" path="res://src/gameplay/world/low_gate.gd" id="e8"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e9"]
+[ext_resource type="Script" path="res://src/gameplay/world/weight_gate.gd" id="e10"]
+[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e11"]
+[ext_resource type="Script" path="res://src/world/caravan.gd" id="e12"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e13"]
+[ext_resource type="PackedScene" path="res://src/gameplay/shadows/sand_lure.tscn" id="e14"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e15"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e16"]
+[ext_resource type="Script" path="res://src/gameplay/world/gust_zone.gd" id="e17"]
+[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e18"]
+[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e19"]
 
 [sub_resource type="RectangleShape2D" id="s1"]
 size = Vector2(40, 900)
@@ -578,39 +579,49 @@ reach = Vector2(240, 321)
 position = Vector2(0, -46)
 shape = SubResource("s2")
 
-[node name="Bridge" type="Node2D" parent="."]
+[node name="Gates" type="Node2D" parent="."]
+
+[node name="Gate1" type="StaticBody2D" parent="Gates"]
 script = ExtResource("e8")
+position = Vector2(6400, 460)
+
+[node name="Gate2" type="StaticBody2D" parent="Gates"]
+script = ExtResource("e8")
+position = Vector2(14400, 460)
+
+[node name="Bridge" type="Node2D" parent="."]
+script = ExtResource("e9")
 position = Vector2(5500, 460)
 length = 520.0
 sag = 12.0
 
 [node name="Gate" type="Node2D" parent="."]
-script = ExtResource("e9")
+script = ExtResource("e10")
 position = Vector2(9700, 460)
 
 [node name="Traces" type="Node2D" parent="."]
 
-[node name="Bedside" parent="Traces" instance=ExtResource("e10")]
+[node name="Bedside" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(400, 460)
 trace_id = "bedside"
 
-[node name="Well" parent="Traces" instance=ExtResource("e10")]
+[node name="Well" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(3040, 460)
 trace_id = "well"
 
-[node name="Bridge" parent="Traces" instance=ExtResource("e10")]
+[node name="Bridge" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(5390, 460)
 trace_id = "bridge"
 
-[node name="Caravan" parent="Traces" instance=ExtResource("e10")]
+[node name="Caravan" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(8560, 460)
 trace_id = "caravan"
 
-[node name="Plate" parent="Traces" instance=ExtResource("e10")]
+[node name="Plate" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(9480, 460)
 trace_id = "plate"
 
-[node name="Lure" parent="Traces" instance=ExtResource("e10")]
+[node name="Lure" parent="Traces" instance=ExtResource("e11")]
 position = Vector2(13330, 460)
 trace_id = "lure"
 
@@ -698,8 +709,11 @@ position = Vector2(4580, 460)
 [node name="Plate" type="Marker2D" parent="Hints"]
 position = Vector2(9400, 460)
 
-[node name="Gust" type="Marker2D" parent="Hints"]
+[node name="Howl" type="Marker2D" parent="Hints"]
 position = Vector2(10500, 380)
+
+[node name="Roll" type="Marker2D" parent="Hints"]
+position = Vector2(6230, 460)
 
 [node name="LureGoal" type="Marker2D" parent="."]
 position = Vector2(13860, 460)
@@ -714,11 +728,11 @@ position = Vector2(6640, 460)
 position = Vector2(15240, 560)
 
 [node name="Caravan" type="Node2D" parent="."]
-script = ExtResource("e11")
+script = ExtResource("e12")
 position = Vector2(17520, 336)
 
 [node name="Kerem" type="Node2D" parent="Caravan"]
-script = ExtResource("e12")
+script = ExtResource("e13")
 position = Vector2(215, 2)
 kind = 1
 
@@ -726,36 +740,36 @@ kind = 1
 
 [node name="Waves" type="Node2D" parent="."]
 
-[node name="Lure" parent="." instance=ExtResource("e13")]
+[node name="Lure" parent="." instance=ExtResource("e14")]
 
 [node name="Holder" type="Node2D" parent="."]
-script = ExtResource("e14")
+script = ExtResource("e15")
 
 [node name="Rig" type="Node2D" parent="Holder"]
-script = ExtResource("e12")
+script = ExtResource("e13")
 kind = 3
 
 [node name="Ghost" type="Node2D" parent="."]
-script = ExtResource("e12")
+script = ExtResource("e13")
 kind = 3
 visible = false
 
 [node name="Other" type="Node2D" parent="."]
-script = ExtResource("e12")
+script = ExtResource("e13")
 kind = 4
 visible = false
 
-[node name="Player" parent="." instance=ExtResource("e15")]
+[node name="Player" parent="." instance=ExtResource("e16")]
 position = Vector2(330, 458)
 
 [node name="Gusts" type="Node2D" parent="."]
-script = ExtResource("e16")
+script = ExtResource("e17")
 position = Vector2(10640, 460)
 length = 1860.0
 
 [node name="Camera" type="Camera2D" parent="."]
-script = ExtResource("e17")
+script = ExtResource("e18")
 process_callback = 0
 
 [node name="Cutscenes" type="Node" parent="."]
-script = ExtResource("e18")
+script = ExtResource("e19")

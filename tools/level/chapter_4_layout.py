@@ -54,6 +54,9 @@ t.n('Shape', 'CollisionShape2D', 'Edge', shape=t.r('RectangleShape2D', size=v(40
 t.n('Slabs', 'Node2D')
 for i, (x, y) in enumerate(((12805,460),(13010,460),(14790,460),(14920,460),(15050,460))):
     t.n(f'Slab{i+1}', 'StaticBody2D', 'Slabs', script=G+'world/crumble_slab.gd', position=v(x, y))
+t.n('Gates', 'Node2D')
+for i, (x, y) in enumerate(((11300,460),(15600,460))):
+    t.n(f'Gate{i+1}', 'StaticBody2D', 'Gates', script=G+'world/low_gate.gd', position=v(x, y))
 t.n('Bridge', 'Node2D', script=G+'shadows/sand_bridge.gd', position=v(-2000, 3000), length=100.0, sag=4.0)
 t.n('Shutters', 'Node2D')
 for n, x, y, dx, w, h, time, always in [('First',5830,460,150.,120.,370.,5.,False),('Gap',7330,160,235.,230.,190.,6.,False),('Held',9150,460,390.,120.,370.,.8,False),('Run',13440,460,60.,110.,260.,1.,True)]:
@@ -67,7 +70,7 @@ def marks(group, spots):
 marks('Spawns', [('SleepA',4760,456),('SleepB',5080,456),('Digger',5400,456),('Roof',9900,156)])
 # Moving, adding or removing one of these needs a new SaveStore.VERSION.
 marks('Checkpoints', [('Start',330,458),('Street',1960,456),('Queue',3700,456),('Sleepers',4240,456),('Lift',5740,456),('Name',6120,156),('Ledge',7820,156),('Held',8560,456),('Square',10480,456),('Run',11040,456),('Middle',13200,456)])
-marks('Hints', [('Doors',620,460),('Digger',5130,460),('Shutter',5700,460),('Timed',7270,160)])
+marks('Hints', [('Doors',620,460),('Sleepers',4240,460),('Digger',5130,460),('Shutter',5700,460),('Timed',7270,160)])
 for n, x, y in (('Exit',16440,370),('ArenaLine',30000,460),('ChaseLine',11000,460)):
     t.n(n, 'Marker2D', position=v(x, y))
 t.n('StormGate', 'Node2D', script=G+'world/storm_gate.gd', position=v(16120, 460), z_index=-1)

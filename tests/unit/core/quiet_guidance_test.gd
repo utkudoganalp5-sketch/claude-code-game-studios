@@ -54,7 +54,8 @@ func test_after_a_death_help_goes_on() -> void:
 
 
 func test_a_rule_nobody_could_guess_is_said_at_once() -> void:
-	assert_bool(HintKeeper.new().offer("fight", 0.0)).is_true()
+	for id: String in ["fight", "quiet", "sleepers", "through", "roll"]:
+		assert_bool(HintKeeper.new().offer(id, 0.0)).override_failure_message(id).is_true()
 
 
 func test_every_chapter_knows_what_helps_where() -> void:

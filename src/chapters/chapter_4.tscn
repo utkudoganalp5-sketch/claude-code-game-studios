@@ -5,19 +5,20 @@
 [ext_resource type="Script" path="res://src/gameplay/light/light_shaft.gd" id="e3"]
 [ext_resource type="Script" path="res://src/world/ground.gd" id="e4"]
 [ext_resource type="Script" path="res://src/gameplay/world/crumble_slab.gd" id="e5"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e6"]
-[ext_resource type="Script" path="res://src/gameplay/world/wind_shutter.gd" id="e7"]
-[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e8"]
-[ext_resource type="Script" path="res://src/gameplay/world/storm_gate.gd" id="e9"]
-[ext_resource type="Script" path="res://src/world/caravan.gd" id="e10"]
-[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e11"]
-[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e12"]
-[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e13"]
-[ext_resource type="Script" path="res://src/gameplay/world/great_wind.gd" id="e14"]
-[ext_resource type="Script" path="res://src/gameplay/world/storm_front.gd" id="e15"]
-[ext_resource type="Script" path="res://src/gameplay/fx/scarf_scrap.gd" id="e16"]
-[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e17"]
-[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e18"]
+[ext_resource type="Script" path="res://src/gameplay/world/low_gate.gd" id="e6"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_bridge.gd" id="e7"]
+[ext_resource type="Script" path="res://src/gameplay/world/wind_shutter.gd" id="e8"]
+[ext_resource type="PackedScene" path="res://src/gameplay/traces/trace_spot.tscn" id="e9"]
+[ext_resource type="Script" path="res://src/gameplay/world/storm_gate.gd" id="e10"]
+[ext_resource type="Script" path="res://src/world/caravan.gd" id="e11"]
+[ext_resource type="Script" path="res://src/gameplay/rig/silhouette_rig.gd" id="e12"]
+[ext_resource type="Script" path="res://src/gameplay/shadows/sand_holder.gd" id="e13"]
+[ext_resource type="PackedScene" path="res://src/gameplay/player/player.tscn" id="e14"]
+[ext_resource type="Script" path="res://src/gameplay/world/great_wind.gd" id="e15"]
+[ext_resource type="Script" path="res://src/gameplay/world/storm_front.gd" id="e16"]
+[ext_resource type="Script" path="res://src/gameplay/fx/scarf_scrap.gd" id="e17"]
+[ext_resource type="Script" path="res://src/core/follow_camera.gd" id="e18"]
+[ext_resource type="Script" path="res://src/gameplay/story/cutscene_player.gd" id="e19"]
 
 [sub_resource type="RectangleShape2D" id="s1"]
 size = Vector2(40, 900)
@@ -467,8 +468,18 @@ position = Vector2(14920, 460)
 script = ExtResource("e5")
 position = Vector2(15050, 460)
 
-[node name="Bridge" type="Node2D" parent="."]
+[node name="Gates" type="Node2D" parent="."]
+
+[node name="Gate1" type="StaticBody2D" parent="Gates"]
 script = ExtResource("e6")
+position = Vector2(11300, 460)
+
+[node name="Gate2" type="StaticBody2D" parent="Gates"]
+script = ExtResource("e6")
+position = Vector2(15600, 460)
+
+[node name="Bridge" type="Node2D" parent="."]
+script = ExtResource("e7")
 position = Vector2(-2000, 3000)
 length = 100.0
 sag = 4.0
@@ -476,7 +487,7 @@ sag = 4.0
 [node name="Shutters" type="Node2D" parent="."]
 
 [node name="First" type="Node2D" parent="Shutters"]
-script = ExtResource("e7")
+script = ExtResource("e8")
 position = Vector2(5830, 460)
 shaft_x = 150.0
 shaft_width = 120.0
@@ -484,7 +495,7 @@ lift_height = 370.0
 open_time = 5.0
 
 [node name="Gap" type="Node2D" parent="Shutters"]
-script = ExtResource("e7")
+script = ExtResource("e8")
 position = Vector2(7330, 160)
 shaft_x = 235.0
 shaft_width = 230.0
@@ -492,7 +503,7 @@ lift_height = 190.0
 open_time = 6.0
 
 [node name="Held" type="Node2D" parent="Shutters"]
-script = ExtResource("e7")
+script = ExtResource("e8")
 position = Vector2(9150, 460)
 shaft_x = 390.0
 shaft_width = 120.0
@@ -500,7 +511,7 @@ lift_height = 370.0
 open_time = 0.8
 
 [node name="Run" type="Node2D" parent="Shutters"]
-script = ExtResource("e7")
+script = ExtResource("e8")
 position = Vector2(13440, 460)
 shaft_x = 60.0
 shaft_width = 110.0
@@ -510,27 +521,27 @@ always = true
 
 [node name="Traces" type="Node2D" parent="."]
 
-[node name="Doors" parent="Traces" instance=ExtResource("e8")]
+[node name="Doors" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(900, 460)
 trace_id = "doors"
 
-[node name="Queue" parent="Traces" instance=ExtResource("e8")]
+[node name="Queue" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(3960, 460)
 trace_id = "queue"
 
-[node name="Name" parent="Traces" instance=ExtResource("e8")]
+[node name="Name" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(6260, 160)
 trace_id = "name"
 
-[node name="Roof" parent="Traces" instance=ExtResource("e8")]
+[node name="Roof" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(8000, 160)
 trace_id = "roof"
 
-[node name="Shutter" parent="Traces" instance=ExtResource("e8")]
+[node name="Shutter" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(8900, 460)
 trace_id = "shutter"
 
-[node name="Gate" parent="Traces" instance=ExtResource("e8")]
+[node name="Gate" parent="Traces" instance=ExtResource("e9")]
 position = Vector2(10760, 460)
 trace_id = "gate"
 
@@ -588,6 +599,9 @@ position = Vector2(13200, 456)
 [node name="Doors" type="Marker2D" parent="Hints"]
 position = Vector2(620, 460)
 
+[node name="Sleepers" type="Marker2D" parent="Hints"]
+position = Vector2(4240, 460)
+
 [node name="Digger" type="Marker2D" parent="Hints"]
 position = Vector2(5130, 460)
 
@@ -607,17 +621,17 @@ position = Vector2(30000, 460)
 position = Vector2(11000, 460)
 
 [node name="StormGate" type="Node2D" parent="."]
-script = ExtResource("e9")
+script = ExtResource("e10")
 position = Vector2(16120, 460)
 z_index = -1
 
 [node name="Caravan" type="Node2D" parent="."]
-script = ExtResource("e10")
+script = ExtResource("e11")
 position = Vector2(-3000, 3000)
 visible = false
 
 [node name="Kerem" type="Node2D" parent="Caravan"]
-script = ExtResource("e11")
+script = ExtResource("e12")
 position = Vector2(215, 2)
 kind = 1
 
@@ -626,34 +640,34 @@ kind = 1
 [node name="Waves" type="Node2D" parent="."]
 
 [node name="Holder" type="Node2D" parent="."]
-script = ExtResource("e12")
+script = ExtResource("e13")
 
 [node name="Rig" type="Node2D" parent="Holder"]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 3
 
 [node name="Keeper" type="Node2D" parent="."]
-script = ExtResource("e12")
+script = ExtResource("e13")
 
 [node name="Rig" type="Node2D" parent="Keeper"]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 3
 
 [node name="Ghost" type="Node2D" parent="."]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 3
 visible = false
 
 [node name="Other" type="Node2D" parent="."]
-script = ExtResource("e11")
+script = ExtResource("e12")
 kind = 4
 visible = false
 
-[node name="Player" parent="." instance=ExtResource("e13")]
+[node name="Player" parent="." instance=ExtResource("e14")]
 position = Vector2(330, 458)
 
 [node name="Wind" type="Node2D" parent="."]
-script = ExtResource("e14")
+script = ExtResource("e15")
 position = Vector2(2120, 460)
 length = 1360.0
 calm_time = 3.4
@@ -661,17 +675,17 @@ blow_time = 3.0
 walls = PackedFloat32Array(340, 740, 1140)
 
 [node name="Front" type="Node2D" parent="."]
-script = ExtResource("e15")
+script = ExtResource("e16")
 visible = false
 z_index = 3
 
 [node name="Scarf" type="Node2D" parent="."]
-script = ExtResource("e16")
+script = ExtResource("e17")
 visible = false
 
 [node name="Camera" type="Camera2D" parent="."]
-script = ExtResource("e17")
+script = ExtResource("e18")
 process_callback = 0
 
 [node name="Cutscenes" type="Node" parent="."]
-script = ExtResource("e18")
+script = ExtResource("e19")

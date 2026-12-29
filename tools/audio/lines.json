@@ -2338,5 +2338,23 @@
 "Something digs under here. Let it come up beside Eli's lamp, then strike.",
 "guide",
 ""
+],
+"f03d2f93e8": [
+"narrator",
+"The gap is too low to walk through. Roll under it.",
+"guide",
+""
+],
+"9158cd5629": [
+"narrator",
+"It won't let you past. When it raises its arm, roll through.",
+"guide",
+""
+],
+"25fb137a4a": [
+"narrator",
+"It lost its balance. Strike now, while it stands in the light.",
+"guide",
+""
 ]
 }

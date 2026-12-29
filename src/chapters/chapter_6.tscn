@@ -443,6 +443,9 @@ position = Vector2(9900, 456)
 [node name="Lamp" type="Marker2D" parent="Hints"]
 position = Vector2(640, 460)
 
+[node name="Sleepers" type="Marker2D" parent="Hints"]
+position = Vector2(3800, 460)
+
 [node name="Digger" type="Marker2D" parent="Hints"]
 position = Vector2(4300, 460)
 

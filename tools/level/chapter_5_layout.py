@@ -55,6 +55,9 @@ t.n('Shape', 'CollisionShape2D', 'Edge', shape=t.r('RectangleShape2D', size=v(40
 t.n('Slabs', 'Node2D')
 for i, (x, y) in enumerate(((7650,310),(7775,310))):
     t.n(f'Slab{i+1}', 'StaticBody2D', 'Slabs', script=G+'world/crumble_slab.gd', position=v(x, y))
+t.n('Gates', 'Node2D')
+for i, (x, y) in enumerate(((6700,460),(10590,460))):
+    t.n(f'Gate{i+1}', 'StaticBody2D', 'Gates', script=G+'world/low_gate.gd', position=v(x, y))
 t.n('Bridge', 'Node2D', script=G+'shadows/sand_bridge.gd', position=v(-2000, 3000), length=100.0, sag=4.0)
 t.n('Mirrors', 'Node2D')
 for n, x, aims, pools, fed in (('First',2450,((230,0),(500,0)),(200.,150.),False),('Second',2950,((180,0),(470,0)),(170.,130.),True)):

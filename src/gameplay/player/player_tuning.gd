@@ -21,6 +21,11 @@ extends Resource
 @export var roll_time: float = 0.42
 @export var roll_safe_time: float = 0.32
 @export var roll_cooldown: float = 0.28
+## How high the rolling body is, and how hard a roll into a body that won't give way throws it back.
+@export var roll_height: float = 42.0
+@export var bump_speed: float = 190.0
+## How near a foe's middle the hero gets while it stands in the way.
+@export var body_gap: float = 36.0
 @export_group("Staff")
 @export var attack_time: float = 0.44
 @export var attack_hit_from: float = 0.13

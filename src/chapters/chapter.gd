@@ -127,6 +127,7 @@ func _ready() -> void:
 			_bury(entry)
 	_level_ready()
 	player.slipped.connect(_on_slipped)
+	player.barred.connect(_hint_once.bind("through"))
 	player.noise_made.connect(_on_noise)
 	player.sounded.connect(sounds.play)
 	player.struck.connect(_on_struck)
@@ -161,6 +162,7 @@ func _on_keepsake(id: String) -> void:
 
 ## A blow rolled through at the last moment: the world holds its breath, and the foe stands open.
 func _on_slipped() -> void:
+	_hint_once("counter")
 	if Engine.time_scale < 1.0:
 		return
 	Engine.time_scale = SLIP_SCALE
@@ -229,6 +231,8 @@ func _restore() -> void:
 			_boss = foe
 		foe.tuning = _mercy.soften(foe.tuning, save.checkpoint)
 		foe.is_lit = _is_lit
+		if foe != _boss and not digs:
+			foe.brain_woke.connect(_hint_once.bind("fight"))
 		foe.sounded.connect(_on_foe_sounded)
 		_foes.add_child(foe)
 	_level_restore()

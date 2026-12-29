@@ -68,3 +68,32 @@ func test_giant_staggers_only_every_third_hit_in_light() -> void:
 		assert_int(giant.state).is_equal(SusuzBrain.State.CHASE)
 	giant.take_hit(true)
 	assert_int(giant.state).is_equal(SusuzBrain.State.STAGGER)
+
+
+func _barring() -> void:
+	_tuning.bars_way = true
+	_brain.go(SusuzBrain.State.CHASE)
+
+
+func test_awake_it_bars_the_way_until_its_arm_is_up() -> void:
+	assert_bool(_brain.bars_way(true)).is_false()
+	_barring()
+	assert_bool(_brain.bars_way(true)).is_true()
+	_brain.go(SusuzBrain.State.WINDUP)
+	assert_bool(_brain.bars_way(true)).is_true()
+	_run(_tuning.windup_time * _tuning.opens_at, false, 60.0)
+	assert_bool(_brain.is_arm_up()).is_true()
+	assert_bool(_brain.bars_way(true)).is_false()
+	assert_bool(_brain.bars_way(false)).is_true()
+
+
+func test_a_blow_rolled_through_makes_the_next_wound_count_twice() -> void:
+	_barring()
+	_brain.go(SusuzBrain.State.WINDUP)
+	_brain.go(SusuzBrain.State.STRIKE)
+	_brain.opening = _tuning.off_balance
+	assert_bool(_brain.take_hit(false)).is_false()
+	assert_bool(_brain.take_hit(true)).is_true()
+	assert_int(_brain.health).is_equal(_tuning.health - _tuning.counter_wounds)
+	_brain.take_hit(true)
+	assert_int(_brain.health).is_equal(_tuning.health - _tuning.counter_wounds - 1)

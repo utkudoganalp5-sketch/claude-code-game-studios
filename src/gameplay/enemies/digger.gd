@@ -48,6 +48,11 @@ func can_be_hit() -> bool:
 	return (brain as DiggerBrain).is_out()
 
 
+## It is under the sand, not in the way.
+func bars_way(_feet: Vector2, _rolling: bool) -> bool:
+	return false
+
+
 func hear(at: Vector2, radius: float) -> void:
 	if absf(at.y - global_position.y) > 60.0: # steps on a roof or a ledge don't reach the sand
 		return

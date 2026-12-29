@@ -1,6 +1,6 @@
 {
 	"title": "The Buried City",
-	"keepsakes": [{"id": "hare_big", "x": 8080, "y": 160}, {"id": "hare_small", "x": 2900, "y": 460}],
+	"keepsakes": [{"id": "hare_big", "x": 8142, "y": 160}, {"id": "hare_small", "x": 2900, "y": 460}],
 	"traces": [
 		{
 			"id": "doors",
@@ -278,6 +278,8 @@
 		"held": "Someone has to hold this shutter open. The tracks will tell you who did.",
 		"run": "The storm is right behind you. Run, and don't stop.",
 		"digger": "One of them is under the sand. Walk softly, or lure it into the light.",
+		"roll": "The gap is too low to walk through. Roll under it.",
+		"through": "It won't let you past. When it raises its arm, roll through.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
@@ -293,7 +295,7 @@
 		{"x": 9500, "hint": "fight"},
 		{"x": 10550, "hint": ""},
 		{"x": 11000, "hint": "run"}
-	],
+],
 	"goals": [
 		{"x": 200, "text": "Cross the city"},
 		{"x": 4300, "text": "Don't wake them"},

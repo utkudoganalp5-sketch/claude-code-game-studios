@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1")
+bars_way = true
+stumble = 400.0
+strike_height = 140.0

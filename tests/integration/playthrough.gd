@@ -164,6 +164,18 @@ func _common_step() -> bool:
 		if chapter.cutscenes.other.visible and chapter.cutscenes.other.fade > 0.9 and chapter.camera.zoom.x > 1.8:
 			await _shot("03b-bargain")
 		return true
+	for gate: LowGate in get_nodes_in_group(&"low_gate"):
+		var ahead := gate.global_position.x - x
+		if ahead > 40.0 and ahead < 90.0 and absf(gate.global_position.y - hero.global_position.y) < 30.0 and hero.is_on_floor() and hero.state == Player.State.FREE:
+			_go(1.0)
+			if ahead > 66.0:
+				await _frames(1)
+				return true
+			await _tap(&"roll")
+			await _frames(8)
+			await _shot("33-gate-%d" % gate.global_position.x)
+			await _frames(22)
+			return true
 	if chapter._near:
 		_go(0.0)
 		await _frames(12)
@@ -330,9 +342,13 @@ func _fight(foe: Susuz) -> void:
 	var gap := foe.global_position.x - hero.global_position.x
 	var way := signf(gap)
 	if foe.brain.state == SusuzBrain.State.WINDUP and foe.brain.time_in_state > 0.35:
-		_go(-way)
+		# Through it when the light is on its far side, or when it stands in the light already.
+		var to_light := signf(_nearest_light(hero.global_position.x) - hero.global_position.x)
+		_go(way if to_light == way or chapter._is_lit(foe.global_position + Vector2(0, -50)) else -way)
 		await _tap(&"roll")
-		await _frames(24)
+		await _frames(6)
+		await _shot("34-through")
+		await _frames(18)
 		return
 	if not chapter._is_lit(foe.global_position + Vector2(0, -50)):
 		var nearest := _nearest_light(hero.global_position.x) - hero.global_position.x

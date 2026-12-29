@@ -54,6 +54,9 @@ for i, p in enumerate(GROUND):
 t.n('Edge', 'StaticBody2D', position=v(-420, 200))
 t.n('Shape', 'CollisionShape2D', 'Edge', shape=t.r('RectangleShape2D', size=v(40, 900)))
 t.n('Slabs', 'Node2D')
+t.n('Gates', 'Node2D')
+for i, (x, y) in enumerate(((11600,460),)):
+    t.n(f'Gate{i+1}', 'StaticBody2D', 'Gates', script=G+'world/low_gate.gd', position=v(x, y))
 t.n('Bridge', 'Node2D', script=G+'shadows/sand_bridge.gd', position=v(9760, 460), length=520.0, sag=12.0)
 
 NOW, THEN = 0, 1

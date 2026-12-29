@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 ## A foe's blow went through the roll.
 signal slipped
+## A foe stood in the way.
+signal barred
 signal noise_made(at: Vector2, radius: float)
 signal health_changed(now: int, full: int)
 signal died
@@ -56,10 +58,19 @@ var _wants_roll: float = 0.0
 var _stone: PushStone
 var _roll_dust: float = 0.0
 
+var _low: bool = false
+var _tall: float = 84.0
+var _bumped: float = 0.0
+var _headroom := RectangleShape2D.new()
+
 @onready var rig: SilhouetteRig = $Rig
+@onready var _shape: CollisionShape2D = $Shape
 
 
 func _ready() -> void:
+	_shape.shape = _shape.shape.duplicate()
+	_tall = (_shape.shape as CapsuleShape2D).height
+	_headroom.size = Vector2(22.0, _tall - tuning.roll_height - 6.0)
 	add_to_group(&"player")
 	health = tuning.health
 
@@ -84,6 +95,8 @@ func revive(at: Vector2) -> void:
 		go(State.FREE)
 	global_position = at
 	velocity = Vector2.ZERO
+	_bumped = 0.0
+	_stand(true)
 	health = full_health()
 	_safe = tuning.safe_after_hit
 	rig.fade = 1.0
@@ -151,6 +164,9 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_safe = maxf(0.0, _safe - delta)
 	_heal(delta)
+	_bumped = maxf(0.0, _bumped - delta)
+	if state == State.FREE and _low and is_cramped(): # it can only go on as it came
+		go(State.ROLL)
 	var axis := 0.0
 	if state == State.SCRIPTED:
 		axis = script_direction
@@ -159,12 +175,12 @@ func _physics_process(delta: float) -> void:
 		_read_actions(delta)
 	match state:
 		State.ROLL:
-			velocity.x = facing * tuning.roll_speed * drag * (1.0 - 0.45 * _time_in_state / tuning.roll_time)
+			velocity.x = facing * tuning.roll_speed * drag * (1.0 - 0.45 * minf(1.0, _time_in_state / tuning.roll_time))
 			_roll_dust -= delta
 			if _roll_dust <= 0.0 and is_on_floor():
 				_roll_dust = 0.07
 				dusted.emit(global_position - Vector2(facing * 14.0, 0), 4)
-			if _time_in_state >= tuning.roll_time:
+			if _time_in_state >= tuning.roll_time and not is_cramped():
 				go(State.FREE)
 		State.ATTACK:
 			velocity.x = move_toward(velocity.x, 0.0, tuning.friction * 0.6 * delta)
@@ -182,12 +198,57 @@ func _physics_process(delta: float) -> void:
 			_walk(axis, delta)
 	_fall(delta)
 	_fell = velocity.y
+	_stand(state != State.ROLL and not (_low and is_cramped()))
+	_meet_bodies()
 	velocity.x += wind
 	move_and_slide()
 	velocity.x -= wind if not is_on_wall() else 0.0
 	_shove(axis)
 	_land()
 	_pose(delta)
+
+
+## True where only a rolling body fits.
+func is_cramped() -> bool:
+	var look := PhysicsShapeQueryParameters2D.new()
+	look.shape = _headroom
+	look.transform = Transform2D(0.0, global_position + Vector2(0, -_tall + _headroom.size.y * 0.5 + 2.0))
+	look.collision_mask = collision_mask
+	look.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_shape(look, 1).is_empty()
+
+
+func _stand(up: bool) -> void:
+	if up != _low:
+		return
+	_low = not up
+	var tall := _tall if up else tuning.roll_height
+	(_shape.shape as CapsuleShape2D).height = tall
+	_shape.position.y = -tall * 0.5
+
+
+## A foe that stands in the way stops a run, and throws back a roll that came too early.
+func _meet_bodies() -> void:
+	if velocity.x == 0.0 or state in [State.SCRIPTED, State.DEAD, State.HURT]:
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"susuz"):
+		var foe := node as Susuz
+		var gap := foe.global_position.x - global_position.x
+		if gap * velocity.x <= 0.0 or absf(gap) > tuning.body_gap or not foe.bars_way(global_position, state == State.ROLL):
+			continue
+		var way := signf(gap)
+		velocity.x = 0.0
+		if state == State.ROLL and not is_cramped() and go(State.HURT):
+			velocity = Vector2(-way * tuning.bump_speed, -90.0)
+			rig.jolt = 0.9
+			_bumped = 0.0
+		if _bumped <= 0.0:
+			_bumped = 0.8
+			foe.rig.jolt = maxf(foe.rig.jolt, 0.4)
+			sounded.emit(&"thud")
+			dusted.emit(global_position + Vector2(way * 16.0, 0), 5)
+			barred.emit()
+		return
 
 
 func _heal(delta: float) -> void:
@@ -334,6 +395,8 @@ func _pose(delta: float) -> void:
 	rig.rise = clampf(-velocity.y / tuning.jump_velocity, -1.0, 1.0)
 	rig.swing = _time_in_state / tuning.attack_time if state == State.ATTACK else -1.0
 	var rolled := _time_in_state / tuning.roll_time if state == State.ROLL else 0.0
+	if state == State.ROLL and rolled >= 1.0: # still under something: over and over
+		rolled = 0.25 + 0.5 * fmod(rolled, 1.0)
 	rig.tuck = smoothstep(0.0, 0.2, rolled) * (1.0 - smoothstep(0.78, 1.0, rolled))
 	rig.spin = TAU * smoothstep(0.06, 0.92, rolled) if rolled > 0.0 else 0.0 # over the shoulder, slower as it comes up
 	if state == State.ROLL:

@@ -239,6 +239,8 @@
 		"slab": "Dry crust won't hold you for long. Keep moving.",
 		"weigher": "Turn the mirrors with your staff. When the Weigher stands in the light, strike.",
 		"digger": "Something is moving under the sand. It can't see you, but it hears you run. Walk softly.",
+		"roll": "The gap is too low to walk through. Roll under it.",
+		"through": "It won't let you past. When it raises its arm, roll through.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
@@ -252,10 +254,11 @@
 		{"x": 10550, "hint": ""},
 		{"x": 10760, "hint": "slab"},
 		{"x": 11400, "hint": "digger"},
+		{"x": 12260, "hint": "roll"},
 		{"x": 12750, "hint": ""},
 		{"x": 13150, "hint": "weigher"},
 		{"x": 14550, "hint": ""}
-	],
+],
 	"goals": [
 		{"x": 200, "text": "Follow the wheels"},
 		{"x": 5600, "text": "Search the market"},

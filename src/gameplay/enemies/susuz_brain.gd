@@ -78,6 +78,28 @@ func tick(delta: float, heard: bool, distance: float) -> void:
 				go(State.CHASE)
 
 
+## True while its own missed blow has thrown it.
+func is_off_balance() -> bool:
+	return opening > 0.0 and state in [State.STRIKE, State.RECOVER]
+
+
+## Whether it stands in the way. Someone who rolls gets past once its arm is up, and nobody else does.
+func bars_way(rolling: bool) -> bool:
+	match state:
+		State.SEARCH, State.CHASE:
+			return _tuning.bars_way
+		State.WINDUP:
+			return _tuning.bars_way and not (rolling and is_arm_up())
+		State.STRIKE:
+			return _tuning.bars_way and not rolling
+	return false
+
+
+## True in the part of the windup that leaves room to roll through.
+func is_arm_up() -> bool:
+	return state == State.WINDUP and time_in_state >= _tuning.windup_time * _tuning.opens_at
+
+
 ## A staff blow. Only light lets it hurt: returns true when it did.
 func take_hit(lit: bool) -> bool:
 	if state == State.DISSOLVE:
@@ -86,11 +108,13 @@ func take_hit(lit: bool) -> bool:
 		if state == State.DORMANT or state == State.SEARCH:
 			go(State.CHASE)
 		return false
-	health -= 1
+	var before := _tuning.health - health
+	health -= _tuning.counter_wounds if is_off_balance() else 1
+	opening = 0.0
 	if health <= 0:
 		go(State.DISSOLVE)
 	elif state == State.STAGGER:
 		time_in_state = 0.0 if _tuning.stagger_every == 1 else time_in_state
-	elif (_tuning.health - health) % _tuning.stagger_every == 0:
+	elif (_tuning.health - health) / _tuning.stagger_every > before / _tuning.stagger_every:
 		go(State.STAGGER)
 	return true

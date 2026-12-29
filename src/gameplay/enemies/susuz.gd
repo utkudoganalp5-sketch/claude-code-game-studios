@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## SusuzBrain decides; this moves, strikes and poses. Design: game-concept.md, Combat.
 
 signal gone
+## It heard something and gets up.
+signal brain_woke
 signal shook(at: Vector2)
 signal sounded(cue: StringName, at: Vector2)
 
@@ -12,6 +14,8 @@ signal sounded(cue: StringName, at: Vector2)
 
 ## Seconds it stands still when a blow lands.
 const HOLD := 0.075
+## Up to here its body and arms reach: over the highest jump.
+const BODY_HEIGHT := 150.0
 
 var brain: SusuzBrain
 ## Set by the chapter: takes a point in the world, returns whether it is lit.
@@ -25,6 +29,7 @@ var _heard: bool = false
 var _heard_at: float = 0.0
 var _hold: float = 0.0
 var _hit_done: bool = false
+var _arm_was_up: bool = false
 
 @onready var rig: SilhouetteRig = $Rig
 
@@ -60,6 +65,11 @@ func hear(at: Vector2, radius: float) -> void:
 
 func can_be_hit() -> bool:
 	return brain.state != SusuzBrain.State.DISSOLVE and not _human
+
+
+## Whether somebody at a point can't get past it.
+func bars_way(feet: Vector2, rolling: bool) -> bool:
+	return not _human and brain.bars_way(rolling) and absf(feet.y - global_position.y) < BODY_HEIGHT
 
 
 ## Turns it into the person it was, or back.
@@ -99,6 +109,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := _nearest_target()
 	var distance := INF if target == null else global_position.distance_to(target.global_position)
+	if tuning.bars_way and target and absf(target.global_position.y - global_position.y) < BODY_HEIGHT:
+		distance = absf(target.global_position.x - global_position.x) # it never walks under a jump
 	var lit: bool = is_lit.call(global_position + Vector2(0, -50))
 	brain.tick(delta, _heard, distance)
 	_heard = false
@@ -118,8 +130,10 @@ func _physics_process(delta: float) -> void:
 			_strike(target)
 	if lit:
 		speed *= tuning.lit_speed_scale
-	if is_on_floor() and speed > 0.0 and not _floor_ahead():
+	if is_on_floor() and not _floor_ahead():
 		speed = 0.0
+		if brain.is_off_balance(): # it never stumbles over an edge
+			velocity.x = 0.0
 	velocity.x = move_toward(velocity.x, facing * speed, 900.0 * delta)
 	velocity.y += tuning.gravity * delta
 	move_and_slide()
@@ -151,13 +165,23 @@ func _strike(target: Node2D) -> void:
 	var gap := target.global_position - global_position
 	if absf(gap.y) < tuning.strike_height and gap.x * facing > -16.0 and absf(gap.x) < tuning.strike_reach:
 		var hero := target as Player
+		if _is_walled(target):
+			return
 		if hero.is_rolling_clear():
 			_hit_done = true
 			brain.opening = tuning.off_balance
 			rig.jolt = 0.8
+			velocity.x = facing * tuning.stumble
 			hero.slipped.emit()
 			return
 		_hit_done = hero.take_hit(global_position)
+
+
+## A wall between the two takes the blow.
+func _is_walled(target: Node2D) -> bool:
+	var up := Vector2(0, -64)
+	var look := PhysicsRayQueryParameters2D.create(global_position + up, target.global_position + up, 1)
+	return not get_world_2d().direct_space_state.intersect_ray(look).is_empty()
 
 
 func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:
@@ -165,6 +189,7 @@ func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:
 		SusuzBrain.State.SEARCH:
 			if from == SusuzBrain.State.DORMANT:
 				sounded.emit(&"wake", global_position)
+				brain_woke.emit()
 		SusuzBrain.State.WINDUP:
 			sounded.emit(&"growl", global_position)
 		SusuzBrain.State.STRIKE:
@@ -183,6 +208,10 @@ func _on_brain_changed(from: SusuzBrain.State, to: SusuzBrain.State) -> void:
 
 func _pose(delta: float, lit: bool) -> void:
 	var state := brain.state
+	if tuning.bars_way and brain.is_arm_up() and not _arm_was_up: # now there is room to roll through
+		DustPuff.sparks(get_parent().get_parent(), global_position + Vector2(-facing * 6.0, -112.0), facing)
+		sounded.emit(&"swing", global_position)
+	_arm_was_up = brain.is_arm_up()
 	var down := state == SusuzBrain.State.DORMANT
 	rig.facing = facing
 	rig.pose = SilhouetteRig.Pose.STAND

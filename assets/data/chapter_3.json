@@ -281,6 +281,9 @@
 		"fight": "It won't fall in the dark. Lure it into the light, then strike.",
 		"slab": "The planks stand only in the memory. Ring the bell and cross them. The crust beyond stands only now.",
 		"echo": "Ring the bell to bring the daylight. Only then can the Echo be hurt.",
+		"roll": "The gap is too low to walk through. Roll under it.",
+		"through": "It won't let you past. When it raises its arm, roll through.",
+		"counter": "It lost its balance. Strike now, while it stands in the light.",
 		"unread_near": "There are tracks here you haven't read. Go back to where the sand glows."
 	},
 	"guide": [
@@ -293,10 +296,11 @@
 		{"x": 8000, "hint": "slab"},
 		{"x": 9270, "hint": "bridge"},
 		{"x": 10360, "hint": "fight"},
+		{"x": 11420, "hint": "roll"},
 		{"x": 11750, "hint": ""},
 		{"x": 11960, "hint": "echo"},
 		{"x": 13250, "hint": ""}
-	],
+],
 	"goals": [
 		{"x": 200, "text": "Find the voice in the well"},
 		{"x": 2300, "text": "Follow the memory to its end"},
