@@ -13,7 +13,7 @@ void fragment() {
 	vec2 p = at.xz; float far = -VERTEX.z;
 	float slow = texture(grain, p * 0.013 + 0.4).r; vec2 k = vec2(21.0, 9.45);
 	float a = dot(p, k) + texture(grain, p * 0.045).r * 17.6 + slow * 28.8; float deep = 0.35 + 0.65 * smoothstep(0.38, 0.6, slow);
-	float r = (sin(a) * 0.5 + 0.5) * deep; vec2 g = k * cos(a) * 0.5 * deep * 0.0135 * (1.0 - smoothstep(16.0, 46.0, far));
+	float wave = sin(a) * 0.5 + 0.5; float r = wave * wave * (3.0 - 2.0 * wave) * deep; vec2 g = k * cos(a) * 0.5 * deep * 0.0115 * (1.0 - smoothstep(8.0, 34.0, far));
 	vec2 t = (p - field.xy) / field.zw; float trod = 0.0;
 	if (t.y > 0.0 && t.y < 1.0 && t.x > 0.0 && t.x < 1.0) {
 		vec2 px = 1.0 / vec2(textureSize(prints, 0)); float h = textureLod(prints, t, 0.0).r;
@@ -25,8 +25,8 @@ void fragment() {
 	float sun = COLOR.a; if (m.x > 0.0 && m.x < 1.0 && m.y > 0.0 && m.y < 1.0) sun = textureLod(shade, vec2(m.x, m.y), 0.0).r;
 	sun *= open_sky(at);
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - at); // low sun glances off the grains
-	vec3 light = SUN_LIGHT * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
+	vec3 light = SUN_LIGHT * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT * 1.35 + vec3(0.02, 0.015, 0.06) + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
 	float glint = smoothstep(0.66, 0.74, texture(grain, p * 19.0).r) * sun * smoothstep(17.0, 7.0, far); // grains that catch the sun
 	light += vec3(1.5, 1.2, 0.8) * glint;
-	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.93 + 0.12 * r) * (1.0 - trod * 0.3));
+	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.95 + 0.10 * r * (1.0 - smoothstep(8.0, 30.0, far))) * mix(vec3(1.0), vec3(1.10, 0.93, 0.80), smoothstep(0.4, 0.65, texture(grain, p * 0.021 + 0.7).r)) * (1.0 - trod * 0.3));
 }

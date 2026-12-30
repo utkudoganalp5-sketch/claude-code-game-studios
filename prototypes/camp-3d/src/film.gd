@@ -1,6 +1,7 @@
 extends SceneTree
 ## Films the robot's play of one place, from its first to its last moment. Example:
 ## godot --write-movie out.avi --fixed-fps 24 -s res://src/film.gd -- well
+## Two more numbers film only from one second to another; the rest passes undrawn (cut it off afterwards).
 func _initialize() -> void:
 	var only: String = (OS.get_cmdline_user_args() + PackedStringArray(["camp"]))[0]
 	var c: Camp3D = load("res://camp.tscn").instantiate()
@@ -22,7 +23,16 @@ func _initialize() -> void:
 		story.go(only)
 	while story.place_name != only:
 		await process_frame
+	var span := OS.get_cmdline_user_args().slice(1)
+	var frame := 0
 	while story.place_name == only and not story.over:
+		if span.size() == 2:
+			RenderingServer.render_loop_enabled = frame >= float(span[0]) * 24.0
+			if frame > float(span[1]) * 24.0:
+				print("cut from ", Engine.get_process_frames() - (float(span[1]) - float(span[0])) * 24.0)
+				quit()
+				return
+		frame += 1
 		await process_frame
 	if story.over:
 		await create_timer(4.0).timeout

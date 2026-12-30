@@ -6,6 +6,8 @@ extends Node3D
 const SUN := Vector3(-0.42, 0.36, -0.83)
 const SKY_SUN := Vector3(-0.235, 0.12, -0.965)
 const FIRE := Vector3(4.6, 0.0, -0.95)
+const STONE: Texture2D = preload("res://models/stone.png")
+const CLOTH: Texture2D = preload("res://models/cloth.png")
 const PER_METRE := 51.2
 
 static var grain: NoiseTexture2D
@@ -16,6 +18,9 @@ var _baked: Array[ShaderMaterial] = []
 var _puffs: Array[CPUParticles3D] = []
 var _next_puff := 0
 var _pixels := 1.1e6 ## how many are drawn; it follows the frame rate
+var _was_rate: float = 0.0
+var _no_help: int = 0
+var _held_sharp: int = 0
 var _frames := 0
 var _since := 0
 var _clock := 0.0
@@ -162,7 +167,7 @@ func prop(what: String, sand: bool = false) -> MeshInstance3D:
 		m.set_shader_parameter("sand", Echo3D.SAND)
 		part.material_override = m
 	else:
-		part.material_override = _bake("baked", 0.7, 0.6)
+		part.material_override = _bake("baked", Vector2(0.7, 0.7), 0.8, 0.5)
 	here.add_child(part)
 	return part
 
@@ -222,10 +227,10 @@ func show_prints() -> void:
 	_shown.update(_prints)
 
 
-func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float = 0.0, amount: float = 0.0, from: float = 0.0) -> ShaderMaterial:
+func _bake(look: String, scale_: Vector2 = Vector2(0.45, 0.45), bump: float = 0.8, worn: float = 0.45, cloth: bool = false, through: float = 0.0, amount: float = 0.0, from: float = 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/%s.gdshader" % look)
-	for pair: Array in [["grain", grain], ["grain_scale", scale_], ["rough", rough], ["through", through], ["amount", amount], ["from_height", from]]:
+	for pair: Array in [["grain", grain], ["skin", CLOTH if cloth else STONE], ["skin_scale", scale_], ["bump", bump], ["worn", worn], ["through", through], ["amount", amount], ["from_height", from]]:
 		m.set_shader_parameter(pair[0], pair[1])
 	_baked.append(m)
 	return m
@@ -250,11 +255,17 @@ func _dress() -> void:
 	sand.set_shader_parameter("shade", load("res://models/%s_shade.png" % place))
 	sand.set_shader_parameter("field", Vector4(_field.position.x, _field.position.y, _field.size.x, _field.size.y))
 	sand.set_shader_parameter("laid", course.laid)
-	var stone := _bake("baked", 0.45, 0.75)
+	var stone := _tinted(_bake("baked", Vector2(0.42, 0.42), 1.0, 0.6), Vector3(1.32, 1.46, 1.68))
+	stone.set_shader_parameter("dusty", 0.85)
 	var looks: Dictionary[String, Material] = {
-		"Sand": sand, "Fabric": _bake("baked", 1.3, 0.4, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", 1.6, 0.35), "Stone": stone, "FarStone": _bake("baked", 0.10, 0.55),
-		"Rocks": stone, "Goods": _tinted(_bake("baked", 1.1, 0.5), Vector3(1.35, 1.3, 1.3)), "Logs": _bake("baked", 1.7, 0.8), "Wood": _bake("baked", 1.4, 0.6), "Rope": _bake("baked"),
-		"Trunk": _bake("baked", 1.0, 0.7), "Leaves": _tinted(_bake("baked", 0.9, 0.35, 0.7, 0.012, 2.5), Vector3(0.75, 1.75, 0.95)), "Grass": _tinted(_bake("baked", 0.9, 0.3, 0.6, 0.12), Vector3(0.95, 1.2, 0.8))}
+		"Sand": sand, "Stone": stone, "Rocks": stone,
+		"Fabric": _bake("baked", Vector2(1.6, 1.6), 0.5, 0.35, true, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", Vector2(2.0, 2.0), 0.6, 0.4, true),
+		"FarStone": _tinted(_bake("baked", Vector2(0.10, 0.10), 0.8, 0.4), Vector3(1.15, 1.22, 1.4)),
+		"Goods": _tinted(_bake("baked", Vector2(1.1, 1.1), 0.5, 0.35), Vector3(1.5, 1.4, 1.4)),
+		"Logs": _bake("baked", Vector2(0.5, 2.6), 0.9, 0.6), "Wood": _tinted(_bake("baked", Vector2(2.6, 0.5), 0.8, 0.5), Vector3(1.4, 1.3, 1.25)),
+		"Rope": _bake("baked", Vector2(3.0, 3.0), 0.5, 0.4), "Trunk": _tinted(_bake("baked", Vector2(0.9, 1.5), 1.0, 0.6), Vector3(1.35, 1.25, 1.2)),
+		"Leaves": _tinted(_bake("baked", Vector2(1.5, 1.5), 0.3, 0.3, true, 0.7, 0.012, 2.5), Vector3(0.75, 1.75, 0.95)),
+		"Grass": _tinted(_bake("baked", Vector2(1.5, 1.5), 0.2, 0.2, true, 0.6, 0.12), Vector3(0.95, 1.2, 0.8))}
 	for part: MeshInstance3D in _world.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = looks[String(part.name)]
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -291,7 +302,7 @@ func _light() -> void:
 	e.ambient_light_energy = 0.8
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.86, 0.55, 0.47)
+	e.fog_light_color = Color(0.80, 0.52, 0.52)
 	e.fog_density = 0.0065
 	e.fog_sun_scatter = 0.10
 	e.fog_sky_affect = 0.0
@@ -537,13 +548,36 @@ func _process(_delta: float) -> void:
 		var rate := _frames * 1000.0 / (now - _since)
 		_since = now
 		_frames = 0
-		if rate < 52.0:
-			_pixels = maxf(_pixels * (0.62 if rate < 35.0 else 0.82), 3.2e5)
-		elif rate > 58.0:
-			_pixels = minf(_pixels * 1.06, 2.0e6)
+		_suit(rate)
 		rate_text = "%d fps  %%%d  %d ms" % [roundi(rate), roundi(get_viewport().scaling_3d_scale * 100.0), roundi(1000.0 * (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)))]
 	var size := get_window().size
 	get_viewport().scaling_3d_scale = clampf(snappedf(sqrt(_pixels / maxf(1.0, size.x * size.y)), 0.05), 0.2, 1.0)
+
+
+## Draws fewer points when the picture is slow, and more when there is room. A device that saves power
+## draws 30 a second whatever it is given: if fewer points do not help, the sharpness comes back.
+func _suit(rate: float) -> void:
+	if _held_sharp > 0:
+		_held_sharp -= 1
+		return
+	if rate < 52.0:
+		if _was_rate > 0.0 and rate < _was_rate * 1.08:
+			_no_help += 1
+		else:
+			_no_help = 0
+		_was_rate = rate
+		if _no_help >= 3:
+			_pixels = maxf(_pixels, 1.1e6)
+			_held_sharp = 60
+			_no_help = 0
+			_was_rate = 0.0
+			return
+		_pixels = maxf(_pixels * (0.62 if rate < 35.0 else 0.82), 3.2e5)
+	else:
+		_was_rate = 0.0
+		_no_help = 0
+		if rate > 58.0:
+			_pixels = minf(_pixels * 1.06, 2.4e6)
 
 
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.

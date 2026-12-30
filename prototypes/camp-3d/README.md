@@ -13,4 +13,5 @@ Question: does chapter 1 look and play better with real 3D models and light, see
 - Run it: open this folder in Godot 4.7 and play. "Watch it play" starts the robot (`src/pilot.gd`); a touch takes over.
 - `src/shot.gd` plays it through and takes stills, `src/film.gd` films one place, and `src/check.gd` tries what the
   robot never does: wrong answers, falls, shut gates, dying, saving, pausing (argument: well, rest or court).
+- `src/check_away.gd` tries a phone call, power saving and a slow chip. `art/skins.py` draws the stone and cloth tiles.
 - Left out against the 2D chapter: the opening where the player writes the name in the sand.

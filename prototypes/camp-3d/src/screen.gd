@@ -103,6 +103,34 @@ func _ready() -> void:
 	rate.add_theme_font_size_override(&"font_size", 16)
 	rate.position = Vector2(16, 12)
 	add_child(rate)
+	get_window().size_changed.connect(fit)
+	fit()
+
+
+## A call or another app: the game waits where it is.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
+		controls.release()
+		if _pause.visible and not get_tree().paused:
+			_toggle_pause()
+
+
+## Suits the words and buttons to the device: larger on a phone, and clear of its camera and corners.
+func fit() -> void:
+	var window := get_window()
+	var long := maxf(window.size.x, window.size.y) / maxf(1.0, minf(window.size.x, window.size.y))
+	window.content_scale_factor = 1.15 if long > 1.9 else 1.0
+	var edge := Vector4.ZERO # left, top, right, bottom, in the picture's own points
+	if OS.has_feature("mobile") and not OS.has_feature("web"):
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		var k := get_viewport().get_visible_rect().size.x / maxf(1.0, window.size.x)
+		edge = Vector4(safe.position.x, safe.position.y, window.size.x - safe.end.x, window.size.y - safe.end.y).max(Vector4.ZERO) * k
+	controls.inset = Vector3(edge.x, edge.z, edge.w * 0.5)
+	_pause.offset_left = -78.0 - edge.z
+	_pause.offset_right = -20.0 - edge.z
+	rate.position.x = 16.0 + edge.x
+	_row.offset_left = maxf(0.0, edge.x)
+	_row.offset_right = -maxf(0.0, edge.z)
 
 
 func _input(event: InputEvent) -> void:
@@ -216,6 +244,7 @@ func _toggle_pause() -> void:
 	if get_tree().paused:
 		close_pause()
 		return
+	controls.release()
 	get_tree().paused = true
 	_fade.color.a = 0.55
 	card("Paused", "")

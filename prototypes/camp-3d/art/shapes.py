@@ -84,7 +84,7 @@ class Mesh:
 
     def box(s, c, size, color, rough=.0, turn=0., n=6, bevel=.12, tilt=0.):
         """A worn stone block or a crate: a cube of n x n faces, rounded and beaten."""
-        g = np.linspace(-1, 1, n + 1)
+        g = np.linspace(-1, 1, n + 1); whole = Mesh()   # all six sides go in together: one flat side alone has no outside
         for ax in range(3):
             for sg in (-1, 1):
                 a, b = np.meshgrid(g, g, indexing='ij'); p = np.zeros((n + 1, n + 1, 3))
@@ -95,8 +95,9 @@ class Mesh:
                 if rough: q = q + rough * np.stack([fbm(q * 2.1 + np.asarray(c) * 3 + 7 * k, 4) for k in range(3)], 1)
                 ca, sa, ct, st = math.cos(turn), math.sin(turn), math.cos(tilt), math.sin(tilt)
                 q = q @ np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]]) @ np.array([[ca, sa, 0], [-sa, ca, 0], [0, 0, 1]])
-                s.grid(q.reshape(n + 1, n + 1, 3) + np.asarray(c), color)
-        return s
+                k = np.arange((n + 1) ** 2).reshape(n + 1, n + 1); b = len(whole.v); whole.v += q.tolist()
+                whole.f += [[b + int(i) for i in f] for f in np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4)]
+        return s.add(np.array(whole.v) + np.asarray(c), whole.f, color)
 
     def tinted(s, amount, scale, seed=0):
         """Breaks the flat colour with stains."""

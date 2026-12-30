@@ -20,6 +20,9 @@ var trace_near: bool = false:
 				_held.erase(finger)
 		queue_redraw()
 
+## Room to keep at the left, right and bottom, for a rounded corner, a camera or a home bar.
+var inset := Vector3.ZERO
+
 var _stick_finger: int = -1
 var _origin := Vector2.ZERO
 var _knob := Vector2.ZERO
@@ -49,7 +52,7 @@ func release() -> void:
 
 
 func _centre(button: Array) -> Vector2:
-	return size - (button[1] as Vector2)
+	return size - (button[1] as Vector2) - Vector2(inset.y, inset.z)
 
 
 func _input(event: InputEvent) -> void:
@@ -104,7 +107,7 @@ func _push(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	var rest := Vector2(170, size.y - 150)
+	var rest := Vector2(170 + inset.x, size.y - 150 - inset.z)
 	var base := _origin if _stick_finger >= 0 else rest
 	draw_circle(base, STICK, Color(PALE, 0.07))
 	draw_arc(base, STICK, 0, TAU, 48, Color(PALE, 0.3), 2.5, true)
