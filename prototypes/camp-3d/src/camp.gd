@@ -79,6 +79,7 @@ func _ready() -> void:
 	_light()
 	_fire()
 	_air()
+	_life()
 	for i: int in range(0, 29): # Eli's tracks lead away east
 		if i % 13 != 7:
 			press(Vector3(-0.1 + i * 0.40, 0.0, 0.30 + (0.07 if i % 2 else -0.07) + 0.08 * sin(i * 0.5)), 1.0, 0.75)
@@ -118,6 +119,11 @@ func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float
 	return m
 
 
+func _tinted(m: ShaderMaterial, tint: Vector3) -> ShaderMaterial:
+	m.set_shader_parameter("tint", tint)
+	return m
+
+
 func _dress() -> void:
 	_prints.fill(Color(0.5, 0, 0))
 	_shown = ImageTexture.create_from_image(_prints)
@@ -129,8 +135,8 @@ func _dress() -> void:
 	var stone := _bake("baked", 0.45, 0.75)
 	var looks: Dictionary[String, Material] = {
 		"Sand": sand, "Fabric": _bake("baked", 1.3, 0.4, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", 1.6, 0.35), "Stone": stone, "FarStone": _bake("baked", 0.10, 0.55),
-		"Rocks": stone, "Goods": _bake("baked", 1.1, 0.5), "Logs": _bake("baked", 1.7, 0.8), "Wood": _bake("baked", 1.4, 0.6), "Rope": _bake("baked"),
-		"Trunk": _bake("baked", 1.0, 0.7), "Leaves": _bake("baked", 0.9, 0.35, 0.7, 0.012, 2.5), "Grass": _bake("baked", 0.9, 0.3, 0.6, 0.12)}
+		"Rocks": stone, "Goods": _tinted(_bake("baked", 1.1, 0.5), Vector3(1.35, 1.3, 1.3)), "Logs": _bake("baked", 1.7, 0.8), "Wood": _bake("baked", 1.4, 0.6), "Rope": _bake("baked"),
+		"Trunk": _bake("baked", 1.0, 0.7), "Leaves": _tinted(_bake("baked", 0.9, 0.35, 0.7, 0.012, 2.5), Vector3(0.75, 1.75, 0.95)), "Grass": _tinted(_bake("baked", 0.9, 0.3, 0.6, 0.12), Vector3(0.95, 1.2, 0.8))}
 	for part: MeshInstance3D in $World.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = looks[String(part.name)]
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -163,7 +169,7 @@ func _light() -> void:
 	e.ambient_light_energy = 0.8
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.82, 0.50, 0.36)
+	e.fog_light_color = Color(0.86, 0.55, 0.47)
 	e.fog_density = 0.0065
 	e.fog_sun_scatter = 0.10
 	e.fog_sky_affect = 0.0
@@ -246,7 +252,7 @@ func _fire() -> void:
 	grow.add_point(Vector2(1, 3.4))
 	smoke.scale_amount_curve = grow
 	add_child(smoke)
-	var sparks := _specks(16, 2.4, 0.028, _soft(Color(3.0, 1.2, 0.3), true))
+	var sparks := _specks(26, 2.8, 0.034, _soft(Color(3.0, 1.2, 0.3), true))
 	sparks.position = FIRE + Vector3(0, 0.25, 0)
 	sparks.direction = Vector3(-0.2, 1, 0)
 	sparks.spread = 22.0
@@ -276,6 +282,96 @@ func _air() -> void:
 	veil.initial_velocity_min = 0.7
 	veil.initial_velocity_max = 1.5
 	add_child(veil)
+
+
+## Birds, pennants, lanterns and shafts of sun: small things that move, a draw call each.
+func _life() -> void:
+	var wings := SurfaceTool.new()
+	wings.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]: # UV.x: how far out on the wing
+		for corner: Array in [[Vector3(0.16, 0, 0), 0.0], [Vector3(-0.14, 0, 0), 0.0], [Vector3(-0.10, 0, 0.62 * side), 1.0]]:
+			wings.set_uv(Vector2(corner[1], 0))
+			wings.add_vertex(corner[0])
+	var flock := MultiMesh.new()
+	flock.transform_format = MultiMesh.TRANSFORM_3D
+	flock.mesh = wings.commit()
+	flock.instance_count = 11
+	for i: int in flock.instance_count:
+		flock.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(i * 0.9 - 4.0, sin(i * 2.4) * 1.1, cos(i * 1.7) * 2.0)))
+	var birds := MultiMeshInstance3D.new()
+	birds.multimesh = flock
+	birds.material_override = _bake("birds")
+	birds.position = Vector3(8, 8.5, -26)
+	birds.custom_aabb = AABB(Vector3(-40, -6, -20), Vector3(80, 12, 40))
+	add_child(birds)
+	_pennants(Vector3(0.62, 3.55, -3.55), Vector3(9.1, 4.4, -2.7), 15)
+	_pennants(Vector3(-0.35, 2.45, -2.7), Vector3(0.62, 3.55, -3.55), 4)
+	for at: Vector3 in [Vector3(-0.15, 1.62, -1.75), Vector3(-3.95, 1.55, -1.75), Vector3(1.95, 0.80, -2.1)]:
+		var lamp := MeshInstance3D.new()
+		var glass := SphereMesh.new()
+		glass.radius = 0.075
+		glass.height = 0.20
+		glass.radial_segments = 8
+		glass.rings = 4
+		lamp.mesh = glass
+		var hot := StandardMaterial3D.new()
+		hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hot.albedo_color = Color(1.0, 0.86, 0.5)
+		lamp.material_override = hot
+		lamp.position = at
+		add_child(lamp)
+		_halo(at, 1.15, Color(1.0, 0.55, 0.16, 0.42))
+	var ray := QuadMesh.new()
+	ray.size = Vector2(1.0, 9.0)
+	for i: int in 5:
+		var shaft := MeshInstance3D.new()
+		shaft.mesh = ray
+		var m := _bake("shaft")
+		m.set_shader_parameter("beat", i * 1.7)
+		shaft.material_override = m
+		shaft.position = Vector3([-5.6, 0.9, 7.2, 11.6, 21.9][i], 2.6, -3.4 - 0.5 * (i % 2))
+		shaft.rotation.z = -0.62
+		shaft.scale.x = 0.8 + 0.35 * (i % 3)
+		add_child(shaft)
+
+
+func _halo(at: Vector3, size: float, color: Color) -> void:
+	var halo := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	halo.mesh = quad
+	var shine := _soft(color, true)
+	shine.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.material_override = shine
+	halo.position = at + Vector3(0, 0, 0.12)
+	add_child(halo)
+
+
+## Coloured cloths on a line between two points; they hang and flutter.
+func _pennants(from: Vector3, to: Vector3, count: int) -> void:
+	var dyes: Array[Color] = [Color("20b5a6"), Color("f2b33d"), Color("d8433b"), Color("5a62d6"), Color("f0e2c0")]
+	var cloths := SurfaceTool.new()
+	cloths.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var on := func(k: float) -> Vector3: return from.lerp(to, k) - Vector3(0, k * (1.0 - k) * from.distance_to(to) * 0.42, 0)
+	for i: int in count * 2: # the line itself
+		var a: Vector3 = on.call(i / (count * 2.0))
+		var b: Vector3 = on.call((i + 1) / (count * 2.0))
+		for corner: Vector3 in [a, b, b - Vector3(0, 0.02, 0), a, b - Vector3(0, 0.02, 0), a - Vector3(0, 0.02, 0)]:
+			cloths.set_color(Color(0.12, 0.08, 0.07))
+			cloths.set_uv(Vector2.ZERO)
+			cloths.add_vertex(corner)
+	for i: int in count:
+		var k := (i + 0.5) / count
+		var wide := 0.17 / from.distance_to(to)
+		var tip: Vector3 = on.call(k) - Vector3(0, 0.46, 0)
+		for corner: Array in [[on.call(k - wide), 0.0], [on.call(k + wide), 0.0], [tip, 1.0]]:
+			cloths.set_color(dyes[i % dyes.size()].srgb_to_linear())
+			cloths.set_uv(Vector2(i * 0.7, corner[1]))
+			cloths.add_vertex(corner[0])
+	var line := MeshInstance3D.new()
+	line.mesh = cloths.commit()
+	line.material_override = _bake("pennant")
+	add_child(line)
 
 
 func puff(at: Vector3, hard: float) -> void:

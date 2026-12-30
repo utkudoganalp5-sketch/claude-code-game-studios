@@ -26,5 +26,7 @@ void fragment() {
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - at); // low sun glances off the grains
 	vec3 light = SUN_LIGHT * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
 	float here = smoothstep(told.x - 0.3, told.x, p.x) * smoothstep(told.y + 0.3, told.y, p.x);
+	float glint = smoothstep(0.66, 0.74, texture(grain, p * 19.0).r) * sun * smoothstep(17.0, 7.0, far); // grains that catch the sun
+	light += vec3(1.5, 1.2, 0.8) * glint;
 	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.93 + 0.12 * r) * (1.0 - trod * 0.3) + vec3(1.0, 0.56, 0.16) * here * trod * told.z);
 }
