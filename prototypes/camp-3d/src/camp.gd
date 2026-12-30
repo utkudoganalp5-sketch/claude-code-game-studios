@@ -9,6 +9,12 @@ const FIRE := Vector3(4.6, 0.0, -0.95)
 const FIELD := Rect2(-12.0, -0.8, 40.0, 1.6)
 const PIXELS := Vector2i(4096, 164)
 
+## The tour the demo plays by itself: stick, where it ends (or seconds, when standing), orbit, nearness.
+const TOUR: Array[Vector4] = [
+	Vector4(0.0, 2.0, 0.0, 0.0), Vector4(0.5, 3.4, 0.0, 0.25), Vector4(0.0, 5.0, 0.65, 1.0), Vector4(0.5, 6.6, -0.7, 0.95),
+	Vector4(0.0, 2.5, -0.95, 1.0), Vector4(1.0, 11.4, 0.0, 0.1), Vector4(0.0, 2.5, 0.0, 0.0), Vector4(-0.5, 7.4, 0.8, 0.9),
+	Vector4(-1.0, -1.0, 0.0, 0.2)]
+
 static var grain: NoiseTexture2D
 var _prints := Image.create_empty(PIXELS.x, PIXELS.y, false, Image.FORMAT_RF)
 var _shown: ImageTexture
@@ -21,6 +27,10 @@ var _near_goal := 0.0
 var _look := Vector3(-1.0, 0.0, 0.0)
 var _from := -1.0
 var _drag := 0.0
+var _step := -1 ## where the tour is; -1 while a player plays
+var _crackle: AudioStreamPlayer
+var _stood := 0.0
+var _play: Button
 var _flag := MeshInstance3D.new()
 @onready var _hero: Hero3D = $Hero
 @onready var _camera: Camera3D = $Camera
@@ -76,6 +86,8 @@ func _ready() -> void:
 		_film(int(OS.get_cmdline_user_args()[1]))
 	else:
 		_buttons()
+		_sound("res://audio/wind.ogg", -8.0)
+		_crackle = _sound("res://audio/fire.ogg", -14.0)
 
 
 func _sway(amount: float, from: float, through: float, weave: float) -> ShaderMaterial:
@@ -321,7 +333,14 @@ func _physics_process(delta: float) -> void:
 	_glow.light_energy = 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0)
 	var keys := Input.get_axis(&"ui_left", &"ui_right") * (1.0 if Input.is_key_pressed(KEY_SHIFT) else 0.5)
 	if "film" not in OS.get_cmdline_user_args():
-		_hero.want = keys if keys != 0.0 else _drag
+		if keys != 0.0:
+			_tour(-1)
+		if _step >= 0:
+			_guide(delta)
+		else:
+			_hero.want = keys if keys != 0.0 else _drag
+	if _crackle:
+		_crackle.volume_linear = 0.7 * exp(-absf(_hero.position.x - FIRE.x) * 0.4)
 	_look.x = lerpf(_look.x, _hero.position.x + 1.1 * _hero.facing * (1.0 - _near), 1.0 - exp(-delta * 1.9))
 	_orbit = lerpf(_orbit, _orbit_goal, 1.0 - exp(-delta * 1.1))
 	_near = lerpf(_near, _near_goal, 1.0 - exp(-delta * 1.1))
@@ -341,16 +360,58 @@ func _buttons() -> void:
 	b.custom_minimum_size = Vector2(210, 60)
 	b.focus_mode = Control.FOCUS_NONE
 	layer.add_child(b)
+	_play = Button.new()
+	_play.text = "Tanıtımı oynat"
+	_play.add_theme_font_size_override(&"font_size", 24)
+	_play.position = Vector2(250, 20)
+	_play.custom_minimum_size = Vector2(210, 60)
+	_play.focus_mode = Control.FOCUS_NONE
+	_play.pressed.connect(_tour.bind(0))
+	layer.add_child(_play)
+	_tour(0)
 	var views: Array[Vector2] = [Vector2(0, 0), Vector2(0, 0.55), Vector2(0.95, 1), Vector2(-0.8, 0.9)]
 	var at := [0]
 	b.pressed.connect(func() -> void:
+		_tour(-1)
 		at[0] = (at[0] + 1) % views.size()
 		_orbit_goal = views[at[0]].x
 		_near_goal = views[at[0]].y)
 
 
+## Starts the tour at a step, or gives the hero back to the player with -1.
+func _tour(step: int) -> void:
+	_step = step
+	_stood = 0.0
+	_play.visible = step < 0
+
+
+func _guide(delta: float) -> void:
+	var now := TOUR[_step]
+	_hero.want = now.x
+	_orbit_goal = now.z
+	_near_goal = now.w
+	_stood += delta
+	if (now.x == 0.0 and _stood > now.y) or (now.x != 0.0 and (_hero.position.x - now.y) * now.x > 0.0):
+		_tour((_step + 1) % TOUR.size())
+
+
+func _sound(file: String, loud: float) -> AudioStreamPlayer:
+	var stream := load(file) as AudioStreamOggVorbis
+	stream.loop = true
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = loud
+	player.autoplay = true
+	add_child(player)
+	return player
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if event.pressed and _step >= 0:
+			_tour(-1)
+			_orbit_goal = 0.0
+			_near_goal = 0.0
 		_from = event.position.x if event.pressed else -1.0
 		_drag = 0.0
 	elif (event is InputEventScreenDrag or event is InputEventMouseMotion) and _from >= 0.0:
