@@ -5,7 +5,7 @@ extends Node
 const CUES: Dictionary[StringName, Array] = {
 	&"step": ["step_1", "step_2", "step_3", "step_4", "step_5", "step_6"], &"soft": ["soft_step_1", "soft_step_2", "soft_step_3"],
 	&"swing": ["swing_1", "swing_2"], &"growl": ["growl_1", "growl_2"]}
-const LOUD: Dictionary[StringName, float] = {&"step": -13.0, &"soft": -20.0, &"roll": -5.0, &"jump": -9.0, &"land": -7.0, &"chime": -8.0, &"gust": -6.0}
+const LOUD: Dictionary[StringName, float] = {&"step": -13.0, &"soft": -20.0, &"roll": -5.0, &"jump": -9.0, &"land": -7.0, &"chime": -8.0, &"gust": -6.0, &"stone": -7.0, &"quake": -3.0, &"whisper": -7.0}
 
 var _pool: Array[AudioStreamPlayer] = []
 var _next: int = 0
@@ -14,6 +14,8 @@ var _calm: AudioStreamPlayer
 var _danger: AudioStreamPlayer
 var _fire: AudioStreamPlayer
 var _fear: float = 0.0
+var _storm: AudioStreamPlayer
+var _theme: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	_fire = _loop("fire", -14.0)
 	_calm = _loop("music_calm", -16.0)
 	_danger = _loop("music_danger", -60.0)
+	_storm = _loop("storm", -60.0)
 
 
 func _loop(file: String, loud: float) -> AudioStreamPlayer:
@@ -63,9 +66,23 @@ func hush() -> void:
 	_voice.stop()
 
 
+func end_theme() -> void:
+	if is_instance_valid(_theme):
+		_theme.queue_free()
+
+
+func storm(strength: float) -> void:
+	_storm.volume_linear = 0.8 * strength
+
+
+## The caravan's music, over everything else.
+func theme() -> void:
+	_theme = _loop("theme", -7.0)
+
+
 ## danger 0..1; from_fire in metres.
 func mood(danger: float, from_fire: float, delta: float) -> void:
 	_fear = move_toward(_fear, danger, delta * 0.6)
-	_calm.volume_linear = 0.17 * (1.0 - _fear)
+	_calm.volume_linear = 0.17 * (1.0 - _fear) * (0.0 if is_instance_valid(_theme) else 1.0)
 	_danger.volume_linear = 0.30 * _fear
 	_fire.volume_linear = 0.7 * exp(-from_fire * 0.4)

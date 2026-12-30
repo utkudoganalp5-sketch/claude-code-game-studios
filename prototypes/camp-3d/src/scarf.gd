@@ -7,6 +7,8 @@ const LINK := 0.066
 var root: Vector3
 var side: Vector3 = Vector3.BACK
 var drag: Vector3
+var wide: float = 1.0
+var dye := Color(0.02, 0.46, 0.34)
 var _at := PackedVector3Array()
 var _old := PackedVector3Array()
 var _mesh := ImmediateMesh.new()
@@ -16,6 +18,7 @@ var _clock := 0.0
 func _ready() -> void:
 	mesh = _mesh
 	top_level = true
+	global_transform = Transform3D.IDENTITY # its points are places in the world
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 
 
@@ -50,11 +53,11 @@ func _draw() -> void:
 	for i: int in COUNT:
 		var along := (_at[mini(i + 1, COUNT - 1)] - _at[maxi(i - 1, 0)]).normalized()
 		var across := (side + Vector3(0, 0.55 * sin(_clock * 2.4 - i * 0.45), 0)).slide(along).normalized()
-		var half := across * lerpf(0.045, 0.075, i / float(COUNT))
-		_mesh.surface_set_color(Color(0.02, 0.46, 0.34) * (0.75 + 0.35 * sin(i * 1.1) * 0.5))
+		var half := across * wide * lerpf(0.045, 0.075, i / float(COUNT))
+		_mesh.surface_set_color(dye * (0.75 + 0.35 * sin(i * 1.1) * 0.5))
 		_mesh.surface_set_normal(along.cross(across))
 		_mesh.surface_add_vertex(_at[i] - half)
-		_mesh.surface_set_color(Color(0.02, 0.46, 0.34))
+		_mesh.surface_set_color(dye)
 		_mesh.surface_set_normal(along.cross(across))
 		_mesh.surface_add_vertex(_at[i] + half)
 	_mesh.surface_end()

@@ -33,7 +33,13 @@ var state := State.FREE
 var health: int = 3
 ## Off while a scene or a track has the player.
 var awake: bool = true
-var foe: Husk3D
+var foes: Array[Husk3D] = []
+## Bends down to a track.
+var kneel: bool = false
+## A scene walks it to this x.
+var _stroll: float = INF
+## The stone it leans on, this step; its speed is the hero's then.
+var stone: PushStone3D
 
 var _time: float = 0.0
 var _coyote: float = 0.0
@@ -66,6 +72,21 @@ func dress(grain: Texture2D) -> void:
 			noise_made.emit(position.x, 5.5))
 
 
+func stroll(x: float) -> void:
+	_stroll = x
+
+
+## Falls out of the world.
+func lose() -> void:
+	if state == State.DEAD:
+		return
+	health = 0
+	health_changed.emit(0.0)
+	_go_to(State.DEAD)
+	sounded.emit(&"death")
+	died.emit()
+
+
 func landed(speed: float) -> void:
 	if speed > 2.0:
 		sounded.emit(&"land")
@@ -81,6 +102,9 @@ func revive(at: Vector2) -> void:
 	_safe = safe_time
 	tuck = 0.0
 	facing = 1.0
+	kneel = false
+	_stroll = INF
+	stone = null
 	health_changed.emit(1.0)
 
 
@@ -160,8 +184,8 @@ func play(delta: float) -> void:
 	travel(delta)
 	tuck = 1.0 if state == State.ROLL else 0.0
 	spin = TAU * smoothstep(0.0, 1.0, minf(1.0, _time / roll_time)) if state == State.ROLL else 0.0
-	lean = move_toward(lean, 0.45 if state == State.HURT else -0.9 if state == State.DEAD else 0.0, delta * 6.0)
-	crouch = move_toward(crouch, 1.0 if state == State.DEAD else 0.0, delta * (3.0 if state == State.DEAD else 7.0))
+	lean = move_toward(lean, 0.45 if state == State.HURT else -0.9 if state == State.DEAD else -0.30 if stone else 0.0, delta * 6.0)
+	crouch = move_toward(crouch, 1.0 if state == State.DEAD else 0.85 if kneel else 0.0, delta * (3.0 if state == State.DEAD else 2.2 if kneel else 5.0))
 	show_body(delta)
 	skin.set_shader_parameter("burn", 0.0)
 	_hang_scarf(delta)
@@ -169,6 +193,10 @@ func play(delta: float) -> void:
 
 func _free(delta: float) -> void:
 	var axis := Input.get_axis(&"move_left", &"move_right") if awake else 0.0
+	if _stroll != INF:
+		axis = 0.5 * signf(_stroll - position.x) if absf(_stroll - position.x) > 0.1 else 0.0
+		if axis == 0.0:
+			facing = 1.0
 	if Input.is_action_pressed(&"sneak"):
 		axis = clampf(axis, -0.5, 0.5)
 	var top := 0.0
@@ -176,6 +204,8 @@ func _free(delta: float) -> void:
 		facing = signf(axis)
 		top = walk_speed if absf(axis) < 0.62 else run_speed
 	velocity.x = move_toward(velocity.x, signf(axis) * top, (acceleration if top > 0.0 else friction) * (1.0 if grounded else 0.6) * delta)
+	if stone:
+		velocity.x = stone.speed
 	if _buffer > 0.0 and _coyote > 0.0:
 		_buffer = 0.0
 		_coyote = 0.0
@@ -208,29 +238,32 @@ func _roll() -> void:
 
 
 func _strike() -> void:
-	if _hit_done or _time < attack_from or _time > attack_to or foe == null or not foe.can_be_hit():
+	if _hit_done or _time < attack_from or _time > attack_to:
 		return
-	var gap := foe.position.x - position.x
-	if gap * facing > -0.2 and absf(gap) < attack_reach and absf(foe.position.y - position.y) < 1.3:
-		_hit_done = true
-		foe.take_hit(position.x)
-		_hold = hold_hit
+	for foe: Husk3D in foes:
+		var gap := foe.position.x - position.x
+		if foe.can_be_hit() and gap * facing > -0.2 and absf(gap) < attack_reach + foe.wide * 0.4 and absf(foe.position.y - position.y) < 1.3:
+			_hit_done = true
+			foe.take_hit(position.x)
+			_hold = hold_hit
+			return
 
 
 ## Nobody walks through a Husk; a roll that comes too early bounces off.
 func _meet_foe() -> void:
-	if foe == null or velocity.x == 0.0 or state in [State.HURT, State.DEAD]:
-		return
-	var gap := foe.position.x - position.x
-	if gap * velocity.x <= 0.0 or absf(gap) > 0.62 or not foe.bars_way(position.y, state == State.ROLL):
-		return
-	if state == State.ROLL:
-		_go_to(State.HURT)
-		velocity = Vector2(-signf(gap) * 2.8, 1.4)
-		sounded.emit(&"thud")
-		dusted.emit(position, 1.0)
-	else:
-		velocity.x = 0.0
+	for foe: Husk3D in foes:
+		var gap := foe.position.x - position.x
+		if velocity.x == 0.0 or state in [State.HURT, State.DEAD]:
+			return
+		if gap * velocity.x <= 0.0 or absf(gap) > foe.wide or not foe.bars_way(position.y, state == State.ROLL):
+			continue
+		if state == State.ROLL:
+			_go_to(State.HURT)
+			velocity = Vector2(-signf(gap) * 2.8, 1.4)
+			sounded.emit(&"thud")
+			dusted.emit(position, 1.0)
+		else:
+			velocity.x = 0.0
 
 
 ## The left arm swings against its leg; the right one carries the staff, and strikes with it.
@@ -249,6 +282,13 @@ func _arms(tip: float) -> void:
 		arm = lerpf(lerpf(arm, 2.5, up), 1.15, out)
 		fore = lerpf(lerpf(fore, 3.2, up), 1.35, out)
 		tilt = lerpf(lerpf(tilt, 1.0, up), -1.75, out)
+	if stone: # both hands on it
+		arm = 1.30
+		fore = 1.62
+		tilt = 0.15
+		_put("armL", 1.35, 0.0, Vector3.ZERO, -0.06)
+		_put("foreL", 1.60, 0.0, Vector3.ZERO, -0.02)
+		_put("handL", 2.3)
 	_put("armR", arm, 0.0, Vector3.ZERO, 0.10)
 	_put("foreR", fore, 0.0, Vector3.ZERO, 0.04)
 	_put("handR", fore + 0.2)

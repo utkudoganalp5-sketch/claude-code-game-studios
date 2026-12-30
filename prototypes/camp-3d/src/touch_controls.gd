@@ -119,23 +119,25 @@ func _draw() -> void:
 		if down:
 			draw_circle(at, radius, Color(PALE, 0.35))
 		draw_arc(at, radius, 0, TAU, 48, Color(PALE, 0.55), 2.5, true)
-		_icon(button[0], at, Color(PALE, 0.9))
+		draw_icon(self, button[0], at, Color(PALE, 0.9))
 
 
-func _icon(action: StringName, at: Vector2, ink: Color) -> void:
+## The picture of a button, for the button itself and for hints about it.
+static func draw_icon(on: CanvasItem, action: StringName, at: Vector2, ink: Color, k: float = 1.0) -> void:
 	match action:
 		&"jump":
-			draw_polyline([at + Vector2(-18, 4), at + Vector2(0, -15), at + Vector2(18, 4)], ink, 5.0, true)
-			draw_line(at + Vector2(0, -12), at + Vector2(0, 20), ink, 5.0, true)
+			on.draw_polyline([at + Vector2(-18, 4) * k, at + Vector2(0, -15) * k, at + Vector2(18, 4) * k], ink, 5.0 * k, true)
+			on.draw_line(at + Vector2(0, -12) * k, at + Vector2(0, 20) * k, ink, 5.0 * k, true)
 		&"attack":
-			draw_line(at + Vector2(-17, 17), at + Vector2(10, -10), ink, 5.0, true)
-			draw_arc(at + Vector2(12, -7), 8.0, -3.6, 0.9, 14, ink, 4.0, true)
+			on.draw_line(at + Vector2(-17, 17) * k, at + Vector2(10, -10) * k, ink, 5.0 * k, true)
+			on.draw_arc(at + Vector2(12, -7) * k, 8.0 * k, -3.6, 0.9, 14, ink, 4.0 * k, true)
 		&"roll":
-			draw_arc(at, 15.0, -2.4, 2.4, 24, ink, 4.5, true)
-			draw_colored_polygon([at + Vector2(-19, 13), at + Vector2(-2, 6), at + Vector2(-6, 21)], ink)
-		&"interact":
-			draw_set_transform(at + Vector2(0, 5), 0.0, Vector2(0.72, 1.0))
-			draw_circle(Vector2.ZERO, 13.0, ink)
-			draw_set_transform(Vector2.ZERO)
-			for i: int in 4:
-				draw_circle(at + Vector2(-9 + i * 6, -14 + absf(i - 1.3) * 2.0), 3.6 - i * 0.4, ink)
+			on.draw_arc(at, 15.0 * k, -2.4, 2.4, 24, ink, 4.5 * k, true)
+			on.draw_colored_polygon([at + Vector2(-19, 13) * k, at + Vector2(-2, 6) * k, at + Vector2(-6, 21) * k], ink)
+		&"interact": # a bare foot, as in the sand
+			on.draw_set_transform(at + Vector2(0, 5) * k, 0.25, Vector2(0.62, 1.0) * k)
+			on.draw_circle(Vector2(0, -4), 12.0, ink)
+			on.draw_circle(Vector2(1, 9), 9.0, ink)
+			on.draw_set_transform(Vector2.ZERO)
+			for i: int in 5:
+				on.draw_circle(at + Vector2(-3 + i * 4.4, -16 + pow(i, 1.6) * 1.25) * k, (4.2 - i * 0.5) * k, ink)

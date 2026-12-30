@@ -195,12 +195,12 @@ for jx, jy, jz in jit:
         for c in range(W): px[r, c] += tree.ray_cast(Vector((GX[r, c] + jx * .04, GY[r, c] + jy * .04, GZ[r, c])), d, 40)[3] is None
 px /= 3; k = np.array([1, 2, 1]) / 4
 for ax in (0, 1): px = np.apply_along_axis(lambda m: np.convolve(np.pad(m, 1, 'edge'), k, 'valid'), ax, px)
-img = bpy.data.images.new('shade', W, H); img.colorspace_settings.name = 'Non-Color'; img.pixels.foreach_set(np.repeat(px[:, :, None], 4, 2).astype('f4').ravel()); img.filepath_raw = sys.argv[1].replace('camp.glb', 'shade.png'); img.file_format = 'PNG'; img.save()
+img = bpy.data.images.new('shade', W, H); img.colorspace_settings.name = 'Non-Color'; img.pixels.foreach_set(np.repeat(px[:, :, None], 4, 2).astype('f4').ravel()); img.filepath_raw = sys.argv[1].replace('camp.glb', 'camp_shade.png'); img.file_format = 'PNG'; img.save()
 import json
 solids = [[12.3, 0, 13.25, .41], [13.2, 0, round(EDGE, 2), 1.0], [GATE[0], GATE[2], GATE[1], GATE[3]]]   # x, from, x, to
 def lit(x):
     top = max([0] + [s[3] for s in solids[:2] if s[0] <= x <= s[2]])
     return round(sum(tree.ray_cast(Vector((x, 0, top + h)), sun, 40)[3] is None for h in (.4, .8, 1.2, 1.5)) / 4, 2)
-json.dump(dict(solids=solids, first=-12., step=.1, sun=[lit(x) for x in np.arange(-12, 30, .1)]), open(sys.argv[1].replace('camp.glb', 'path.json'), 'w'))
+json.dump(dict(solids=solids, first=-12., step=.1, sun=[lit(x) for x in np.arange(-12, 30, .1)]), open(sys.argv[1].replace('camp.glb', 'camp.json'), 'w'))
 everything = near + [sand_o, far_o, pt, pl, grass_o]; save(sys.argv[1], everything)
 print({o.name: len(o.data.polygons) for o in everything}); print('path', [round(float(ground(x, 0.)), 3) for x in range(-6, 14, 2)])

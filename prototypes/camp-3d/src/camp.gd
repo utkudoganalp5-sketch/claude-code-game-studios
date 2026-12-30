@@ -1,16 +1,16 @@
 class_name Camp3D
 extends Node3D
-## PROTOTYPE - NOT FOR PRODUCTION. The camp in real 3D: light, sand that keeps tracks, wind, fire and the camera.
-## What happens in it is in story.gd.
+## PROTOTYPE - NOT FOR PRODUCTION. One place of the chapter at a time in real 3D: light, sand that keeps
+## tracks, wind, fire and the camera. What happens in it is in story.gd and the place_*.gd files.
 
 const SUN := Vector3(-0.42, 0.36, -0.83)
 const SKY_SUN := Vector3(-0.235, 0.12, -0.965)
 const FIRE := Vector3(4.6, 0.0, -0.95)
-const FIELD := Rect2(-12.0, -0.8, 40.0, 1.6)
-const PIXELS := Vector2i(2048, 82)
+const PER_METRE := 51.2
 
 static var grain: NoiseTexture2D
-var _prints := Image.create_empty(PIXELS.x, PIXELS.y, false, Image.FORMAT_R8)
+var _field := Rect2(-12.0, -0.8, 40.0, 1.6) ## where the sand keeps prints: x and z
+var _prints: Image
 var _shown: ImageTexture
 var _baked: Array[ShaderMaterial] = []
 var _puffs: Array[CPUParticles3D] = []
@@ -20,7 +20,7 @@ var _frames := 0
 var _since := 0
 var _clock := 0.0
 var _crackle: AudioStreamPlayer
-var _flag := MeshInstance3D.new()
+var _props: Node
 
 ## Shown by the story: the frame rate, and what the camera is told.
 var rate_text: String = ""
@@ -28,16 +28,29 @@ var orbit_goal: float = 0.0
 var near_goal: float = 0.0
 ## When set, the camera looks at this spot on the ground instead of the hero.
 var reading: float = INF
-var course := Course.new("res://models/path.json")
-var _told := 0.0
+var course: Course
+var place: String = ""
+## Everything that belongs to the present place, thrown away with it.
+var here: Node3D
+var foes: Array[Husk3D] = []
+var _world: Node3D
+var _dust_box: CPUParticles3D
+var _shot_on := false
+var _shot := 0.0
+var _shot_time := 1.0
+var _shot_a: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _shot_b: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _now: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+## Extra height of the view, for tall enemies.
+var rise: float = 0.0
+var shake: float = 0.0
+var _rise := 0.0
 var _orbit := 0.0
 var _near := 0.0
 var _read := 0.0
 var _read_at := 0.0
 var _look := Vector2(-2.6, 0.0)
-var _sand: ShaderMaterial
 @onready var hero: Hero3D = $Hero
-@onready var husk: Husk3D = $Husk
 @onready var echo: Echo3D = $Echo
 @onready var _camera: Camera3D = $Camera
 
@@ -75,20 +88,10 @@ static func noise(as_normal: bool) -> NoiseTexture2D:
 
 func _ready() -> void:
 	grain = noise(false)
-	_dress()
 	_light()
-	_fire()
 	_air()
-	_life()
-	for i: int in range(0, 29): # Eli's tracks lead away east
-		if i % 13 != 7:
-			press(Vector3(-0.1 + i * 0.40, 0.0, 0.30 + (0.07 if i % 2 else -0.07) + 0.08 * sin(i * 0.5)), 1.0, 0.75)
-	show_prints()
-	for body: Figure3D in [hero, husk, echo]:
-		body.course = course
+	for body: Figure3D in [hero, echo]:
 		body.dress(grain)
-	hero.foe = husk
-	husk.hero = hero
 	echo.hero = hero
 	hero.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void:
 		if hero.position.y < 0.05:
@@ -100,14 +103,123 @@ func _ready() -> void:
 	add_child(Story.new(self))
 
 
+## Puts another place round the hero.
+func load_place(what: String, shafts: Array) -> void:
+	if _world:
+		_world.free()
+		here.free()
+	foes.clear()
+	hero.foes = foes
+	_baked.clear()
+	place = what
+	course = Course.new("res://models/%s.json" % what)
+	hero.course = course
+	echo.course = course
+	here = Node3D.new()
+	add_child(here)
+	_world = (load("res://models/%s.glb" % what) as PackedScene).instantiate()
+	add_child(_world)
+	_field = Rect2(course.first, -0.8, course.last - course.first, 1.6)
+	_dress()
+	_birds(course.first + 20.0)
+	_shafts(shafts)
+	var at_camp := what == "camp"
+	if at_camp:
+		_fire()
+		_life()
+	tell_all("lamp", 1.0 if at_camp else 0.0)
+	for body: Figure3D in [hero, echo]:
+		body.skin.set_shader_parameter("lamp", 1.0 if at_camp else 0.0)
+
+
+## A Husk of this place, or its giant.
+func add_foe(at: Vector2, giant: bool = false) -> Husk3D:
+	var foe: Husk3D = Giant3D.new() if giant else Husk3D.new()
+	var model := (load("res://models/husk.glb") as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * (1.95 if giant else 1.08)
+	foe.add_child(model)
+	here.add_child(foe)
+	foe.course = course
+	foe.dress(grain)
+	foe.skin.set_shader_parameter("lamp", 0.0)
+	foe.hero = hero
+	foe.start = at
+	foe.reset()
+	foes.append(foe)
+	return foe
+
+
+## A part from models/props.glb, dressed like the rest of the place.
+func prop(what: String, sand: bool = false) -> MeshInstance3D:
+	if _props == null:
+		_props = (load("res://models/props.glb") as PackedScene).instantiate()
+	var part := MeshInstance3D.new()
+	part.mesh = (_props.find_child(what, true, false) as MeshInstance3D).mesh
+	if sand:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://src/figure.gdshader")
+		m.set_shader_parameter("grain", grain)
+		m.set_shader_parameter("sand", Echo3D.SAND)
+		part.material_override = m
+	else:
+		part.material_override = _bake("baked", 0.7, 0.6)
+	here.add_child(part)
+	return part
+
+
+## A flat shadow under a part, away from the sun.
+func shade(part: MeshInstance3D, ground: float, dark: float = 0.6) -> ShaderMaterial:
+	var flat := MeshInstance3D.new()
+	flat.mesh = part.mesh
+	flat.extra_cull_margin = 8.0
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/shadow.gdshader")
+	m.set_shader_parameter("ground", ground)
+	m.set_shader_parameter("dark", dark)
+	flat.material_override = m
+	part.add_child(flat)
+	return m
+
+
+func tell_all(what: String, value: Variant) -> void:
+	for m: ShaderMaterial in _baked:
+		m.set_shader_parameter(what, value)
+
+
+## The drifting shadow: its middle and half its width.
+func set_cloud(at: float, half: float) -> void:
+	course.cloud = Vector2(at, half)
+	tell_all("cloud", course.cloud)
+
+
+## Takes the camera from wherever it is to a spot, looking at another.
+func shot(from: Vector3, to: Vector3, seconds: float) -> void:
+	_shot_a = _now.duplicate()
+	_shot_b = [from, to]
+	_shot = 0.0 if seconds > 0.0 else 1.0
+	_shot_time = maxf(seconds, 0.01)
+	_shot_on = true
+
+
+## Gives the camera back to the hero.
+func release(seconds: float = 1.0) -> void:
+	if not _shot_on:
+		return
+	_shot_a = _now.duplicate()
+	_shot = 0.0
+	_shot_time = maxf(seconds, 0.01)
+	_shot_on = false
+
+
+## Sets the view on the hero at once, after a change of place.
+func settle() -> void:
+	_look = Vector2(hero.position.x + 1.5, maxf(0.0, hero.position.y) * 0.8)
+	_shot_on = false
+	_shot = 1.0
+
+
 func show_prints() -> void:
 	_shown.update(_prints)
-
-
-## Makes the tracks between two places shine; 0 lets them go dark.
-func tell(from: float, to: float, strength: float) -> void:
-	_told = strength
-	_sand.set_shader_parameter("told", Vector4(from, to, strength, 0.0))
 
 
 func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float = 0.0, amount: float = 0.0, from: float = 0.0) -> ShaderMaterial:
@@ -119,39 +231,49 @@ func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float
 	return m
 
 
+## A material of the place, for things made elsewhere.
+func dress_in(look: String) -> ShaderMaterial:
+	return _bake(look)
+
+
 func _tinted(m: ShaderMaterial, tint: Vector3) -> ShaderMaterial:
 	m.set_shader_parameter("tint", tint)
 	return m
 
 
 func _dress() -> void:
+	_prints = Image.create_empty(int(_field.size.x * PER_METRE), 82, false, Image.FORMAT_R8)
 	_prints.fill(Color(0.5, 0, 0))
 	_shown = ImageTexture.create_from_image(_prints)
 	var sand := _bake("sand")
-	_sand = sand
 	sand.set_shader_parameter("prints", _shown)
-	sand.set_shader_parameter("shade", load("res://models/shade.png"))
-	sand.set_shader_parameter("field", Vector4(FIELD.position.x, FIELD.position.y, FIELD.size.x, FIELD.size.y))
+	sand.set_shader_parameter("shade", load("res://models/%s_shade.png" % place))
+	sand.set_shader_parameter("field", Vector4(_field.position.x, _field.position.y, _field.size.x, _field.size.y))
+	sand.set_shader_parameter("laid", course.laid)
 	var stone := _bake("baked", 0.45, 0.75)
 	var looks: Dictionary[String, Material] = {
 		"Sand": sand, "Fabric": _bake("baked", 1.3, 0.4, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", 1.6, 0.35), "Stone": stone, "FarStone": _bake("baked", 0.10, 0.55),
 		"Rocks": stone, "Goods": _tinted(_bake("baked", 1.1, 0.5), Vector3(1.35, 1.3, 1.3)), "Logs": _bake("baked", 1.7, 0.8), "Wood": _bake("baked", 1.4, 0.6), "Rope": _bake("baked"),
 		"Trunk": _bake("baked", 1.0, 0.7), "Leaves": _tinted(_bake("baked", 0.9, 0.35, 0.7, 0.012, 2.5), Vector3(0.75, 1.75, 0.95)), "Grass": _tinted(_bake("baked", 0.9, 0.3, 0.6, 0.12), Vector3(0.95, 1.2, 0.8))}
-	for part: MeshInstance3D in $World.find_children("*", "MeshInstance3D", true, false):
+	for part: MeshInstance3D in _world.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = looks[String(part.name)]
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _flag_pole() -> void:
+	var flag := MeshInstance3D.new()
 	var cloth := PlaneMesh.new()
 	cloth.size = Vector2(1.5, 0.5)
 	cloth.subdivide_width = 24
 	cloth.subdivide_depth = 6
 	cloth.orientation = PlaneMesh.FACE_Z
-	_flag.mesh = cloth
-	_flag.position = Vector3(0.63 - 0.76, 3.8, -3.6)
+	flag.mesh = cloth
+	flag.position = Vector3(0.63 - 0.76, 3.8, -3.6)
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
 	m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled; void vertex(){ float k=1.0-UV.x; VERTEX.y=VERTEX.y*(1.0-0.75*k)-0.16*k*k; VERTEX.z+=k*0.24*sin(TIME*5.0-k*7.0); VERTEX.y+=k*0.07*sin(TIME*4.1-k*5.0); } void fragment(){ ALBEDO=vec3(0.62,0.075,0.035)*(0.8+0.35*sin(TIME*5.0-(1.0-UV.x)*7.0+1.2)); }"
-	_flag.material_override = m
-	add_child(_flag)
+	flag.material_override = m
+	here.add_child(flag)
 
 
 func _light() -> void:
@@ -229,7 +351,7 @@ func _fire() -> void:
 		flame.material_override = m
 		flame.position = FIRE + Vector3((i - 1) * 0.13, 0.07, 0.05 * i)
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(flame)
+		here.add_child(flame)
 	var halo := MeshInstance3D.new() # the fire's glow in the air
 	var round_ := QuadMesh.new()
 	round_.size = Vector2(2.6, 2.6)
@@ -238,7 +360,7 @@ func _fire() -> void:
 	shine.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	halo.material_override = shine
 	halo.position = FIRE + Vector3(0, 0.4, 0.3)
-	add_child(halo)
+	here.add_child(halo)
 	var smoke := _specks(12, 6.0, 0.55, _soft(Color(0.42, 0.30, 0.33, 0.20), false))
 	smoke.position = FIRE + Vector3(0, 0.5, 0)
 	smoke.direction = Vector3(-0.35, 1, 0)
@@ -251,7 +373,7 @@ func _fire() -> void:
 	grow.add_point(Vector2(0, 0.35))
 	grow.add_point(Vector2(1, 3.4))
 	smoke.scale_amount_curve = grow
-	add_child(smoke)
+	here.add_child(smoke)
 	var sparks := _specks(26, 2.8, 0.034, _soft(Color(3.0, 1.2, 0.3), true))
 	sparks.position = FIRE + Vector3(0, 0.25, 0)
 	sparks.direction = Vector3(-0.2, 1, 0)
@@ -259,7 +381,7 @@ func _fire() -> void:
 	sparks.gravity = Vector3(-0.25, 0.1, 0)
 	sparks.initial_velocity_min = 0.4
 	sparks.initial_velocity_max = 1.0
-	add_child(sparks)
+	here.add_child(sparks)
 
 
 func _air() -> void:
@@ -272,6 +394,7 @@ func _air() -> void:
 	dust.initial_velocity_min = 0.2
 	dust.initial_velocity_max = 0.7
 	add_child(dust)
+	_dust_box = dust
 	var veil := _specks(6, 7.0, 3.2, _soft(Color(0.95, 0.56, 0.33, 0.09), false)) # sand creeping over the ground
 	veil.position = Vector3(4, 0.12, -3)
 	veil.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -284,8 +407,8 @@ func _air() -> void:
 	add_child(veil)
 
 
-## Birds, pennants, lanterns and shafts of sun: small things that move, a draw call each.
-func _life() -> void:
+## Small things that move, a draw call each.
+func _birds(x: float) -> void:
 	var wings := SurfaceTool.new()
 	wings.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: float in [-1.0, 1.0]: # UV.x: how far out on the wing
@@ -301,9 +424,13 @@ func _life() -> void:
 	var birds := MultiMeshInstance3D.new()
 	birds.multimesh = flock
 	birds.material_override = _bake("birds")
-	birds.position = Vector3(8, 8.5, -26)
+	birds.position = Vector3(x, 8.5, -26)
 	birds.custom_aabb = AABB(Vector3(-40, -6, -20), Vector3(80, 12, 40))
-	add_child(birds)
+	here.add_child(birds)
+
+
+func _life() -> void:
+	_flag_pole()
 	_pennants(Vector3(0.62, 3.55, -3.55), Vector3(9.1, 4.4, -2.7), 15)
 	_pennants(Vector3(-0.35, 2.45, -2.7), Vector3(0.62, 3.55, -3.55), 4)
 	for at: Vector3 in [Vector3(-0.15, 1.62, -1.75), Vector3(-3.95, 1.55, -1.75), Vector3(1.95, 0.80, -2.1)]:
@@ -319,20 +446,23 @@ func _life() -> void:
 		hot.albedo_color = Color(1.0, 0.86, 0.5)
 		lamp.material_override = hot
 		lamp.position = at
-		add_child(lamp)
+		here.add_child(lamp)
 		_halo(at, 1.15, Color(1.0, 0.55, 0.16, 0.42))
+
+
+func _shafts(spots: Array) -> void:
 	var ray := QuadMesh.new()
 	ray.size = Vector2(1.0, 9.0)
-	for i: int in 5:
+	for i: int in spots.size():
 		var shaft := MeshInstance3D.new()
 		shaft.mesh = ray
 		var m := _bake("shaft")
 		m.set_shader_parameter("beat", i * 1.7)
 		shaft.material_override = m
-		shaft.position = Vector3([-5.6, 0.9, 7.2, 11.6, 21.9][i], 2.6, -3.4 - 0.5 * (i % 2))
+		shaft.position = Vector3(spots[i], 2.6, -3.4 - 0.5 * (i % 2))
 		shaft.rotation.z = -0.62
 		shaft.scale.x = 0.8 + 0.35 * (i % 3)
-		add_child(shaft)
+		here.add_child(shaft)
 
 
 func _halo(at: Vector3, size: float, color: Color) -> void:
@@ -344,7 +474,7 @@ func _halo(at: Vector3, size: float, color: Color) -> void:
 	shine.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	halo.material_override = shine
 	halo.position = at + Vector3(0, 0, 0.12)
-	add_child(halo)
+	here.add_child(halo)
 
 
 ## Coloured cloths on a line between two points; they hang and flutter.
@@ -371,7 +501,7 @@ func _pennants(from: Vector3, to: Vector3, count: int) -> void:
 	var line := MeshInstance3D.new()
 	line.mesh = cloths.commit()
 	line.material_override = _bake("pennant")
-	add_child(line)
+	here.add_child(line)
 
 
 func puff(at: Vector3, hard: float) -> void:
@@ -418,12 +548,12 @@ func _process(_delta: float) -> void:
 
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.
 func press(at: Vector3, way: float, deep: float) -> void:
-	var middle := (Vector2(at.x + 0.045 * way, at.z) - FIELD.position) / FIELD.size * Vector2(PIXELS)
-	var per := Vector2(PIXELS) / FIELD.size
+	var middle := (Vector2(at.x + 0.045 * way, at.z) - _field.position) / _field.size * Vector2(_prints.get_size())
+	var per := Vector2(_prints.get_size()) / _field.size
 	for y: int in range(-6, 7):
 		for x: int in range(-11, 12):
 			var px := Vector2i(int(middle.x) + x, int(middle.y) + y)
-			if not Rect2i(Vector2i.ZERO, PIXELS).has_point(px):
+			if not Rect2i(Vector2i.ZERO, _prints.get_size()).has_point(px):
 				continue
 			var d := Vector2(x / per.x * way, y / per.y)
 			var wide := 0.046 + 0.012 * smoothstep(-0.02, 0.08, d.x) - 0.005 * exp(-pow((d.x + 0.015) / 0.04, 2.0))
@@ -436,32 +566,45 @@ func press(at: Vector3, way: float, deep: float) -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	hero.play(delta)
-	husk.play(delta)
+	for foe: Husk3D in foes:
+		foe.play(delta)
 	echo.play(delta)
-	var fire := 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0)
-	for m: ShaderMaterial in _baked:
-		m.set_shader_parameter("fire", fire)
-	for body: Figure3D in [hero, husk, echo]:
-		body.skin.set_shader_parameter("fire", fire)
+	var fire := 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0) if place == "camp" else 0.0
+	if place == "camp":
+		tell_all("fire", fire)
+	hero.skin.set_shader_parameter("fire", fire)
+	echo.skin.set_shader_parameter("fire", fire)
+	_dust_box.position.x = _look.x
 	_follow(delta)
 
 
-## Eases towards the hero, or down to the tracks being read.
+## Eases towards the hero, down to the tracks being read, or along a shot.
 func _follow(delta: float) -> void:
 	var slow := 1.0 - exp(-delta * 2.2)
 	_look.x = lerpf(_look.x, hero.position.x + 1.5 * hero.facing * (1.0 - _near), slow)
-	_look.y = lerpf(_look.y, course.floor_at(hero.position.x, hero.position.y) * 0.8, slow)
+	_look.y = lerpf(_look.y, maxf(-1.5, course.floor_at(hero.position.x, hero.position.y)) * 0.8, slow)
 	_orbit = lerpf(_orbit, orbit_goal, 1.0 - exp(-delta * 1.1))
 	_near = lerpf(_near, near_goal, 1.0 - exp(-delta * 1.1))
+	_rise = lerpf(_rise, rise, 1.0 - exp(-delta * 1.1))
 	_read = move_toward(_read, 0.0 if reading == INF else 1.0, delta * 0.9)
 	if reading != INF:
 		_read_at = reading
-	var away := lerpf(12.6, 5.4, _near)
+	var away := lerpf(12.6, 5.4, _near) + _rise * 2.2
 	var eye := Vector3(sin(_orbit), 0, cos(_orbit)) * away
-	var from := Vector3(_look.x, _look.y + lerpf(1.9, 1.35, _near), 0.0) + eye
-	var to := Vector3(_look.x, _look.y + lerpf(1.75, 1.12, _near), 0.0)
+	var from := Vector3(_look.x, _look.y + lerpf(1.9, 1.35, _near) + _rise * 0.6, 0.0) + eye
+	var to := Vector3(_look.x, _look.y + lerpf(1.75, 1.12, _near) + _rise * 0.45, 0.0)
 	var k := smoothstep(0.0, 1.0, _read)
-	from = from.lerp(Vector3(_read_at + 0.1, 3.5, 4.3), k)
+	from = from.lerp(Vector3(_read_at + 0.1, 3.6, 4.7), k)
 	to = to.lerp(Vector3(_read_at + 0.1, 0.0, 0.42), k)
-	_camera.position = from
+	_shot = minf(1.0, _shot + delta / _shot_time)
+	var s := smoothstep(0.0, 1.0, _shot)
+	if _shot_on:
+		from = _shot_a[0].lerp(_shot_b[0], s)
+		to = _shot_a[1].lerp(_shot_b[1], s)
+	elif _shot < 1.0:
+		from = _shot_a[0].lerp(from, s)
+		to = _shot_a[1].lerp(to, s)
+	_now = [from, to]
+	shake = move_toward(shake, 0.0, delta * 0.5)
+	_camera.position = from + Vector3(sin(_clock * 61.0), sin(_clock * 73.0 + 1.0), 0.0) * shake * 0.16
 	_camera.look_at(to)

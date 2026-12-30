@@ -1,6 +1,6 @@
 extends SceneTree
-## Plays the scene with the robot, prints what happens, and takes stills at the given seconds.
-## Args: <folder> <second> <second> ...
+## Plays the chapter with the robot, prints what happens, and takes stills at the given seconds.
+## Args: <folder> <place to begin> <second> <second> ...
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	RenderingServer.render_loop_enabled = false # needs --fixed-fps; only stills are drawn
@@ -11,24 +11,31 @@ func _initialize() -> void:
 	root.scaling_3d_scale = 1.0
 	var story: Story = c.get_children().filter(func(n: Node) -> bool: return n is Story)[0]
 	var stills: Array[float] = []
-	for s: String in a.slice(1):
+	for s: String in a.slice(2):
 		stills.append(float(s))
-	c.husk.gone.connect(func() -> void: print("husk gone at ", Engine.get_physics_frames() / 60.0, " health ", c.hero.health))
-	c.hero.died.connect(func() -> void: print("hero died"))
+	c.hero.died.connect(func() -> void: print("hero died at x=%.1f y=%.1f" % [c.hero.position.x, c.hero.position.y]))
 	var t := 0
-	var last := -99.0
-	while t < 60 * 130 and not story.over:
+	var was := ""
+	story.start(true)
+	if a[1] != "camp":
+		await create_timer(1.0, false, true).timeout
+		story.go(a[1])
+	while t < 60 * 260 and not story.over and not (a[0] == "-" and t > 200 and was != a[1] and was != ""):
 		await physics_frame
 		t += 1
-		if t == 30:
-			story.start(true)
-		if t % 180 == 0:
-			print("%.0fs x=%.1f y=%.2f state=%d husk=%d/%.1f echo=%.1f" % [t / 60.0, c.hero.position.x, c.hero.position.y, c.hero.state, c.husk.brain.state, c.husk.position.x, c.echo.position.x])
+		if was != story.place_name:
+			was = story.place_name
+			print("%.0fs -> %s" % [t / 60.0, was])
+		if t % 300 == 0:
+			var angry := c.foes.map(func(f: Husk3D) -> String: return "%s%d:%.0f" % [f.brain.state, f.brain.health, f.position.x] if f.visible else "x")
+			print("%.0fs x=%.1f y=%.1f st=%d hp=%d busy=%s foes=%s echo=%.1f" % [t / 60.0, c.hero.position.x, c.hero.position.y, c.hero.state, c.hero.health, story.busy, angry, c.echo.position.x if c.echo.visible else 0.0])
 		if not stills.is_empty() and t / 60.0 >= stills[0]:
 			RenderingServer.render_loop_enabled = true
 			for i: int in 3:
 				await process_frame
-			root.get_texture().get_image().save_png("%s/t%03d.png" % [a[0], int(stills.pop_front())])
+			root.get_texture().get_image().save_png("%s/%s_%03d.png" % [a[0], a[1], int(stills.pop_front())])
 			RenderingServer.render_loop_enabled = false
+			if stills.is_empty():
+				break
 	print("over=", story.over, " after ", t / 60.0)
 	quit()

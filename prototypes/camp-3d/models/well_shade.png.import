@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4mr6f1wle2qc"
-path="res://.godot/imported/shade.png-9422038f3e11ea19022d67da88190b6e.ctex"
+uid="uid://bnhtorjsnqji8"
+path="res://.godot/imported/well_shade.png-c6d96b0413a378538a27700d77a11b19.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://models/shade.png"
-dest_files=["res://.godot/imported/shade.png-9422038f3e11ea19022d67da88190b6e.ctex"]
+source_file="res://models/well_shade.png"
+dest_files=["res://.godot/imported/well_shade.png-c6d96b0413a378538a27700d77a11b19.ctex"]
 
 [params]
 

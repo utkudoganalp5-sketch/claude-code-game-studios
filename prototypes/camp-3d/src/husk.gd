@@ -13,7 +13,15 @@ const REACH := 1.65
 var tuning := SusuzTuning.new()
 var brain := SusuzBrain.new(tuning)
 var hero: Hero3D
-var home: float = 0.0
+var start := Vector2.ZERO
+## How near its body one can get.
+var wide: float = 0.62
+var reach: float = REACH
+## Never sleeps, keeps to its post.
+var restless: bool = false
+## A sand figure it runs after, blind to everyone else.
+var bait: Echo3D
+var pace: float = 1.0
 var _heard: bool = false
 var _heard_at: float = 0.0
 var _hit_done: bool = false
@@ -24,12 +32,16 @@ var _windup: float = 0.0
 var _swing: float = 0.0
 
 
-func reset(at: Vector2) -> void:
+func tune() -> void:
 	tuning.health = 3
+
+
+func reset() -> void:
+	tune()
 	brain = SusuzBrain.new(tuning)
 	brain.changed.connect(_on_changed)
-	position = Vector3(at.x, at.y, 0.0)
-	home = at.x
+	position = Vector3(start.x, start.y, 0.0)
+	bait = null
 	velocity = Vector2.ZERO
 	facing = -1.0
 	crouch = 1.0
@@ -50,7 +62,7 @@ func can_be_hit() -> bool:
 
 
 func bars_way(feet: float, rolling: bool) -> bool:
-	return visible and absf(feet - position.y) < 1.7 and brain.bars_way(rolling)
+	return visible and bait == null and absf(feet - position.y) < 1.7 and brain.bars_way(rolling)
 
 
 func is_lit() -> bool:
@@ -74,8 +86,14 @@ func play(delta: float) -> void:
 	if _hold > 0.0:
 		_hold -= delta
 		return
+	if bait and _run_after(delta):
+		return
+	position.z = move_toward(position.z, 0.0, delta)
 	var gap := hero.position.x - position.x
 	var far := INF if hero.state == Hero3D.State.DEAD or absf(hero.position.y - position.y) > 2.4 else absf(gap) * PIXELS
+	if restless and brain.state == SusuzBrain.State.DORMANT:
+		_heard_at = start.x
+		brain.go(SusuzBrain.State.SEARCH)
 	brain.tick(delta, _heard, far)
 	_heard = false
 	var speed := 0.0
@@ -87,7 +105,7 @@ func play(delta: float) -> void:
 		SusuzBrain.State.CHASE:
 			_heard_at = hero.position.x
 			facing = signf(gap)
-			speed = 2.0
+			speed = 2.0 * pace
 		SusuzBrain.State.STRIKE:
 			_strike(gap)
 	if is_lit():
@@ -102,8 +120,28 @@ func play(delta: float) -> void:
 	_look(delta)
 
 
+## Runs after the bait. Returns false when there is nothing left to run after.
+func _run_after(delta: float) -> bool:
+	if not bait.visible or bait.is_leaving():
+		bait = null
+		restless = false
+		_heard_at = position.x
+		if brain.state in [SusuzBrain.State.DORMANT, SusuzBrain.State.CHASE]:
+			brain.go(SusuzBrain.State.SEARCH)
+		return false
+	var gap := bait.position.x - position.x
+	if brain.state == SusuzBrain.State.DORMANT:
+		brain.go(SusuzBrain.State.SEARCH)
+	facing = signf(gap)
+	velocity.x = move_toward(velocity.x, facing * (2.7 if absf(gap) > 0.9 else 0.0), 15.0 * delta)
+	position.z = move_toward(position.z, bait.position.z - 0.2, delta * 1.6)
+	travel(delta)
+	_look(delta)
+	return true
+
+
 func _strike(gap: float) -> void:
-	if _hit_done or absf(hero.position.y - position.y) > 1.3 or gap * facing < -0.25 or absf(gap) > REACH:
+	if _hit_done or absf(hero.position.y - position.y) > 1.3 or gap * facing < -0.25 or absf(gap) > reach:
 		return
 	if hero.is_rolling_clear():
 		_hit_done = true

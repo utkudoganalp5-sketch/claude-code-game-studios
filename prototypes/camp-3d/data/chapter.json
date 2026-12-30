@@ -1,0 +1,801 @@
+{
+ "places": {
+  "camp": {
+   "goal": "Find out where Eli went",
+   "start": [
+    -2.9,
+    0
+   ],
+   "end": 27.6,
+   "next": "well",
+   "back": [
+    [
+     -2.9,
+     0
+    ],
+    [
+     11.0,
+     0
+    ],
+    [
+     23.0,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     9.6,
+     "jump"
+    ],
+    [
+     23.2,
+     "roll"
+    ]
+   ],
+   "shafts": [
+    -5.6,
+    0.9,
+    7.2,
+    11.6,
+    21.9
+   ]
+  },
+  "well": {
+   "goal": "Follow Eli's tracks east",
+   "start": [
+    -7.5,
+    0
+   ],
+   "end": 35.6,
+   "next": "rest",
+   "back": [
+    [
+     -7.5,
+     0
+    ],
+    [
+     3.4,
+     0
+    ],
+    [
+     14.9,
+     0
+    ],
+    [
+     20.9,
+     0
+    ],
+    [
+     31.3,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     4.0,
+     "stone"
+    ],
+    [
+     14.7,
+     "slab"
+    ]
+   ],
+   "shafts": [
+    -4,
+    2.6,
+    7.4,
+    14.6,
+    21.5,
+    32
+   ]
+  },
+  "rest": {
+   "goal": "Where did the caravan stop?",
+   "start": [
+    -8.0,
+    0
+   ],
+   "end": 44.2,
+   "next": "court",
+   "back": [
+    [
+     -8.0,
+     0
+    ],
+    [
+     6.4,
+     0
+    ],
+    [
+     14.9,
+     0
+    ],
+    [
+     31.9,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     6.8,
+     "plate"
+    ],
+    [
+     15.4,
+     "howl"
+    ],
+    [
+     31.8,
+     "lure"
+    ],
+    [
+     40.0,
+     "roll"
+    ]
+   ],
+   "shafts": [
+    -4.6,
+    0.8,
+    9.0,
+    21.5,
+    26.5,
+    32.5,
+    43
+   ]
+  },
+  "court": {
+   "goal": "Follow the caravan",
+   "start": [
+    -6.8,
+    0
+   ],
+   "end": 34.2,
+   "next": "",
+   "back": [
+    [
+     -6.8,
+     0
+    ],
+    [
+     -3.0,
+     0
+    ],
+    [
+     26.0,
+     2.0
+    ]
+   ],
+   "guide": [],
+   "shafts": [
+    -1,
+    3,
+    10,
+    17.4,
+    28,
+    36
+   ]
+  }
+ },
+ "readings": {
+  "bedside": {
+   "place": "camp",
+   "x": -1.4,
+   "title": "Tracks by your bed",
+   "options": [
+    "He ran away",
+    "He sat with me, then slipped away",
+    "Someone dragged him off"
+   ],
+   "correct": 1,
+   "no": [
+    "Someone running away doesn't kneel by a bed for hours.",
+    "",
+    "There is only one pair of feet here."
+   ],
+   "truth": "Eli sat by your bed for three days. When your fever broke, he slipped away, quietly, so you could sleep.",
+   "marks": [
+    [
+     -1.12,
+     0.29,
+     0,
+     1,
+     0
+    ],
+    [
+     -1.12,
+     0.55,
+     0,
+     1,
+     1
+    ],
+    [
+     -0.62,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.22,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     0.18,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     0.58,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     0.98,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     1.38,
+     0.5,
+     0,
+     0,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     -1.12,
+     0.42,
+     "Knees, pressed deep: he sat here for hours"
+    ],
+    [
+     0.6,
+     0.42,
+     "Small, careful steps"
+    ]
+   ],
+   "wall": 1.6,
+   "memory": true
+  },
+  "well": {
+   "place": "well",
+   "x": 0.6,
+   "title": "Tracks at the well",
+   "options": [
+    "He knelt, looked in, left with nothing",
+    "He filled his waterskin and rested",
+    "He slipped and fell in"
+   ],
+   "correct": 0,
+   "no": [
+    "",
+    "If he had filled the waterskin, the sand under it would be dark.",
+    "His tracks lead away from the well again."
+   ],
+   "truth": "Eli came looking for water, for you. The well was dry, so he went on, further into the desert.",
+   "marks": [
+    [
+     -1.15,
+     0.22,
+     90,
+     1,
+     0
+    ],
+    [
+     -0.85,
+     0.22,
+     90,
+     1,
+     1
+    ],
+    [
+     -0.35,
+     0.16,
+     20,
+     4,
+     0
+    ],
+    [
+     0.15,
+     0.37,
+     0,
+     0,
+     0
+    ],
+    [
+     0.51,
+     0.55,
+     0,
+     0,
+     1
+    ],
+    [
+     0.87,
+     0.37,
+     0,
+     0,
+     0
+    ],
+    [
+     1.23,
+     0.55,
+     0,
+     0,
+     1
+    ],
+    [
+     1.59,
+     0.37,
+     0,
+     0,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -1.0,
+     0.22,
+     "Knees at the rim"
+    ],
+    [
+     -0.35,
+     0.16,
+     "Where a waterskin lay. Dry sand"
+    ],
+    [
+     1.0,
+     0.46,
+     "Dragging feet"
+    ]
+   ],
+   "wall": 3.0,
+   "memory": true
+  },
+  "bridge": {
+   "place": "well",
+   "x": 22.0,
+   "title": "Tracks at the edge",
+   "options": [
+    "He took a run and jumped",
+    "He gave up and turned back",
+    "He held the rope and went plank by plank"
+   ],
+   "correct": 2,
+   "no": [
+    "A jump leaves deep toes and no tracks on the planks.",
+    "The tracks go all the way across.",
+    ""
+   ],
+   "truth": "The bridge was already breaking. Eli held on to the rope and crossed it one plank at a time.",
+   "marks": [
+    [
+     -1.35,
+     0.35,
+     0,
+     0,
+     0
+    ],
+    [
+     -1.08,
+     0.45,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.81,
+     0.35,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.54,
+     0.45,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.27,
+     0.35,
+     0,
+     0,
+     0
+    ],
+    [
+     0.0,
+     0.45,
+     0,
+     0,
+     1
+    ],
+    [
+     0.27,
+     0.35,
+     0,
+     0,
+     0
+    ],
+    [
+     0.54,
+     0.45,
+     0,
+     0,
+     1
+    ],
+    [
+     0.55,
+     0.12,
+     0,
+     3,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.7,
+     0.42,
+     "One foot on every plank"
+    ],
+    [
+     0.75,
+     0.2,
+     "The rope is worn where a hand held it"
+    ]
+   ]
+  },
+  "caravan": {
+   "place": "rest",
+   "x": 0.6,
+   "title": "Where the caravan camped",
+   "options": [
+    "He hid from the caravan",
+    "He fought the merchant",
+    "He stood face to face and took something"
+   ],
+   "correct": 2,
+   "no": [
+    "They stood one step apart. Nobody was hiding.",
+    "No sign of a struggle: both of them stood still.",
+    ""
+   ],
+   "truth": "Eli met the merchant of the Shadow Caravan here. He was given a bottle: your medicine. He had no money to pay for it.",
+   "marks": [
+    [
+     -0.75,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.75,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     0.75,
+     0.43,
+     180,
+     3,
+     0
+    ],
+    [
+     0.02,
+     0.46,
+     10,
+     4,
+     0
+    ],
+    [
+     -1.6,
+     0.35,
+     0,
+     0,
+     0
+    ],
+    [
+     -1.2,
+     0.51,
+     0,
+     0,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     -0.75,
+     0.43,
+     "Eli's feet, close together"
+    ],
+    [
+     0.02,
+     0.46,
+     "The mark of a small bottle"
+    ],
+    [
+     0.75,
+     0.43,
+     "Someone in a long robe, right in front of him"
+    ]
+   ],
+   "wall": 5.0,
+   "memory": true
+  },
+  "plate": {
+   "place": "rest",
+   "x": 9.0,
+   "title": "Tracks on the stone",
+   "options": [
+    "He tried to push it",
+    "He stood on it for a long time",
+    "He walked around it"
+   ],
+   "correct": 1,
+   "no": [
+    "Pushing leaves deep toes behind the stone, not on top of it.",
+    "",
+    "The tracks go onto the stone, not around it."
+   ],
+   "truth": "The stone sinks under weight. Eli stood on it to hold the gate open for the caravan.",
+   "marks": [
+    [
+     -1.35,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.93,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.51,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.09,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     0.55,
+     0.33,
+     0,
+     0,
+     0
+    ],
+    [
+     0.58,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     0.5,
+     0.35,
+     12,
+     0,
+     0
+    ],
+    [
+     0.53,
+     0.53,
+     -14,
+     0,
+     1
+    ],
+    [
+     0.62,
+     0.31,
+     -8,
+     0,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.6,
+     0.42,
+     "He walked straight up to it"
+    ],
+    [
+     0.55,
+     0.43,
+     "Print on top of print: he stood here for a long time"
+    ]
+   ]
+  },
+  "lure": {
+   "place": "rest",
+   "x": 33.2,
+   "title": "Many, many tracks",
+   "options": [
+    "He ran, and drew the Husks after him",
+    "He hid until they passed",
+    "The Husks caught him"
+   ],
+   "correct": 0,
+   "no": [
+    "",
+    "Long, open strides. He wasn't hiding.",
+    "His tracks go on. They never caught him."
+   ],
+   "truth": "Husks were closing in on the caravan. Eli ran, and drew them all after himself.",
+   "marks": [
+    [
+     -1.3,
+     0.29,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.58,
+     0.43,
+     0,
+     0,
+     1
+    ],
+    [
+     0.14,
+     0.29,
+     0,
+     0,
+     0
+    ],
+    [
+     0.86,
+     0.43,
+     0,
+     0,
+     1
+    ],
+    [
+     -1.55,
+     0.51,
+     0,
+     2,
+     0
+    ],
+    [
+     -0.93,
+     0.73,
+     0,
+     2,
+     1
+    ],
+    [
+     -0.31,
+     0.51,
+     0,
+     2,
+     0
+    ],
+    [
+     0.31,
+     0.73,
+     0,
+     2,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     0.15,
+     0.36,
+     "Long strides: he was running"
+    ],
+    [
+     -0.9,
+     0.66,
+     "Claws, always behind him"
+    ]
+   ]
+  }
+ },
+ "hints": {
+  "move": [
+   "move",
+   "Left thumb: walk. Push further to run."
+  ],
+  "near": [
+   "interact",
+   "Tap the footprint to read the tracks."
+  ],
+  "unread": [
+   "interact",
+   "There are tracks here you have not read yet."
+  ],
+  "jump": [
+   "jump",
+   "The arrow jumps. Hold it to jump higher."
+  ],
+  "quiet": [
+   "quiet",
+   "Walk softly. It can hear you."
+  ],
+  "fight": [
+   "sun",
+   "It won't fall in the dark. Lure it into the light, then strike."
+  ],
+  "through": [
+   "roll",
+   "Arms up? Roll through it, then strike."
+  ],
+  "counter": [
+   "attack",
+   "It stumbles! Strike now."
+  ],
+  "roll": [
+   "roll",
+   "Too low to walk under. Roll."
+  ],
+  "stone": [
+   "move",
+   "The stone with the eye can be moved. Push it, and climb."
+  ],
+  "slab": [
+   "jump",
+   "Dry crust won't hold you for long. Keep moving."
+  ],
+  "light": [
+   "sun",
+   "Sand only carries you in the light. Let the shadow pass, then cross."
+  ],
+  "plate": [
+   "interact",
+   "The gate needs weight on the stone. Eli stood there once. Read his tracks."
+  ],
+  "gate": [
+   "sun",
+   "He holds the gate as long as he stands in the light. Go!"
+  ],
+  "howl": [
+   "wind",
+   "While the wind howls, nothing hears your steps. Walk then. Wait when it's quiet."
+  ],
+  "lure": [
+   "interact",
+   "Two of them bar the way. Read the tracks."
+  ],
+  "pass": [
+   "quiet",
+   "They chase his sand figure. Let them pass, then go."
+  ],
+  "giant": [
+   "sun",
+   "Wait until it steps into the light, then strike. When the ground shakes, jump."
+  ],
+  "climb": [
+   "jump",
+   "Climb out. The caravan is close."
+  ],
+  "follow": [
+   "move",
+   "Follow him."
+  ]
+ }
+}

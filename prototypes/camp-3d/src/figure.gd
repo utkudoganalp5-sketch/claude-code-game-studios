@@ -69,7 +69,7 @@ func travel(delta: float) -> bool:
 	_clock += delta
 	var hit := false
 	var to := position.x + velocity.x * delta
-	if course.is_blocked(to, position.y, tall, HALF) and not course.is_blocked(position.x, position.y, tall, HALF):
+	if course.is_blocked(to, position.y, tall, HALF):
 		velocity.x = 0.0
 		hit = true
 	else:
@@ -85,7 +85,28 @@ func travel(delta: float) -> bool:
 			landed(-velocity.y)
 		position.y = ground
 		velocity.y = 0.0
+	_slide_out()
 	return hit
+
+
+## A body that comes down half over an edge: a low one it steps onto, from a high one it slips off.
+func _slide_out() -> void:
+	if not course.is_blocked(position.x, position.y, tall, HALF):
+		return
+	if velocity.y <= 0.0:
+		for i: int in range(1, 13):
+			if not course.is_blocked(position.x, position.y + i * 0.02, tall, HALF):
+				position.y += minf(i * 0.02, 0.08)
+				velocity.y = 0.0
+				grounded = true
+				return
+	for i: int in range(1, 40):
+		for way: float in [-1.0, 1.0]:
+			if not course.is_blocked(position.x + way * i * 0.02, position.y, tall, HALF):
+				position.x += way * minf(i * 0.02, 0.06)
+				if velocity.x * way < 0.0:
+					velocity.x = 0.0
+				return
 
 
 ## Called with the speed of a landing.
