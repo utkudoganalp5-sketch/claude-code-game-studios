@@ -22,6 +22,9 @@ var last: float
 var laid: Vector2 ## where the picture of the shade lies: its left end and its width
 ## A drifting shadow: its middle and half its width. No width, no shadow.
 var cloud := Vector2.ZERO
+## By night only the pools of light count: middle, half width, strength.
+var night: bool = false
+var pools: Array[Vector3] = []
 var _sun: Array = []
 var _step: float = 0.1
 
@@ -83,6 +86,11 @@ func is_blocked(x: float, y: float, tall: float, half: float) -> bool:
 
 ## 0 in the shade, 1 in the sun.
 func sun_at(x: float) -> float:
+	if night:
+		var light := 0.0
+		for p: Vector3 in pools:
+			light = maxf(light, p.z * smoothstep(p.y + 0.15, p.y - 0.15, absf(x - p.x)))
+		return light
 	var at := clampf((x - first) / _step, 0.0, _sun.size() - 1.001)
 	var sun := lerpf(_sun[int(at)], _sun[int(at) + 1], at - int(at))
 	return sun * (1.0 - smoothstep(cloud.y + 0.5, cloud.y, absf(x - cloud.x)) if cloud.y > 0.0 else 1.0)
@@ -90,4 +98,6 @@ func sun_at(x: float) -> float:
 
 ## Sun as far as the drifting shadow goes, for things that hang in the open.
 func open_at(x: float) -> float:
+	if night:
+		return sun_at(x)
 	return 1.0 - smoothstep(cloud.y + 0.5, cloud.y, absf(x - cloud.x)) if cloud.y > 0.0 else 1.0

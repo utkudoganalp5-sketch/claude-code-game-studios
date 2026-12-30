@@ -54,6 +54,10 @@ func walk_to(x: float, speed: float) -> void:
 	kneel = false
 
 
+func halt() -> void:
+	_going = false
+
+
 func vanish() -> void:
 	if visible and not _leaving:
 		_leaving = true

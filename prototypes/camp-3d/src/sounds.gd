@@ -13,6 +13,8 @@ var _voice := AudioStreamPlayer.new()
 var _calm: AudioStreamPlayer
 var _danger: AudioStreamPlayer
 var _fire: AudioStreamPlayer
+var _wind: AudioStreamPlayer
+var _dark: bool = false
 var _fear: float = 0.0
 var _storm: AudioStreamPlayer
 var _theme: AudioStreamPlayer
@@ -24,7 +26,7 @@ func _ready() -> void:
 		add_child(one)
 		_pool.append(one)
 	add_child(_voice)
-	_loop("wind", -10.0)
+	_wind = _loop("wind", -10.0)
 	_fire = _loop("fire", -14.0)
 	_calm = _loop("music_calm", -16.0)
 	_danger = _loop("music_danger", -60.0)
@@ -40,6 +42,18 @@ func _loop(file: String, loud: float) -> AudioStreamPlayer:
 	add_child(one)
 	one.play()
 	return one
+
+
+## The night has its own wind and music.
+func nightfall(on: bool) -> void:
+	if on == _dark:
+		return
+	_dark = on
+	for pair: Array in [[_calm, "music_night" if on else "music_calm"], [_wind, "night" if on else "wind"]]:
+		var stream := load("res://audio/%s.ogg" % pair[1]) as AudioStreamOggVorbis
+		stream.loop = true
+		pair[0].stream = stream
+		pair[0].play()
 
 
 func cue(what: StringName) -> void:

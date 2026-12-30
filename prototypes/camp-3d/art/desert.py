@@ -154,3 +154,33 @@ class Place:
             return round(sum(tree.ray_cast(Vector((x, 0, top + h)), sun, 40)[3] is None for h in (.4, .8, 1.2, 1.5)) / 4, 2)
         json.dump(dict(solids=s.solids, gaps=[list(g) for g in s.gaps], first=s.first, last=s.last, step=.1, laid=[x0, wide], sun=[lit(x) for x in np.arange(s.first, s.last + .1, .1)]), open(f'{out}/{name}.json', 'w'))
         save(f'{out}/{name}.glb', every); print(name, {q.name: len(q.data.polygons) for q in every}, 'sum', sum(len(q.data.polygons) for q in every))
+
+
+def far_view(p, seed):
+    """Pyramids, arches and pillars on the skyline."""
+    r = np.random.default_rng(seed); m = (p.first + p.last) / 2
+    p.pyramid(m + r.uniform(-8, 0), 82, 36, 25); p.pyramid(m + 34, 90, 32, 21); p.pyramid(m - 34, 92, 28, 17, 16)
+    p.arch(p.first + 9, 25, 4.6, 5.2, 1.6); p.arch(p.last - 9, 26, 4.8, 5.4, 1.5)
+    for k in range(4): p.column(m + r.uniform(-16, 16), 24 + r.uniform(0, 3), r.uniform(3.5, 6.5), .75, None, 'FarStone')
+
+
+def cart(p, cx, cy, colour='6b4a30'):
+    """A two-wheeled cart."""
+    W = p.parts['Wood']; c = lin(colour); t = np.linspace(0, 2 * math.pi, 25)
+    for y in (cy - .62, cy + .62):
+        W.tube(np.stack([cx + .48 * np.cos(t), np.full(25, y), .47 + .48 * np.sin(t)], 1), .045, c * .8, 7)
+        for a in np.arange(6) * math.pi / 3: W.tube([(cx, y, .47), (cx + .46 * math.cos(a), y, .47 + .46 * math.sin(a))], .02, c, 5)
+    W.box((cx, cy, .72), (2.1, 1.05, .08), c, .01, 0, 5, .1); W.tube([(cx + 1.0, cy, .66), (cx + 2.1, cy - .1, .12)], .04, c, 7)
+    for y in (cy - .5, cy + .5): W.box((cx, y, .95), (2.1, .05, .30), c * 1.1, .01, 0, 5, .1)
+
+
+def stall(p, x, y, cloth_colour, w=2.6):
+    """A market stall under an awning, its shelf full of jars."""
+    for dx, dy, h in ((-w / 2, -.7, 2.1), (w / 2, -.7, 2.15), (-w / 2, .8, 2.6), (w / 2, .8, 2.6)): p.pole(x + dx, y + dy, h)
+    p.sheet(x, y + .05, w + .3, 1.6, 2.3, cloth_colour, [(u, .03, 2.1 - .10 * math.sin(math.pi * u)) for u in np.linspace(.03, .97, 6)] + [(u, .97, 2.6 - .06 * math.sin(math.pi * u)) for u in np.linspace(.03, .97, 6)], 1.03, 24, 16, 0., 60)
+    W = p.parts['Wood']
+    for k, z in enumerate((.72, 1.28)):
+        W.box((x, y + .15 + .25 * k, z), (w - .2, .5, .06), WOOD * 1.3, .01, 0, 4, .1)
+        for i in range(5):
+            h = rng.uniform(.26, .38); v = len(p.parts['Goods'].v); p.jar(x - w / 2 + .35 + i * (w - .7) / 4, y + .1 + .25 * k, h, ('5f8fa8', '7a5c9c', '9c5a38', '5a9a8c')[(i + k) % 4])
+            a = np.array(p.parts['Goods'].v); a[v:, 2] += z + .05 - p.at(x, y); p.parts['Goods'].v = a.tolist()

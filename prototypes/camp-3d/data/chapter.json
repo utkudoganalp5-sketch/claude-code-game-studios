@@ -143,6 +143,132 @@
     43
    ]
   },
+  "road": {
+   "goal": "Follow the wheels",
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 36.6,
+   "next": "market",
+   "back": [
+    [
+     -7.4,
+     0
+    ],
+    [
+     4.4,
+     0
+    ],
+    [
+     12.2,
+     0
+    ],
+    [
+     27.2,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     31.0,
+     "moon"
+    ]
+   ],
+   "shafts": []
+  },
+  "market": {
+   "goal": "Search the market",
+   "start": [
+    -7.6,
+    0
+   ],
+   "end": 49.6,
+   "next": "guard",
+   "back": [
+    [
+     -7.6,
+     0
+    ],
+    [
+     -1.2,
+     0
+    ],
+    [
+     16.0,
+     0
+    ],
+    [
+     34.0,
+     0
+    ]
+   ],
+   "guide": [],
+   "shafts": []
+  },
+  "guard": {
+   "goal": "Slip past the one who waits",
+   "start": [
+    -7.6,
+    0
+   ],
+   "end": 45.2,
+   "next": "weigh",
+   "back": [
+    [
+     -7.6,
+     0
+    ],
+    [
+     -2.6,
+     0
+    ],
+    [
+     13.4,
+     0
+    ],
+    [
+     22.4,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     16.2,
+     "slab"
+    ],
+    [
+     38.6,
+     "roll"
+    ]
+   ],
+   "shafts": []
+  },
+  "weigh": {
+   "goal": "Find the one who weighs shadows",
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 37.4,
+   "next": "",
+   "back": [
+    [
+     -7.4,
+     0
+    ],
+    [
+     -3.0,
+     0
+    ],
+    [
+     25.6,
+     0
+    ]
+   ],
+   "guide": [],
+   "shafts": []
+  },
   "court": {
    "goal": "Follow the caravan",
    "start": [
@@ -714,6 +840,483 @@
      "Claws, always behind him"
     ]
    ]
+  },
+  "trail": {
+   "place": "road",
+   "x": 0.6,
+   "title": "Wheel tracks",
+   "options": [
+    "He ran ahead of the caravan",
+    "He fell, and they put him on a cart",
+    "He turned back towards home"
+   ],
+   "correct": 1,
+   "no": [
+    "He was on his knees. He could not have run another step.",
+    "",
+    "If he turned back, where are the tracks leading home?"
+   ],
+   "truth": "Eli hadn't slept for three days, and he collapsed. The caravan put him on a cart, like cargo.",
+   "marks": [
+    [
+     -1.5,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -1.14,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.78,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.3,
+     0.34,
+     0,
+     1,
+     0
+    ],
+    [
+     -0.3,
+     0.52,
+     0,
+     1,
+     1
+    ],
+    [
+     0.35,
+     0.12,
+     0,
+     5,
+     0
+    ],
+    [
+     0.35,
+     0.8,
+     0,
+     5,
+     0
+    ],
+    [
+     0.85,
+     0.12,
+     0,
+     5,
+     0
+    ],
+    [
+     0.85,
+     0.8,
+     0,
+     5,
+     0
+    ],
+    [
+     1.35,
+     0.12,
+     0,
+     5,
+     0
+    ],
+    [
+     1.35,
+     0.8,
+     0,
+     5,
+     0
+    ],
+    [
+     1.85,
+     0.12,
+     0,
+     5,
+     0
+    ],
+    [
+     1.85,
+     0.8,
+     0,
+     5,
+     0
+    ],
+    [
+     0.55,
+     0.46,
+     180,
+     0,
+     0
+    ],
+    [
+     0.6,
+     0.6,
+     180,
+     0,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     -0.3,
+     0.43,
+     "His knees: he fell"
+    ],
+    [
+     0.58,
+     0.53,
+     "Big feet, right in front of him"
+    ],
+    [
+     1.4,
+     0.8,
+     "Wheels, pressed deep"
+    ]
+   ],
+   "wall": 3.6,
+   "memory": true
+  },
+  "ledge": {
+   "place": "road",
+   "x": 16.6,
+   "title": "Tracks at the cliff",
+   "options": [
+    "He ran and jumped",
+    "He held the ropes and crawled",
+    "He hid under the cart"
+   ],
+   "correct": 1,
+   "no": [
+    "Hands and knees. Nobody jumps from their knees.",
+    "",
+    "The wheels are long gone. Only the ropes are here."
+   ],
+   "truth": "The wind here can throw a man into the gorge. Eli crawled across, holding on to the ropes.",
+   "marks": [
+    [
+     -1.2,
+     0.32,
+     0,
+     1,
+     0
+    ],
+    [
+     -0.78,
+     0.32,
+     0,
+     7,
+     0
+    ],
+    [
+     -0.36,
+     0.54,
+     0,
+     1,
+     1
+    ],
+    [
+     0.06000000000000005,
+     0.54,
+     0,
+     7,
+     1
+    ],
+    [
+     0.48,
+     0.32,
+     0,
+     1,
+     0
+    ],
+    [
+     0.9000000000000001,
+     0.32,
+     0,
+     7,
+     0
+    ],
+    [
+     -0.2,
+     0.78,
+     0,
+     5,
+     0
+    ],
+    [
+     0.3,
+     0.78,
+     0,
+     5,
+     0
+    ],
+    [
+     0.8,
+     0.78,
+     0,
+     5,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.6,
+     0.42,
+     "Hands, then knees, again and again"
+    ],
+    [
+     0.4,
+     0.78,
+     "A rope, pulled tight"
+    ]
+   ]
+  },
+  "scales": {
+   "place": "market",
+   "x": 31.0,
+   "title": "Where the scales stood",
+   "options": [
+    "He knocked the scales over and ran",
+    "He hid behind the scales",
+    "He stood on the scales, and his shadow was weighed"
+   ],
+   "correct": 2,
+   "no": [
+    "The pans left clean, round marks. Nobody knocked them over.",
+    "He is standing in the pan, not behind it.",
+    ""
+   ],
+   "truth": "This is the price. The merchant put Eli on the scales and weighed his shadow. A shadow holds everything you remember.",
+   "marks": [
+    [
+     -0.75,
+     0.42,
+     0,
+     6,
+     0
+    ],
+    [
+     0.75,
+     0.42,
+     0,
+     6,
+     0
+    ],
+    [
+     -0.78,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.74,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     1.15,
+     0.42,
+     180,
+     3,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.75,
+     0.42,
+     "Two feet, pressed deep into the pan"
+    ],
+    [
+     0.75,
+     0.42,
+     "The other pan stayed light"
+    ],
+    [
+     1.15,
+     0.42,
+     "The merchant leaned in to read it"
+    ]
+   ],
+   "wall": 33.2,
+   "memory": true
+  },
+  "decoy": {
+   "place": "guard",
+   "x": -1.2,
+   "title": "Tracks inside the light",
+   "options": [
+    "He stood in the light and waited",
+    "He ran into the dark",
+    "He fought the Collector"
+   ],
+   "correct": 0,
+   "no": [
+    "",
+    "The tracks stand still, right in the middle of the light.",
+    "The robe never came close enough to touch him."
+   ],
+   "truth": "A Collector hunts shadows. Eli has none left, so it only circled him, puzzled. He used that to let others escape.",
+   "marks": [
+    [
+     0,
+     0.36,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     -1.0,
+     0.3,
+     40,
+     3,
+     0
+    ],
+    [
+     1.0,
+     0.3,
+     -40,
+     3,
+     0
+    ],
+    [
+     -0.75,
+     0.72,
+     20,
+     3,
+     0
+    ],
+    [
+     0.75,
+     0.72,
+     -20,
+     3,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     0,
+     0.44,
+     "He stood in the brightest spot"
+    ],
+    [
+     0.95,
+     0.62,
+     "The Collector circled him, and never came closer"
+    ]
+   ]
+  },
+  "mouth": {
+   "place": "weigh",
+   "x": 32.6,
+   "title": "Tracks at the well's mouth",
+   "options": [
+    "Someone pushed him",
+    "He climbed down by himself",
+    "He drew water from the well"
+   ],
+   "correct": 1,
+   "no": [
+    "His steps are calm right up to the edge, and there is only one pair.",
+    "",
+    "There is no bucket, and the rope goes down. It never came back up."
+   ],
+   "truth": "Eli heard a voice calling from the well, and climbed down on his own. He tied a red thread so you could find him.",
+   "marks": [
+    [
+     -1.5,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -1.08,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.66,
+     0.34,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.24,
+     0.5,
+     0,
+     0,
+     1
+    ],
+    [
+     0.3,
+     0.34,
+     0,
+     1,
+     0
+    ],
+    [
+     0.3,
+     0.52,
+     0,
+     1,
+     1
+    ],
+    [
+     0.62,
+     0.3,
+     0,
+     7,
+     0
+    ],
+    [
+     0.62,
+     0.54,
+     0,
+     7,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     -0.9,
+     0.42,
+     "Calm, even steps"
+    ],
+    [
+     0.3,
+     0.43,
+     "He knelt at the rim"
+    ],
+    [
+     0.75,
+     0.42,
+     "Hands on the stone. Nobody else was here"
+    ]
+   ],
+   "wall": 35.4,
+   "memory": true
   }
  },
  "hints": {
@@ -796,6 +1399,46 @@
   "follow": [
    "move",
    "Follow him."
+  ],
+  "mirror": [
+   "attack",
+   "Strike the mirror with your staff. It turns the light."
+  ],
+  "bridge": [
+   "attack",
+   "Sand only carries you in the light. Turn the mirror until it shines on the bridge."
+  ],
+  "moon": [
+   "sun",
+   "It won't fall in the dark. Lure it into the moonlight, then strike."
+  ],
+  "collector": [
+   "quiet",
+   "Stay in the dark while it faces you. When it turns away, go."
+  ],
+  "pull": [
+   "quiet",
+   "It's pulling your shadow. Run for the dark!"
+  ],
+  "chain": [
+   "attack",
+   "Light can leap from mirror to mirror. Strike them until it reaches the seal."
+  ],
+  "decoy": [
+   "attack",
+   "Turn the mirror onto Eli's sand figure. While the Collector stares at him, run past."
+  ],
+  "digger": [
+   "quiet",
+   "It can't see you, but it hears you run. Walk softly."
+  ],
+  "weigher": [
+   "attack",
+   "Turn the mirrors with your staff. When the Weigher stands in the light, strike."
+  ],
+  "gate_open": [
+   "move",
+   "The gate is open. Follow the caravan."
   ]
  }
 }

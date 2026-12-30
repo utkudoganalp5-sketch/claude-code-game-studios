@@ -5,7 +5,7 @@ extends CanvasLayer
 signal chosen(which: int)
 signal picked(what: StringName) ## play, go_on, watch, resume, again, title
 
-const SPEAKERS: Dictionary[String, Color] = {"You": Color("63d8d4"), "Eli": Color("ff9d7a"), "The merchant": Color("c9a0ff")}
+const SPEAKERS: Dictionary[String, Color] = {"You": Color("63d8d4"), "Eli": Color("ff9d7a"), "The merchant": Color("c9a0ff"), "The Weigher": Color("c9a0ff"), "A voice": Color("9fd8ff")}
 const INK := Color(0.075, 0.035, 0.07)
 const GOLD := Color(1.0, 0.80, 0.52)
 
@@ -23,6 +23,11 @@ var _hint_text := Label.new()
 var _hint_icon := HintIcon.new()
 var _title := Label.new()
 var _sub := Label.new()
+var _name := Label.new()
+var _motto := Label.new()
+var _rule := TextureRect.new()
+var _title_tweens: Array[Tween] = []
+var _grit := CPUParticles2D.new()
 var _goal := Label.new()
 var _fade := ColorRect.new()
 var _wound := TextureRect.new()
@@ -80,6 +85,7 @@ func _ready() -> void:
 	_full(_fade)
 	_label(_title, 56, 0.0, 120.0)
 	_label(_sub, 26, 0.0, 200.0)
+	_make_title()
 	_make_reading()
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu.add_theme_constant_override(&"separation", 14)
@@ -217,15 +223,120 @@ func card(title: String, sub: String) -> void:
 	_sub.text = sub
 
 
+# --- the title
+
+## The name written by the wind, and a menu without boxes.
+func title(entries: Array[Array]) -> void:
+	card("", "")
+	menu(entries, true)
+	_name.visible = true
+	_name.modulate.a = 1.0
+	var look := _name.material as ShaderMaterial
+	look.set_shader_parameter("wide", get_viewport().get_visible_rect().size)
+	_stop_title()
+	var t := create_tween()
+	_title_tweens = [t]
+	t.tween_method(func(k: float) -> void: look.set_shader_parameter("written", k), 0.0, 1.0, 3.4)
+	_menu.modulate.a = 0.0
+	_motto.modulate.a = 0.0
+	_rule.modulate.a = 0.0
+	var u := create_tween()
+	_title_tweens.append(u)
+	u.tween_interval(1.5)
+	u.tween_property(_rule, "modulate:a", 1.0, 1.0)
+	u.parallel().tween_property(_motto, "modulate:a", 1.0, 1.4)
+	u.parallel().tween_property(_menu, "modulate:a", 1.0, 1.4)
+	_grit.emitting = true
+	_grit.position = Vector2(-40.0, 150.0)
+	_grit.emission_rect_extents = Vector2(4.0, 90.0)
+
+
+func _stop_title() -> void:
+	for t: Tween in _title_tweens:
+		t.kill()
+	_title_tweens.clear()
+
+
+func _leave_title() -> void:
+	_stop_title()
+	_name.visible = false
+	_grit.emitting = false
+	_menu.modulate.a = 1.0
+	_motto.modulate.a = 0.0
+	_rule.modulate.a = 0.0
+
+
+func _make_title() -> void:
+	_label(_name, 82, 0.0, 74.0)
+	_name.anchor_left = 0.0
+	_name.anchor_right = 1.0
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var wide := FontVariation.new()
+	wide.base_font = _theme.default_font
+	wide.spacing_glyph = 13
+	_name.add_theme_font_override(&"font", wide)
+	_name.add_theme_constant_override(&"outline_size", 0)
+	_name.text = "BEFORE THE WIND"
+	_name.visible = false
+	var look := ShaderMaterial.new()
+	look.shader = load("res://src/title.gdshader")
+	look.set_shader_parameter("grain", Camp3D.grain)
+	_name.material = look
+	_rule.texture = _thread()
+	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rule.anchor_left = 0.5
+	_rule.anchor_right = 0.5
+	_rule.offset_left = -260.0
+	_rule.offset_right = 260.0
+	_rule.offset_top = 192.0
+	_rule.offset_bottom = 194.0
+	_rule.modulate.a = 0.0
+	add_child(_rule)
+	_label(_motto, 25, 0.0, 206.0)
+	_motto.text = "Read the tracks, before the wind takes them."
+	_motto.modulate = Color(1.0, 0.90, 0.78, 0.0)
+	_grit.amount = 90
+	_grit.lifetime = 3.6
+	_grit.emitting = false
+	_grit.preprocess = 0.0
+	_grit.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_grit.direction = Vector2(1, 0)
+	_grit.spread = 7.0
+	_grit.gravity = Vector2(30, 4)
+	_grit.initial_velocity_min = 260.0
+	_grit.initial_velocity_max = 620.0
+	_grit.scale_amount_min = 1.0
+	_grit.scale_amount_max = 2.6
+	_grit.color = Color(1.0, 0.78, 0.45, 0.6)
+	add_child(_grit)
+
+
+func _thread() -> Texture2D:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	ramp.colors = PackedColorArray([Color(GOLD, 0.0), Color(GOLD, 0.9), Color(GOLD, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = ramp
+	t.height = 2
+	t.width = 256
+	return t
+
+
 # --- menus
 
-func menu(entries: Array[Array]) -> void:
+func menu(entries: Array[Array], bare: bool = false) -> void:
+	if not bare:
+		_leave_title()
+	_menu.add_theme_constant_override(&"separation", 4 if bare else 14)
 	for old: Node in _menu.get_children():
 		_menu.remove_child(old)
 		old.queue_free()
 	for e: Array in entries:
 		var b := Button.new()
-		_dress(b, e[1], Vector2(320, 76), 28)
+		_dress(b, e[1], Vector2(320, 62 if bare else 76), 30 if bare else 28)
+		if bare:
+			_undress(b, e == entries[0])
 		b.pressed.connect(func() -> void: picked.emit(e[0]))
 		_menu.add_child(b)
 	_menu.visible = not entries.is_empty()
@@ -438,6 +549,24 @@ func _dress(b: Button, text: String, size: Vector2, letters: int) -> void:
 		if look == &"pressed":
 			box.bg_color = Color(0.45, 0.22, 0.12, 0.92)
 		b.add_theme_stylebox_override(look, box)
+
+
+## A line of the title's menu: letters over a soft shade; the first one shines.
+func _undress(b: Button, first: bool) -> void:
+	for look: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box := StyleBoxTexture.new()
+		var ramp := Gradient.new()
+		ramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		var ink := Color(0.62, 0.27, 0.10, 0.62) if look == &"pressed" or (first and look != &"disabled") else Color(INK, 0.50)
+		ramp.colors = PackedColorArray([Color(ink, 0.0), ink, Color(ink, 0.0)])
+		var t := GradientTexture2D.new()
+		t.gradient = ramp
+		t.height = 4
+		box.texture = t
+		b.add_theme_stylebox_override(look, box)
+	b.add_theme_color_override(&"font_color", Color(1.0, 0.92, 0.76) if first else Color(1.0, 0.95, 0.88, 0.88))
+	b.add_theme_constant_override(&"outline_size", 5)
+	b.add_theme_color_override(&"font_outline_color", Color(INK, 0.55))
 
 
 func _strip() -> Texture2D:

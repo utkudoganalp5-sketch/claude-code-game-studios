@@ -41,8 +41,8 @@ void fragment() {
 	float lies = dusty * max(smoothstep(0.55, 0.95, normalize(way).y + (s.b - 0.5) * 0.5 + (broad - 0.5) * 0.9), smoothstep(0.55, 0.0, at.y + (s.b - 0.4) * 0.5 + (broad - 0.5) * 1.2) * 0.75);
 	float shut = clamp(max(COLOR.r, 0.02) / 0.36, 0.25, 1.0);
 	c = mix(c, vec3(0.64, 0.36, 0.135) * shut * (0.85 + 0.3 * s.b), lies);
-	vec3 light = SUN_LIGHT * sun * sunlit + sky_light(n, at.y) + nears;
+	c = by_night(c); vec3 light = key_light() * sun * sunlit + POOL_LIGHT * pools(at) * (0.25 + 0.75 * max(dot(n, vec3(-0.2, 0.75, 0.63)), 0.0)) + sky_light(n, at.y) + nears;
 	float edge = pow(1.0 - clamp(dot(normalize(way) * sign(dot(way, eye)), eye), 0.0, 1.0), 3.0);
-	light += SUN_LIGHT * 0.55 * edge * (0.25 + 0.75 * sunlit) * (0.6 + 0.8 * s.b);
+	light += key_light() * 0.55 * edge * (0.25 + 0.75 * sunlit) * (0.6 + 0.8 * s.b);
 	ALBEDO = film(c * light);
 }

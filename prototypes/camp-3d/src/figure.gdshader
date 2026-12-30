@@ -26,8 +26,8 @@ void fragment() {
 	float side = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.6);
 	vec3 paint = COLOR.g > COLOR.r * 2.2 ? mix(COLOR.rgb, dye.rgb, dye.a) : COLOR.rgb;
 	vec3 c = paint * 1.45 * (0.78 + 0.44 * g);
-	vec3 light = SUN_LIGHT * max(dot(n, SUN), 0.0) * sun + sky_light(n, at.y) * 1.25 + near;
-	vec3 lit = c * light + mix(vec3(0.50, 0.46, 0.86), edge * 1.25, sun) * side * (0.46 + 0.14 * clamp(n.y, 0.0, 1.0));
+	vec3 light = mix(SUN_LIGHT * max(dot(n, SUN), 0.0), POOL_LIGHT * 0.9 * max(dot(n, vec3(-0.2, 0.75, 0.63)), 0.0), night) * sun + sky_light(n, at.y) * 1.25 + near;
+	vec3 lit = c * light + mix(vec3(0.50, 0.46, 0.86), mix(edge * 1.25, vec3(0.62, 0.86, 1.35), night), sun) * side * (0.46 + 0.14 * clamp(n.y, 0.0, 1.0));
 	lit = mix(lit, vec3(1.0, 0.36, 0.07) * (0.35 + 1.4 * side) * (0.7 + 0.6 * g), burn * 0.55);
 	vec3 grains = sand.rgb * (0.62 + 0.34 * g + 1.5 * side) * (0.75 + 0.35 * max(dot(n, FILL), 0.0));
 	lit = mix(lit, grains, sand.a);

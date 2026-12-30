@@ -1,6 +1,8 @@
 import json,hashlib,shutil,os
 R='/home/user/claude-code-game-studios/'; src=json.load(open(R+'assets/data/chapter_1.json')); T={t['id']:t for t in src['traces']}
-F,K,C,H,B=0,1,2,3,4 # foot, knee, claw, hem, bottle
+F,K,C,H,B,W,P,N=0,1,2,3,4,5,6,7 # foot, knee, claw, hem, bottle, wheel, pan, hand
+T.update({t['id']:t for t in json.load(open(R+'assets/data/chapter_2.json'))['traces']})
+T['trail'].update(options=['He ran ahead of the caravan','He fell, and they put him on a cart','He turned back towards home'],correct=1,no=['He was on his knees. He could not have run another step.','','If he turned back, where are the tracks leading home?'])
 def steps(x0,z0,n,dx,ang=0,wide=.08,kind=F,first=0): return [[round(x0+i*dx,2),round(z0+(wide if (i+first)%2 else -wide),2),ang,kind,(i+first)%2] for i in range(n)]
 def read(id,place,x,marks,clues,wall=None):
     t=T[id]; out=dict(place=place,x=x,title=t['title'],options=t['options'],correct=t['correct'],no=t['no'],truth=t['truth'],marks=marks,clues=clues)
@@ -13,6 +15,12 @@ R1={
  'caravan':read('caravan','rest',.6,[[-.75,.34,0,F,0],[-.75,.52,0,F,1],[.75,.43,180,H,0],[.02,.46,10,B,0]]+steps(-1.6,.43,2,.4),[[-.75,.43,"Eli's feet, close together"],[.02,.46,'The mark of a small bottle'],[.75,.43,'Someone in a long robe, right in front of him']],5.0),
  'plate':read('plate','rest',9.0,steps(-1.35,.42,4,.42)+[[.55,.33,0,F,0],[.58,.50,0,F,1],[.50,.35,12,F,0],[.53,.53,-14,F,1],[.62,.31,-8,F,0]],[[-.6,.42,'He walked straight up to it'],[.55,.43,'Print on top of print: he stood here for a long time']]),
  'lure':read('lure','rest',33.2,steps(-1.3,.36,4,.72,0,.07)+steps(-1.55,.62,4,.62,0,.11,C),[[.15,.36,'Long strides: he was running'],[-.9,.66,'Claws, always behind him']])}
+R1.update({
+ 'trail':read('trail','road',.6,steps(-1.5,.42,3,.36)+[[-.3,.34,0,K,0],[-.3,.52,0,K,1]]+[[.35+.5*i,z,0,W,0] for i in range(4) for z in (.12,.80)]+[[.55,.46,180,F,0],[.60,.60,180,F,1]],[[-.3,.43,'His knees: he fell'],[.58,.53,'Big feet, right in front of him'],[1.4,.80,'Wheels, pressed deep']],3.6),
+ 'ledge':read('ledge','road',16.6,[[-1.2+.42*i,.32+(.22 if (i//2)%2 else 0),0,N if i%2 else K,i//2%2] for i in range(6)]+[[-.2+.5*i,.78,0,W,0] for i in range(3)],[[-.6,.42,'Hands, then knees, again and again'],[.4,.78,'A rope, pulled tight']]),
+ 'scales':read('scales','market',31.0,[[-.75,.42,0,P,0],[.75,.42,0,P,0],[-.78,.34,0,F,0],[-.74,.52,0,F,1],[1.15,.42,180,H,0]],[[-.75,.42,'Two feet, pressed deep into the pan'],[.75,.42,'The other pan stayed light'],[1.15,.42,'The merchant leaned in to read it']],33.2),
+ 'decoy':read('decoy','guard',-1.2,[[0,.36,0,F,0],[0,.52,0,F,1],[-1.0,.30,40,H,0],[1.0,.30,-40,H,0],[-.75,.72,20,H,0],[.75,.72,-20,H,0]],[[0,.44,'He stood in the brightest spot'],[.95,.62,'The Collector circled him, and never came closer']]),
+ 'mouth':read('mouth','weigh',32.6,steps(-1.5,.42,4,.42)+[[.3,.34,0,K,0],[.3,.52,0,K,1],[.62,.30,0,N,0],[.62,.54,0,N,1]],[[-.9,.42,'Calm, even steps'],[.3,.43,'He knelt at the rim'],[.75,.42,'Hands on the stone. Nobody else was here']],35.4)})
 hint={
  'move':['move','Left thumb: walk. Push further to run.'],'near':['interact','Tap the footprint to read the tracks.'],'unread':['interact','There are tracks here you have not read yet.'],
  'jump':['jump','The arrow jumps. Hold it to jump higher.'],'quiet':['quiet','Walk softly. It can hear you.'],'fight':['sun',"It won't fall in the dark. Lure it into the light, then strike."],
@@ -20,11 +28,18 @@ hint={
  'stone':['move','The stone with the eye can be moved. Push it, and climb.'],'slab':['jump',"Dry crust won't hold you for long. Keep moving."],'light':['sun','Sand only carries you in the light. Let the shadow pass, then cross.'],
  'plate':['interact','The gate needs weight on the stone. Eli stood there once. Read his tracks.'],'gate':['sun','He holds the gate as long as he stands in the light. Go!'],
  'howl':['wind',"While the wind howls, nothing hears your steps. Walk then. Wait when it's quiet."],'lure':['interact','Two of them bar the way. Read the tracks.'],'pass':['quiet','They chase his sand figure. Let them pass, then go.'],
- 'giant':['sun','Wait until it steps into the light, then strike. When the ground shakes, jump.'],'climb':['jump','Climb out. The caravan is close.'],'follow':['move','Follow him.']}
+ 'giant':['sun','Wait until it steps into the light, then strike. When the ground shakes, jump.'],'climb':['jump','Climb out. The caravan is close.'],'follow':['move','Follow him.'],
+ 'mirror':['attack','Strike the mirror with your staff. It turns the light.'],'bridge':['attack','Sand only carries you in the light. Turn the mirror until it shines on the bridge.'],'moon':['sun',"It won't fall in the dark. Lure it into the moonlight, then strike."],
+ 'collector':['quiet','Stay in the dark while it faces you. When it turns away, go.'],'pull':['quiet',"It's pulling your shadow. Run for the dark!"],'chain':['attack','Light can leap from mirror to mirror. Strike them until it reaches the seal.'],
+ 'decoy':['attack',"Turn the mirror onto Eli's sand figure. While the Collector stares at him, run past."],'digger':['quiet',"It can't see you, but it hears you run. Walk softly."],'weigher':['attack','Turn the mirrors with your staff. When the Weigher stands in the light, strike.'],'gate_open':['move','The gate is open. Follow the caravan.']}
 places=dict(
  camp=dict(goal='Find out where Eli went',start=[-2.9,0],end=27.6,next='well',back=[[-2.9,0],[11.0,0],[23.0,0]],guide=[[9.6,'jump'],[23.2,'roll']],shafts=[-5.6,.9,7.2,11.6,21.9]),
  well=dict(goal="Follow Eli's tracks east",start=[-7.5,0],end=35.6,next='rest',back=[[-7.5,0],[3.4,0],[14.9,0],[20.9,0],[31.3,0]],guide=[[4.0,'stone'],[14.7,'slab']],shafts=[-4,2.6,7.4,14.6,21.5,32]),
  rest=dict(goal='Where did the caravan stop?',start=[-8.0,0],end=44.2,next='court',back=[[-8.0,0],[6.4,0],[14.9,0],[31.9,0]],guide=[[6.8,'plate'],[15.4,'howl'],[31.8,'lure'],[40.0,'roll']],shafts=[-4.6,.8,9.0,21.5,26.5,32.5,43]),
+ road=dict(goal='Follow the wheels',start=[-7.4,0],end=36.6,next='market',back=[[-7.4,0],[4.4,0],[12.2,0],[27.2,0]],guide=[[31.0,'moon']],shafts=[]),
+ market=dict(goal='Search the market',start=[-7.6,0],end=49.6,next='guard',back=[[-7.6,0],[-1.2,0],[16.0,0],[34.0,0]],guide=[],shafts=[]),
+ guard=dict(goal='Slip past the one who waits',start=[-7.6,0],end=45.2,next='weigh',back=[[-7.6,0],[-2.6,0],[13.4,0],[22.4,0]],guide=[[16.2,'slab'],[38.6,'roll']],shafts=[]),
+ weigh=dict(goal='Find the one who weighs shadows',start=[-7.4,0],end=37.4,next='',back=[[-7.4,0],[-3.0,0],[25.6,0]],guide=[],shafts=[]),
  court=dict(goal='Follow the caravan',start=[-6.8,0],end=34.2,next='',back=[[-6.8,0],[-3.0,0],[26.0,2.0]],guide=[],shafts=[-1,3,10,17.4,28,36]))
-for k in ('bedside','well','caravan'): R1[k]['memory'] = True # the hero steps back and watches
+for k in ('bedside','well','caravan','trail','scales','mouth'): R1[k]['memory'] = True # the hero steps back and watches
 json.dump(dict(places=places,readings=R1,hints=hint),open('data/chapter.json','w'),ensure_ascii=False,indent=1)

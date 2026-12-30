@@ -22,6 +22,9 @@ void fragment() {
 	} else if (kind == 2) { d = blob(p, vec2(-0.045, 0.0), vec2(0.045, 0.036));
 		for (int i = -1; i < 2; i++) { vec2 q = p - vec2(-0.02, 0.0); float a = float(i) * 0.42; q = vec2(q.x * cos(a) + q.y * sin(a), -q.x * sin(a) + q.y * cos(a)); d = min(d, blob(q, vec2(0.085, 0.0), vec2(0.075, 0.0105 * clamp(1.4 - q.x * 5.0, 0.3, 1.6)))); }
 	} else if (kind == 3) { float r = length(p * vec2(1.0, 0.8)); float a = atan(p.y, p.x); d = abs(r - 0.15 - 0.008 * sin(a * 9.0)) - 0.012;
+	} else if (kind == 5) { d = max(abs(p.y) - 0.022 - 0.006 * sin(p.x * 70.0), abs(p.x) - 0.262);
+	} else if (kind == 6) { d = abs(length(p) - 0.19) - 0.014;
+	} else if (kind == 7) { d = blob(p, vec2(-0.02, 0.0), vec2(0.046, 0.042)); for (int i = 0; i < 5; i++) { float a = -0.75 + float(i) * 0.36 + (i == 0 ? -0.35 : 0.0); vec2 q = p - vec2(-0.02, 0.0); q = vec2(q.x * cos(a) + q.y * sin(a), -q.x * sin(a) + q.y * cos(a)); d = min(d, blob(q, vec2(i == 0 ? 0.058 : 0.078, 0.0), vec2(0.034, 0.0095))); }
 	} else { d = join(blob(p, vec2(-0.03, 0.0), vec2(0.055, 0.036)), blob(p, vec2(0.055, 0.0), vec2(0.036, 0.013)), 0.012); }
 	float g = texture(grain, p * 3.0 + what.w).r; d += (g - 0.5) * 0.006;
 	float inside = smoothstep(0.003, -0.004, d); float deep = smoothstep(0.0, -0.022, d);

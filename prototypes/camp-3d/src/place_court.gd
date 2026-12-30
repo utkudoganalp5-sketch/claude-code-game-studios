@@ -131,6 +131,16 @@ func _caravan() -> void:
 	echo.become_eli(-3.12)
 
 
+## The picture behind the title: the hero on the ridge, looking out over the desert.
+func pose() -> void:
+	_met = true
+	_won = true
+	story.once("end")
+	hero.revive(Vector2(34.5, 2.1))
+	camp.shot(Vector3(38.6, 2.15, 5.6), Vector3(33.2, 4.05, -6.0), 0.0)
+	camp.shot(Vector3(37.4, 2.4, 6.4), Vector3(33.0, 4.15, -6.0), 26.0)
+
+
 func _physics_process(delta: float) -> void:
 	clock += delta
 	for part: MeshInstance3D in _train:

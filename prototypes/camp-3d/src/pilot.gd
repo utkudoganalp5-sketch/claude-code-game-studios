@@ -66,6 +66,8 @@ func _act() -> void:
 	var course := story.camp.course
 	var x := hero.position.x
 	var y := hero.position.y
+	if await story.place.robot(self):
+		return
 	for foe: Husk3D in story.camp.foes:
 		if foe.can_be_hit() and foe.bait == null and absf(foe.position.x - x) < 9.0 and (foe.brain.state != SusuzBrain.State.DORMANT or (story.place_name == "camp" and foe.position.x - x < 3.0 and x < foe.position.x)) and not foe.restless:
 			await _fight(foe)
@@ -90,7 +92,7 @@ func _act() -> void:
 		pace = 0.5
 	if story.place_name == "camp" and x > 13.6 and x < 21.0 or (story.place_name == "rest" and x > 13.0 and x < 15.7) or (id != "" and x > float(story.data["readings"][id]["x"]) - 3.0):
 		pace = 0.5
-	_move(pace)
+	_move(minf(pace, story.place.robot_pace(x)))
 	var well := story.place as PlaceWell
 	if hero.grounded and course.is_blocked(x + 0.42, y, 1.5, Figure3D.HALF):
 		if well and well.stone and well.is_pushing_due(x):

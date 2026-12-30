@@ -49,6 +49,15 @@ func hearing() -> float:
 	return 1.0
 
 
+## The robot's own way here. Returns whether it did something.
+func robot(_p: Pilot) -> bool:
+	return false
+
+
+func robot_pace(_x: float) -> float:
+	return 1.0
+
+
 func say(text: String, who: String = "", rest: float = 0.35) -> void:
 	await screen.say(text, who, rest)
 

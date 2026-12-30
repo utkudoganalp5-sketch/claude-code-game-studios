@@ -25,8 +25,9 @@ void fragment() {
 	float sun = COLOR.a; if (m.x > 0.0 && m.x < 1.0 && m.y > 0.0 && m.y < 1.0) sun = textureLod(shade, vec2(m.x, m.y), 0.0).r;
 	sun *= open_sky(at);
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - at); // low sun glances off the grains
-	vec3 light = SUN_LIGHT * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT * 1.35 + vec3(0.02, 0.015, 0.06) + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
+	vec3 light = key_light() * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT * 1.35 + vec3(0.02, 0.015, 0.06) + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
+	float pool = pools(at); light += POOL_LIGHT * pool * (0.55 + 0.45 * max(dot(n, vec3(-0.35, 0.55, 0.76)), 0.0)); light *= mix(1.0, 0.72 + 0.28 * pool, night);
 	float glint = smoothstep(0.66, 0.74, texture(grain, p * 19.0).r) * sun * smoothstep(17.0, 7.0, far); // grains that catch the sun
-	light += vec3(1.5, 1.2, 0.8) * glint;
-	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.95 + 0.10 * r * (1.0 - smoothstep(8.0, 30.0, far))) * mix(vec3(1.0), vec3(1.10, 0.93, 0.80), smoothstep(0.4, 0.65, texture(grain, p * 0.021 + 0.7).r)) * (1.0 - trod * 0.3));
+	light += mix(vec3(1.5, 1.2, 0.8), vec3(0.9, 1.2, 1.8), night) * max(glint, pool * step(0.72, texture(grain, p * 19.0).r));
+	ALBEDO = film(by_night(COLOR.rgb) * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.95 + 0.10 * r * (1.0 - smoothstep(8.0, 30.0, far))) * mix(vec3(1.0), vec3(1.10, 0.93, 0.80), smoothstep(0.4, 0.65, texture(grain, p * 0.021 + 0.7).r)) * (1.0 - trod * 0.3));
 }

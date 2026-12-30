@@ -34,6 +34,10 @@ var health: int = 3
 ## Off while a scene or a track has the player.
 var awake: bool = true
 var foes: Array[Husk3D] = []
+## Things a staff can turn: they have struck(from).
+var things: Array[Mirror3D] = []
+## The share of its speed left while something pulls at its shadow.
+var drag: float = 1.0
 ## Bends down to a track.
 var kneel: bool = false
 ## A scene walks it to this x.
@@ -104,6 +108,7 @@ func revive(at: Vector2) -> void:
 	facing = 1.0
 	kneel = false
 	_stroll = INF
+	drag = 1.0
 	stone = null
 	health_changed.emit(1.0)
 
@@ -159,7 +164,7 @@ func play(delta: float) -> void:
 		State.FREE:
 			_free(delta)
 		State.ROLL:
-			velocity.x = facing * roll_speed * (1.0 - 0.45 * minf(1.0, _time / roll_time))
+			velocity.x = facing * roll_speed * drag * (1.0 - 0.45 * minf(1.0, _time / roll_time))
 			_dust -= delta
 			if _dust < 0.0 and grounded:
 				_dust = 0.07
@@ -203,7 +208,7 @@ func _free(delta: float) -> void:
 	if absf(axis) > 0.08:
 		facing = signf(axis)
 		top = walk_speed if absf(axis) < 0.62 else run_speed
-	velocity.x = move_toward(velocity.x, signf(axis) * top, (acceleration if top > 0.0 else friction) * (1.0 if grounded else 0.6) * delta)
+	velocity.x = move_toward(velocity.x, signf(axis) * top * drag, (acceleration if top > 0.0 else friction) * (1.0 if grounded else 0.6) * delta)
 	if stone:
 		velocity.x = stone.speed
 	if _buffer > 0.0 and _coyote > 0.0:
@@ -246,6 +251,13 @@ func _strike() -> void:
 			_hit_done = true
 			foe.take_hit(position.x)
 			_hold = hold_hit
+			return
+	for thing: Mirror3D in things:
+		var off := thing.x - position.x
+		if off * facing > -0.45 and absf(off) < attack_reach * 0.9 and position.y < 0.6:
+			_hit_done = true
+			_hold = hold_hit
+			thing.struck()
 			return
 
 

@@ -8,7 +8,7 @@ var root: Vector3
 var side: Vector3 = Vector3.BACK
 var drag: Vector3
 var wide: float = 1.0
-var dye := Color(0.02, 0.46, 0.34)
+var dye := Color(0.02, 0.40, 0.46)
 var _at := PackedVector3Array()
 var _old := PackedVector3Array()
 var _mesh := ImmediateMesh.new()

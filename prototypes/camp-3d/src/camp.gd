@@ -40,6 +40,9 @@ var here: Node3D
 var foes: Array[Husk3D] = []
 var _world: Node3D
 var _dust_box: CPUParticles3D
+var _veil: CPUParticles3D
+var _sky: ShaderMaterial
+var _air_look: Environment
 var _shot_on := false
 var _shot := 0.0
 var _shot_time := 1.0
@@ -109,15 +112,18 @@ func _ready() -> void:
 
 
 ## Puts another place round the hero.
-func load_place(what: String, shafts: Array) -> void:
+func load_place(what: String, shafts: Array, at_night: bool = false) -> void:
 	if _world:
 		_world.free()
 		here.free()
 	foes.clear()
 	hero.foes = foes
+	hero.things.clear()
 	_baked.clear()
 	place = what
 	course = Course.new("res://models/%s.json" % what)
+	course.night = at_night
+	_nightfall(at_night)
 	hero.course = course
 	echo.course = course
 	here = Node3D.new()
@@ -137,9 +143,28 @@ func load_place(what: String, shafts: Array) -> void:
 		body.skin.set_shader_parameter("lamp", 1.0 if at_camp else 0.0)
 
 
+func _nightfall(on: bool) -> void:
+	RenderingServer.global_shader_parameter_set("night", 1.0 if on else 0.0)
+	set_pools([])
+	_sky.set_shader_parameter("dark", 1.0 if on else 0.0)
+	_sky.set_shader_parameter("sun_dir", Vector3(-0.30, 0.235, -0.925) if on else SKY_SUN)
+	_air_look.fog_light_color = Color(0.13, 0.19, 0.34) if on else Color(0.80, 0.52, 0.52)
+	_air_look.fog_density = 0.0085 if on else 0.0065
+	(_dust_box.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(0.45, 0.65, 1.0, 0.5) if on else Color(1.0, 0.72, 0.42, 0.55)
+	(_veil.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(0.30, 0.42, 0.72, 0.07) if on else Color(0.95, 0.56, 0.33, 0.09)
+
+
+## Where light lies by night: [middle, half width, strength] each.
+func set_pools(all: Array[Vector3]) -> void:
+	course.pools = all
+	for i: int in 6:
+		var p := all[i] if i < all.size() else Vector3.ZERO
+		RenderingServer.global_shader_parameter_set("pool_%d" % i, Vector4(p.x, p.y, p.z, 0.0))
+
+
 ## A Husk of this place, or its giant.
-func add_foe(at: Vector2, giant: bool = false) -> Husk3D:
-	var foe: Husk3D = Giant3D.new() if giant else Husk3D.new()
+func add_foe(at: Vector2, giant: bool = false, who: Husk3D = null) -> Husk3D:
+	var foe: Husk3D = who if who else Giant3D.new() if giant else Husk3D.new()
 	var model := (load("res://models/husk.glb") as PackedScene).instantiate() as Node3D
 	model.scale = Vector3.ONE * (1.95 if giant else 1.08)
 	foe.add_child(model)
@@ -157,7 +182,9 @@ func add_foe(at: Vector2, giant: bool = false) -> Husk3D:
 ## A part from models/props.glb, dressed like the rest of the place.
 func prop(what: String, sand: bool = false) -> MeshInstance3D:
 	if _props == null:
-		_props = (load("res://models/props.glb") as PackedScene).instantiate()
+		_props = Node.new()
+		for file: String in ["props", "props_night"]:
+			_props.add_child((load("res://models/%s.glb" % file) as PackedScene).instantiate())
 	var part := MeshInstance3D.new()
 	part.mesh = (_props.find_child(what, true, false) as MeshInstance3D).mesh
 	if sand:
@@ -201,6 +228,8 @@ func set_cloud(at: float, half: float) -> void:
 func shot(from: Vector3, to: Vector3, seconds: float) -> void:
 	_shot_a = _now.duplicate()
 	_shot_b = [from, to]
+	if seconds <= 0.0: # a cut: the next shot starts from here
+		_now = [from, to]
 	_shot = 0.0 if seconds > 0.0 else 1.0
 	_shot_time = maxf(seconds, 0.01)
 	_shot_on = true
@@ -294,6 +323,8 @@ func _light() -> void:
 	look.shader = load("res://src/sky.gdshader")
 	look.set_shader_parameter("sun_dir", SKY_SUN)
 	look.set_shader_parameter("grain", grain)
+	_sky = look
+	_air_look = e
 	sky.sky_material = look
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
@@ -416,6 +447,7 @@ func _air() -> void:
 	veil.initial_velocity_min = 0.7
 	veil.initial_velocity_max = 1.5
 	add_child(veil)
+	_veil = veil
 
 
 ## Small things that move, a draw call each.

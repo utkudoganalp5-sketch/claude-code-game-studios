@@ -11,6 +11,14 @@ func hold(a: String, t: float) -> void:
 	Input.action_press(a)
 	await w(t)
 	Input.action_release(a)
+## Reads tracks as a player would, and answers right.
+func read(id: String) -> void:
+	at(float(s.data["readings"][id]["x"]))
+	await w(0.3)
+	await hold("interact", 0.1)
+	await w(8.0)
+	s.choose(int(s.data["readings"][id]["correct"]))
+	await w(5.0)
 func _initialize() -> void:
 	RenderingServer.render_loop_enabled = false
 	c = load("res://camp.tscn").instantiate()
@@ -21,6 +29,143 @@ func _initialize() -> void:
 	s.start(false)
 	await w(1.0)
 	match OS.get_cmdline_user_args()[0]:
+		"road":
+			s.go("road")
+			await w(27.0)
+			await hold("move_right", 5.0)
+			say("cannot pass the wheel tracks unread (x=%.1f)" % c.hero.position.x, c.hero.position.x < 3.7)
+			at(16.6)
+			await w(0.4)
+			var road := s.place as PlaceRoad
+			road.glass.turn_to(1)
+			await w(1.0)
+			say("light alone builds no bridge", not road.bridge.awake)
+			s._read["trail"] = true
+			await read("ledge")
+			await w(3.0)
+			road.glass.turn_to(0)
+			await w(2.0)
+			at(18.0)
+			await hold("move_right", 1.0)
+			await w(3.5)
+			say("the bridge drops you in the dark, and you come back (x=%.1f hp=%d)" % [c.hero.position.x, c.hero.health], c.hero.position.x < 16.0 and c.hero.health == 3)
+			var foe := c.foes[0]
+			at(33.0)
+			foe.position.x = 34.0
+			foe.brain.go(SusuzBrain.State.CHASE)
+			foe.take_hit(33.0)
+			say("a Husk in the dark takes no harm", foe.brain.health == 3)
+			foe.position.x = 30.0
+			foe.take_hit(33.0)
+			say("a Husk in the moonlight does", foe.brain.health == 2)
+		"market":
+			s.go("market")
+			await w(2.0)
+			at(-2.0)
+			await w(18.0) # it is introduced first
+			var market := s.place as PlaceMarket
+			market.watcher.position.x = 9.0
+			market.watcher.facing = -1.0
+			at(3.0)
+			await w(1.0)
+			say("standing in the light, it pulls (%.2f)" % market.watcher.pulled, market.watcher.prey == c.hero and c.hero.drag < 1.0)
+			at(0.8)
+			await w(0.4)
+			say("the dark sets you free", market.watcher.prey == null and c.hero.drag == 1.0)
+			market.watcher.position.x = 9.0
+			market.watcher.facing = -1.0
+			market.watcher.turning = 0.0
+			at(3.0)
+			await w(2.3)
+			say("too long in the light is the end", c.hero.state == Hero3D.State.DEAD)
+			await w(3.0)
+			say("and you stand again (x=%.1f)" % c.hero.position.x, c.hero.health == 3 and c.hero.position.x < 1.0)
+			at(18.0)
+			await w(22.0) # the shelves
+			at(35.1)
+			s._read["scales"] = true
+			market.one.turn_to(1)
+			await w(3.0)
+			say("one mirror is not enough", market.two.power > 0.9 and market.gate.opened == 0.0)
+			market.two.turn_to(1)
+			await w(3.0)
+			say("two open the gate", market.gate.opened > 0.9)
+			market.one.turn_to(0)
+			await w(4.0)
+			say("without light it closes again", market.gate.opened < 0.1)
+			await hold("attack", 0.1)
+			await w(0.8)
+			say("the staff turns a mirror", market.one.aim == 1)
+		"guard":
+			s.go("guard")
+			await w(3.0)
+			var guard := s.place as PlaceGuard
+			at(3.6)
+			await hold("move_right", 4.0)
+			say("nobody runs past the guard (x=%.1f st=%d)" % [c.hero.position.x, c.hero.state], c.hero.state == Hero3D.State.DEAD)
+			await w(3.0)
+			at(3.6)
+			Input.action_press("move_right")
+			for i: int in 8:
+				await hold("roll", 0.1)
+				await w(0.45)
+			Input.action_release("move_right")
+			say("nor rolls past (x=%.1f st=%d)" % [c.hero.position.x, c.hero.state], c.hero.position.x < 11.0)
+			await w(4.0)
+			await read("decoy")
+			await w(3.0)
+			at(1.5)
+			await w(1.0)
+			say("Eli in the dark holds nobody's eye", guard.guard.prey == null)
+			guard.glass.turn_to(1)
+			await w(2.6)
+			say("Eli in the light does", guard.guard.prey == c.echo)
+			await w(14.0)
+			say("he rises again after he is taken", c.echo.visible and guard.guard.prey == c.echo)
+			at(26.0)
+			await w(4.0)
+			var bitten: Array[bool] = [false]
+			c.hero.died.connect(func() -> void: bitten[0] = true)
+			await hold("sneak", 0.0)
+			Input.action_press("move_right", 0.5)
+			await w(3.0)
+			Input.action_release("move_right")
+			say("walking softly does not wake the Digger (x=%.1f)" % c.hero.position.x, not bitten[0] and not guard.digger.angry and c.hero.position.x > 28.0)
+			await hold("move_right", 2.5)
+			await w(1.0)
+			say("running does, and it bites", bitten[0])
+			await w(3.0)
+			at(39.0)
+			await w(0.3)
+			await hold("move_right", 1.5)
+			say("the slab stops whoever stands (x=%.1f)" % c.hero.position.x, c.hero.position.x < 40.4)
+		"weigh":
+			s.go("weigh")
+			await w(3.0)
+			at(-1.0)
+			await w(15.0)
+			var weigh := s.place as PlaceWeigh
+			var big := weigh.weigher
+			var full := big.brain.health
+			at(-6.0)
+			big.position.x = 8.0
+			big.take_hit(6.0)
+			say("in the dark the Weigher takes no harm", big.brain.health == full)
+			weigh.mirrors[0].turn_to(1)
+			await w(0.8)
+			big.position.x = 5.2
+			big.take_hit(4.0)
+			big.position.x = 5.2
+			big.take_hit(4.0)
+			say("in the light it does (%d)" % big.brain.health, big.brain.health == full - 2)
+			await w(0.2)
+			say("and it strikes the mirrors dark", weigh.mirrors[0].aim == 0)
+			c.hero.lose()
+			await w(3.2)
+			say("after a fall it is whole again (%d)" % big.brain.health, big.brain.health == full and c.hero.health == 3)
+			at(21.0)
+			await hold("move_right", 1.5)
+			say("the gate is shut while it stands (x=%.1f)" % c.hero.position.x, c.hero.position.x < 23.2)
 		"well":
 			s.go("well")
 			await w(2.0)

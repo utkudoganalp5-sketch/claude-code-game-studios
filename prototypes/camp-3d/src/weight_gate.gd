@@ -37,7 +37,7 @@ func reset() -> void:
 
 
 func tick(delta: float) -> void:
-	var weight := _on(camp.hero) and camp.hero.grounded or (camp.echo.is_solid() and _on(camp.echo))
+	var weight := _held()
 	_since = 0.0 if weight else _since + delta
 	var down := _since < 0.14
 	if down and not _down:
@@ -58,6 +58,11 @@ func tick(delta: float) -> void:
 		camp.puff(Vector3(_gate_x, 0, 0.6), 1.0)
 		camp.shake = 0.25
 	_set_slab()
+
+
+## Whether something keeps it open.
+func _held() -> bool:
+	return _on(camp.hero) and camp.hero.grounded or (camp.echo.is_solid() and _on(camp.echo))
 
 
 func _on(body: Figure3D) -> bool:

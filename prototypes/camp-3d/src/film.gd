@@ -11,6 +11,10 @@ func _initialize() -> void:
 	root.scaling_3d_scale = 1.0
 	var story: Story = c.get_children().filter(func(n: Node) -> bool: return n is Story)[0]
 	story.screen.rate.visible = false
+	if only == "title": # eight seconds of the first screen
+		await create_timer(8.0).timeout
+		quit()
+		return
 	if only == "camp":
 		await create_timer(2.0).timeout
 		story.start(true)

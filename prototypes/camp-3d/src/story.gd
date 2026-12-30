@@ -3,7 +3,9 @@ extends Node
 ## Runs the chapter: places one after another, tracks to read, falls and new tries, the title and the end.
 
 const SAVE := "user://camp3d.cfg"
-const PLACES: Dictionary[String, GDScript] = {"camp": preload("res://src/place_camp.gd"), "well": preload("res://src/place_well.gd"), "rest": preload("res://src/place_rest.gd"), "court": preload("res://src/place_court.gd")}
+const PLACES: Dictionary[String, GDScript] = {"camp": preload("res://src/place_camp.gd"), "well": preload("res://src/place_well.gd"), "rest": preload("res://src/place_rest.gd"), "court": preload("res://src/place_court.gd"),
+	"road": preload("res://src/place_road.gd"), "market": preload("res://src/place_market.gd"), "guard": preload("res://src/place_guard.gd"), "weigh": preload("res://src/place_weigh.gd")}
+const NIGHT: Array[String] = ["road", "market", "guard", "weigh"]
 ## Seconds without getting further before the last hint comes back.
 const STUCK := 15.0
 
@@ -59,17 +61,15 @@ func _ready() -> void:
 func title() -> void:
 	_run += 1
 	over = false
-	_load("camp")
+	_load("court")
 	scene(true, false)
-	camp.near_goal = 0.75
-	camp.orbit_goal = 0.35
-	camp.hero.kneel = false
-	screen.fade(0.0, 1.2)
-	screen.card("BEFORE THE WIND", "Chapter 1, in 3D")
-	var entries: Array[Array] = [[&"play", "Play"], [&"watch", "Watch it play"]]
+	(place as PlaceCourt).pose()
+	screen.fade(0.0, 2.2)
+	var entries: Array[Array] = [[&"play", "Play"], [&"next", "Chapter 2"], [&"watch", "Watch it play"]]
 	if _saved() != "camp":
+		entries[0][1] = "Start over"
 		entries.push_front([&"go_on", "Continue"])
-	screen.menu(entries)
+	screen.title(entries)
 
 
 func _picked(what: StringName) -> void:
@@ -84,6 +84,8 @@ func _picked(what: StringName) -> void:
 	match what:
 		&"title":
 			title()
+		&"next":
+			go("road")
 		&"go_on":
 			go(_saved())
 		_:
@@ -113,7 +115,7 @@ func go(to: String) -> void:
 		var file := ConfigFile.new()
 		file.set_value("chapter", "place", to)
 		file.save(SAVE)
-	if to == "camp":
+	if to in ["camp", "road"]:
 		await place.enter()
 	else:
 		scene(false)
@@ -150,7 +152,8 @@ func _load(to: String) -> void:
 	screen.close_reading()
 	sounds.storm(0.0)
 	sounds.end_theme()
-	camp.load_place(to, about["shafts"])
+	camp.load_place(to, about["shafts"], to in NIGHT)
+	sounds.nightfall(to in NIGHT)
 	camp.set_cloud(-999.0, 0.0)
 	var start := Vector2(about["start"][0], about["start"][1])
 	camp.course.solids.append(Rect2(start.x - 2.4, 0, 0.5, 9))
@@ -391,11 +394,17 @@ func finish() -> void:
 	over = true
 	stop_robot()
 	var file := ConfigFile.new()
+	var first := place_name == "court"
+	file.set_value("chapter", "place", "road" if first else "camp")
 	file.save(SAVE)
 	screen.bars(false)
 	screen.play_mode(false)
-	screen.card("End of chapter 1", "He sold his shadow for you. Now you know what it cost.")
-	screen.menu([[&"play", "Play again"], [&"title", "Title screen"]])
+	if first:
+		screen.card("End of chapter 1", "He sold his shadow for you. Now you know what it cost.")
+		screen.menu([[&"next", "On to chapter 2"], [&"title", "Title screen"]])
+	else:
+		screen.card("End of chapter 2", "The voice that called him was yours.")
+		screen.menu([[&"title", "Title screen"], [&"play", "Play again"]])
 
 
 func stop_robot() -> void:
