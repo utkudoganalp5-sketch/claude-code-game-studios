@@ -7,7 +7,7 @@ const SUN := Vector3(-0.42, 0.36, -0.83)
 const SKY_SUN := Vector3(-0.235, 0.12, -0.965)
 const FIRE := Vector3(4.6, 0.0, -0.95)
 const FIELD := Rect2(-12.0, -0.8, 40.0, 1.6)
-const PIXELS := Vector2i(4096, 164)
+const PIXELS := Vector2i(2048, 82)
 
 ## The tour the demo plays by itself: stick, where it ends (or seconds, when standing), orbit, nearness.
 const TOUR: Array[Vector4] = [
@@ -16,9 +16,19 @@ const TOUR: Array[Vector4] = [
 	Vector4(-1.0, -1.0, 0.0, 0.2)]
 
 static var grain: NoiseTexture2D
-var _prints := Image.create_empty(PIXELS.x, PIXELS.y, false, Image.FORMAT_RF)
+var _prints := Image.create_empty(PIXELS.x, PIXELS.y, false, Image.FORMAT_R8)
 var _shown: ImageTexture
 var _glow := OmniLight3D.new()
+var _sun := DirectionalLight3D.new() ## lights only the hero; all else is baked
+var _shade: Image
+var _baked: Array[ShaderMaterial] = []
+var _cast: ShaderMaterial
+var _puffs: Array[CPUParticles3D] = []
+var _next_puff := 0
+var _pixels := 1.1e6 ## how many are drawn; it follows the frame rate
+var _frames := 0
+var _since := 0
+var _rate: Label
 var _clock := 0.0
 var _orbit := 0.0
 var _orbit_goal := 0.0
@@ -90,34 +100,32 @@ func _ready() -> void:
 		_crackle = _sound("res://audio/fire.ogg", -14.0)
 
 
-func _sway(amount: float, from: float, through: float, weave: float) -> ShaderMaterial:
+func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float = 0.0, amount: float = 0.0, from: float = 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://src/sway.gdshader")
-	m.set_shader_parameter("grain", grain)
-	m.set_shader_parameter("amount", amount)
-	m.set_shader_parameter("from_height", from)
-	m.set_shader_parameter("through", through)
-	m.set_shader_parameter("weave", weave)
+	m.shader = load("res://src/%s.gdshader" % look)
+	for pair: Array in [["grain", grain], ["grain_scale", scale_], ["rough", rough], ["through", through], ["amount", amount], ["from_height", from]]:
+		m.set_shader_parameter(pair[0], pair[1])
+	_baked.append(m)
 	return m
 
 
 func _dress() -> void:
 	_prints.fill(Color(0.5, 0, 0))
 	_shown = ImageTexture.create_from_image(_prints)
-	var sand := ShaderMaterial.new()
-	sand.shader = load("res://src/sand.gdshader")
-	sand.set_shader_parameter("grain", grain)
+	_shade = (load("res://models/shade.png") as Texture2D).get_image()
+	var sand := _bake("sand")
 	sand.set_shader_parameter("prints", _shown)
+	sand.set_shader_parameter("shade", load("res://models/shade.png"))
 	sand.set_shader_parameter("field", Vector4(FIELD.position.x, FIELD.position.y, FIELD.size.x, FIELD.size.y))
-	var stone := painted(0.92, 1.3, 0.55)
+	var stone := _bake("baked", 0.45, 0.75)
 	var looks: Dictionary[String, Material] = {
-		"Sand": sand, "Fabric": _sway(0.010, 0.4, 0.55, 0.25), "Fabric2": _sway(0.0, 0.0, 0.1, 0.25), "Stone": stone, "FarStone": painted(0.95, 1.0, 0.12),
-		"Rocks": stone, "Goods": painted(0.75, 0.6, 1.3), "Logs": painted(0.95, 1.2, 2.0), "Wood": painted(0.8, 0.8, 1.6), "Rope": painted(0.9, 0.0),
-		"Trunk": painted(0.9, 1.0, 1.2), "Leaves": _sway(0.012, 2.5, 0.7, 0.0), "Grass": _sway(0.12, 0.0, 0.6, 0.0)}
+		"Sand": sand, "Fabric": _bake("baked", 1.3, 0.4, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", 1.6, 0.35), "Stone": stone, "FarStone": _bake("baked", 0.10, 0.55),
+		"Rocks": stone, "Goods": _bake("baked", 1.1, 0.5), "Logs": _bake("baked", 1.7, 0.8), "Wood": _bake("baked", 1.4, 0.6), "Rope": _bake("baked"),
+		"Trunk": _bake("baked", 1.0, 0.7), "Leaves": _bake("baked", 0.9, 0.35, 0.7, 0.012, 2.5), "Grass": _bake("baked", 0.9, 0.3, 0.6, 0.12)}
 	for part: MeshInstance3D in $World.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = looks[String(part.name)]
-		if part.name in ["Sand", "FarStone"]:
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cast = _bake("shadow")
 	for part: MeshInstance3D in _hero.find_children("*", "MeshInstance3D", true, false):
 		if not part is Scarf:
 			var m := painted(0.8, 0.0)
@@ -125,6 +133,14 @@ func _dress() -> void:
 			m.rim = 1.0
 			m.rim_tint = 0.35
 			part.material_override = m
+			var flat := part.duplicate() as MeshInstance3D # its shadow on the sand
+			flat.material_override = _cast
+			flat.extra_cull_margin = 6.0
+			part.add_sibling(flat)
+			if part.name.begins_with("Staff"):
+				flat.top_level = false
+				flat.reparent(part)
+				flat.transform = Transform3D.IDENTITY
 	var cloth := PlaneMesh.new()
 	cloth.size = Vector2(1.5, 0.5)
 	cloth.subdivide_width = 24
@@ -134,23 +150,15 @@ func _dress() -> void:
 	_flag.position = Vector3(0.63 - 0.76, 3.8, -3.6)
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
-	m.shader.code = "shader_type spatial; render_mode cull_disabled; void vertex(){ float k=1.0-UV.x; VERTEX.y=VERTEX.y*(1.0-0.75*k)-0.16*k*k; VERTEX.z+=k*0.24*sin(TIME*5.0-k*7.0); VERTEX.y+=k*0.07*sin(TIME*4.1-k*5.0); } void fragment(){ ALBEDO=vec3(0.50,0.06,0.03); BACKLIGHT=vec3(0.6,0.08,0.03); ROUGHNESS=0.9; }"
+	m.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled; void vertex(){ float k=1.0-UV.x; VERTEX.y=VERTEX.y*(1.0-0.75*k)-0.16*k*k; VERTEX.z+=k*0.24*sin(TIME*5.0-k*7.0); VERTEX.y+=k*0.07*sin(TIME*4.1-k*5.0); } void fragment(){ ALBEDO=vec3(0.62,0.075,0.035)*(0.8+0.35*sin(TIME*5.0-(1.0-UV.x)*7.0+1.2)); }"
 	_flag.material_override = m
 	add_child(_flag)
 
 
 func _light() -> void:
-	var sun := DirectionalLight3D.new()
-	add_child(sun)
-	sun.look_at_from_position(SUN * 10.0, Vector3.ZERO)
-	sun.light_color = Color(1.0, 0.77, 0.50)
-	sun.light_energy = 2.0
-	sun.shadow_enabled = true
-	sun.shadow_blur = 1.6
-	sun.shadow_bias = 0.04
-	sun.shadow_normal_bias = 1.4
-	sun.directional_shadow_max_distance = 42.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(_sun)
+	_sun.look_at_from_position(SUN * 10.0, Vector3.ZERO)
+	_sun.light_color = Color(1.0, 0.77, 0.50)
 	var fill := DirectionalLight3D.new()
 	add_child(fill)
 	fill.look_at_from_position(Vector3(5, 5, 9), Vector3.ZERO)
@@ -162,6 +170,7 @@ func _light() -> void:
 	var look := ShaderMaterial.new()
 	look.shader = load("res://src/sky.gdshader")
 	look.set_shader_parameter("sun_dir", SKY_SUN)
+	look.set_shader_parameter("grain", grain)
 	sky.sky_material = look
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
@@ -169,30 +178,14 @@ func _light() -> void:
 	e.ambient_light_color = Color(0.50, 0.46, 0.62)
 	e.ambient_light_energy = 0.8
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 1.0
-	e.tonemap_white = 5.0
 	e.fog_enabled = true
-	e.fog_light_color = Color(0.86, 0.50, 0.36)
-	e.fog_density = 0.0085
+	e.fog_light_color = Color(0.82, 0.50, 0.36)
+	e.fog_density = 0.0065
 	e.fog_sun_scatter = 0.10
 	e.fog_sky_affect = 0.0
-	e.glow_enabled = true
-	e.glow_intensity = 0.45
-	e.glow_bloom = 0.04
-	e.glow_hdr_threshold = 1.1
-	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.05
-	e.adjustment_saturation = 1.12
 	var world := WorldEnvironment.new()
 	world.environment = e
 	add_child(world)
-	var lamp := OmniLight3D.new() # a lamp left burning in the tent
-	lamp.position = Vector3(-1.9, 1.2, -2.7)
-	lamp.light_color = Color(1.0, 0.55, 0.22)
-	lamp.light_energy = 1.7
-	lamp.omni_range = 3.6
-	add_child(lamp)
 
 
 func _soft(color: Color, add: bool) -> StandardMaterial3D:
@@ -247,11 +240,20 @@ func _fire() -> void:
 		flame.position = FIRE + Vector3((i - 1) * 0.13, 0.07, 0.05 * i)
 		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(flame)
+	var halo := MeshInstance3D.new() # the fire's glow in the air
+	var round_ := QuadMesh.new()
+	round_.size = Vector2(2.6, 2.6)
+	halo.mesh = round_
+	var shine := _soft(Color(1.0, 0.38, 0.10, 0.28), true)
+	shine.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.material_override = shine
+	halo.position = FIRE + Vector3(0, 0.4, 0.3)
+	add_child(halo)
 	_glow.position = FIRE + Vector3(0, 0.45, 0.25)
 	_glow.light_color = Color(1.0, 0.45, 0.14)
 	_glow.omni_range = 4.2
 	add_child(_glow)
-	var smoke := _specks(26, 6.0, 0.55, _soft(Color(0.42, 0.30, 0.33, 0.13), false))
+	var smoke := _specks(12, 6.0, 0.55, _soft(Color(0.42, 0.30, 0.33, 0.20), false))
 	smoke.position = FIRE + Vector3(0, 0.5, 0)
 	smoke.direction = Vector3(-0.35, 1, 0)
 	smoke.spread = 7.0
@@ -275,7 +277,7 @@ func _fire() -> void:
 
 
 func _air() -> void:
-	var dust := _specks(150, 9.0, 0.022, _soft(Color(1.0, 0.72, 0.42, 0.55), true))
+	var dust := _specks(45, 9.0, 0.022, _soft(Color(1.0, 0.72, 0.42, 0.55), true))
 	dust.position = Vector3(3, 2.0, -1)
 	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	dust.emission_box_extents = Vector3(15, 2.2, 4)
@@ -284,7 +286,7 @@ func _air() -> void:
 	dust.initial_velocity_min = 0.2
 	dust.initial_velocity_max = 0.7
 	add_child(dust)
-	var veil := _specks(16, 7.0, 3.2, _soft(Color(0.95, 0.56, 0.33, 0.055), false)) # sand creeping over the ground
+	var veil := _specks(6, 7.0, 3.2, _soft(Color(0.95, 0.56, 0.33, 0.09), false)) # sand creeping over the ground
 	veil.position = Vector3(4, 0.12, -3)
 	veil.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	veil.emission_box_extents = Vector3(16, 0.1, 4)
@@ -297,26 +299,54 @@ func _air() -> void:
 
 
 func _puff(at: Vector3, hard: float) -> void:
-	var p := _specks(5 + int(9 * hard), 0.9, 0.16, _soft(Color(0.86, 0.60, 0.40, 0.11 + 0.14 * hard), false))
-	p.preprocess = 0.0
-	p.one_shot = true
-	p.explosiveness = 0.9
-	p.position = at + Vector3(0, 0.04, 0)
-	p.direction = Vector3(-_hero.facing, 0.8, 0)
-	p.spread = 40.0
-	p.gravity = Vector3(-0.4, -0.7, 0)
-	p.initial_velocity_min = 0.2
-	p.initial_velocity_max = 0.5 + 0.9 * hard
-	add_child(p)
-	p.finished.connect(p.queue_free)
+	if _puffs.is_empty():
+		var look := _soft(Color(0.86, 0.60, 0.40, 0.20), false)
+		for i: int in 5:
+			var p := _specks(8, 0.9, 0.16, look)
+			p.emitting = false
+			p.preprocess = 0.0
+			p.one_shot = true
+			p.explosiveness = 0.9
+			p.spread = 40.0
+			p.gravity = Vector3(-0.4, -0.7, 0)
+			p.initial_velocity_min = 0.2
+			add_child(p)
+			_puffs.append(p)
+	var puff := _puffs[_next_puff]
+	_next_puff = (_next_puff + 1) % _puffs.size()
+	puff.position = at + Vector3(0, 0.04, 0)
+	puff.direction = Vector3(-_hero.facing, 0.8, 0)
+	puff.initial_velocity_max = 0.5 + 0.9 * hard
+	puff.restart()
+
+
+## Keeps the picture smooth: draws fewer pixels when frames come late, more when there is time.
+func _process(_delta: float) -> void:
+	_frames += 1
+	var now := Time.get_ticks_msec()
+	if _since == 0:
+		_since = now + 1500 # loading does not count
+		_frames = 0
+	elif now - _since >= 1000 and not OS.has_feature("movie"):
+		var rate := _frames * 1000.0 / (now - _since)
+		_since = now
+		_frames = 0
+		if rate < 52.0:
+			_pixels = maxf(_pixels * (0.62 if rate < 35.0 else 0.82), 3.2e5)
+		elif rate > 58.0:
+			_pixels = minf(_pixels * 1.06, 2.0e6)
+		if _rate:
+			_rate.text = "%d fps  %%%d  %d ms" % [roundi(rate), roundi(get_viewport().scaling_3d_scale * 100.0), roundi(1000.0 * (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)))]
+	var size := get_window().size
+	get_viewport().scaling_3d_scale = clampf(snappedf(sqrt(_pixels / maxf(1.0, size.x * size.y)), 0.05), 0.2, 1.0)
 
 
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.
 func _press(at: Vector3, way: float, deep: float) -> void:
 	var middle := (Vector2(at.x + 0.045 * way, at.z) - FIELD.position) / FIELD.size * Vector2(PIXELS)
 	var per := Vector2(PIXELS) / FIELD.size
-	for y: int in range(-11, 12):
-		for x: int in range(-22, 23):
+	for y: int in range(-6, 7):
+		for x: int in range(-11, 12):
 			var px := Vector2i(int(middle.x) + x, int(middle.y) + y)
 			if not Rect2i(Vector2i.ZERO, PIXELS).has_point(px):
 				continue
@@ -330,7 +360,12 @@ func _press(at: Vector3, way: float, deep: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	var light := _shade.get_pixel(clampi(int((_hero.position.x + 14.0) / 44.0 * _shade.get_width()), 0, _shade.get_width() - 1), int(_shade.get_height() * (1.0 - 9.0 / 22.0))).r
+	_sun.light_energy = lerpf(_sun.light_energy, 0.5 + 1.5 * light, 0.12)
+	_cast.set_shader_parameter("dark", _sun.light_energy * 0.32)
 	_glow.light_energy = 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0)
+	for m: ShaderMaterial in _baked:
+		m.set_shader_parameter("fire", _glow.light_energy)
 	var keys := Input.get_axis(&"ui_left", &"ui_right") * (1.0 if Input.is_key_pressed(KEY_SHIFT) else 0.5)
 	if "film" not in OS.get_cmdline_user_args():
 		if keys != 0.0:
@@ -360,6 +395,11 @@ func _buttons() -> void:
 	b.custom_minimum_size = Vector2(210, 60)
 	b.focus_mode = Control.FOCUS_NONE
 	layer.add_child(b)
+	_rate = Label.new()
+	_rate.add_theme_font_size_override(&"font_size", 22)
+	_rate.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_rate.position += Vector2(-230, 20)
+	layer.add_child(_rate)
 	_play = Button.new()
 	_play.text = "Tanıtımı oynat"
 	_play.add_theme_font_size_override(&"font_size", 24)

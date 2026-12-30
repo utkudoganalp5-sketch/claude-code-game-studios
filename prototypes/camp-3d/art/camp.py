@@ -22,8 +22,8 @@ def ground(x, y):
 
 near = []
 # sand
-xs = np.r_[np.linspace(-46, -13, 34)[:-1], np.linspace(-13, 30, 190), np.linspace(30, 70, 40)[1:]]
-ys = np.r_[np.linspace(-9, 5, 80), 5 + np.linspace(0, 1, 190)[1:] ** 1.7 * 105]
+xs = np.r_[np.linspace(-46, -13, 24)[:-1], np.linspace(-13, 30, 110), np.linspace(30, 70, 26)[1:]]
+ys = np.r_[np.linspace(-9, 5, 40), 5 + np.linspace(0, 1, 120)[1:] ** 1.7 * 105]
 X, Y = np.meshgrid(xs, ys, indexing='ij'); sand = Mesh().grid(np.stack([X, Y, ground(X, Y)], -1), SANDC); sand.tinted(.10, .5)
 sand_o = sand.object('Sand')
 if sand_o.data.polygons[0].normal.z < 0: sand_o.data.flip_normals()
@@ -90,7 +90,7 @@ goods.tinted(.3, 7); near.append(goods.object('Goods'))
 # the dying fire
 FX, FY = 4.6, .95; stones = Mesh(); logs = Mesh()
 def rock(M, x, y, r, c=STONE, sink=.35, seed=0, flat=.75):
-    a, b = (26, 18) if r > .08 else (10, 7)
+    a, b = (18, 12) if r > .08 else (10, 7)
     M.ball((x, y, float(ground(x, y)) + r * flat * (1 - 2 * sink) * .8), (r, r * .85, r * flat), c, a, b, None, lambda d, p: p * (1 + .32 * fbm(d * 1.5 + seed, 4) - .12 * np.abs(noise(d * 3.1 + seed)))[:, None])
 for k in range(11):
     a = k * 2 * math.pi / 11; rock(stones, FX + .43 * math.cos(a), FY + .40 * math.sin(a), rng.uniform(.09, .13), STONE * .7, .2, k * 5.1)
@@ -107,7 +107,7 @@ for lay in range(2):
     x = 13.2 + lay * .0
     while x < 22:
         w = rng.uniform(.9, 1.6)
-        for y in (-1.05, .15, 1.35): ruin.box((x + w / 2, y + rng.uniform(-.05, .05), lay * h + h / 2 - .12), (w * .985, 1.18, h * .985), STONE * rng.uniform(.82, 1.12), .035, rng.uniform(-.015, .015), 7, .09)
+        for y in (-1.05, .15, 1.35): ruin.box((x + w / 2, y + rng.uniform(-.05, .05), lay * h + h / 2 - .12), (w * .985, 1.18, h * .985), STONE * rng.uniform(.82, 1.12), .035, rng.uniform(-.015, .015), 5, .09)
         x += w
 for k, (x, z, w) in enumerate(((12.75, 0, .9),)): ruin.box((x, .3, .16), (w, 1.7, .5), STONE * .95, .04, .1, 7, .1)
 def column(M, x, y, z, hgt, r, broken=True):
@@ -149,10 +149,10 @@ def palm(x, y, hgt, bend, seed, sc=1.):
         mid = top + np.c_[d[0] * out * L, d[1] * out * L, drop * L * .62 + .08]; dead = k > 14; c = lin('7a5c34') if dead else lin(['4c5a34', '586338', '3f4f30'][k % 3])
         palm_l.tube(mid, np.linspace(.026, .006, 24) * sc, c * .9, 5)
         side = np.array([-d[1], d[0], 0]); vv, ff = [], []
-        for i in np.arange(2, 23.4, .5):
+        for i in np.arange(2, 23.4, .85):
             j = int(i); p0 = mid[j] + (mid[min(j + 1, 23)] - mid[j]) * (i - j); g = mid[min(j + 1, 23)] - mid[max(j - 1, 0)]; g /= np.linalg.norm(g); l = sc * .62 * math.sin(math.pi * (.12 + .86 * i / 23.5)) ** .7 * r.uniform(.85, 1.1)
             for sg in (-1, 1):
-                q1 = p0 + (side * sg * .74 + g * .6) * l + [0, 0, -.33 * l * (1.5 if dead else 1)]; hw = g * .021 * sc; md = (p0 * .55 + q1 * .45) + [0, 0, .05 * l]; b = len(vv)
+                q1 = p0 + (side * sg * .74 + g * .6) * l + [0, 0, -.33 * l * (1.5 if dead else 1)]; hw = g * .034 * sc; md = (p0 * .55 + q1 * .45) + [0, 0, .05 * l]; b = len(vv)
                 vv += [p0 - hw * .6, p0 + hw * .6, md + hw * 1.25, md - hw * 1.25, q1]; ff += [[b, b + 1, b + 2, b + 3], [b + 3, b + 2, b + 4]]
         palm_l.add(vv, ff, c)
 palm(-4.9, 3.6, 5.2, .5, 1); palm(9.0, 2.6, 5.9, -.7, 2); palm(10.1, 3.6, 4.4, .8, 3, .9); palm(-9.2, 5.5, 5.0, -.5, 4); palm(24, 4.2, 5.6, -.6, 5); palm(5.6, 8.5, 5.0, .4, 6)
@@ -174,5 +174,17 @@ grass_o = grass.object('Grass')
 wood.tube([(.62, 3.6, 0), (.6, 3.6, 2), (.64, 3.6, 4.1)], [.045, .04, .03], WOOD, 9)
 others = [stones.object('Rocks'), logs.object('Logs'), wood.object('Wood'), rope.object('Rope')]; near += others
 occlude(near + [sand_o], near + [sand_o, pt], 28, 1.3, .85); occlude([pt], [pt, pl, sand_o], 24, 1.2, .7); occlude([pl], [pl, pt], 12, .9, .6)
+SUN = (-.42, .83, .36)   # as in camp.gd, with y away
+solid = near + [pt, pl]
+tree, sun = sunlit(near + [sand_o, pt, pl, far_o, grass_o], solid, SUN)
+W, H = 1024, 512; px = np.zeros((H, W)); jit = [(.2, .3, 0), (.7, .8, .012), (.4, .9, -.012)]   # the sun's shadows on the sand, from above
+gx = np.linspace(-14, 30, W); gy = np.linspace(-9, 13, H); GX, GY = np.meshgrid(gx, gy); GZ = ground(GX, GY) + .02
+for jx, jy, jz in jit:
+    d = (sun + Vector((jz, 0, jz * .5))).normalized()
+    for r in range(H):
+        for c in range(W): px[r, c] += tree.ray_cast(Vector((GX[r, c] + jx * .04, GY[r, c] + jy * .04, GZ[r, c])), d, 40)[3] is None
+px /= 3; k = np.array([1, 2, 1]) / 4
+for ax in (0, 1): px = np.apply_along_axis(lambda m: np.convolve(np.pad(m, 1, 'edge'), k, 'valid'), ax, px)
+img = bpy.data.images.new('shade', W, H); img.colorspace_settings.name = 'Non-Color'; img.pixels.foreach_set(np.repeat(px[:, :, None], 4, 2).astype('f4').ravel()); img.filepath_raw = sys.argv[1].replace('camp.glb', 'shade.png'); img.file_format = 'PNG'; img.save()
 everything = near + [sand_o, far_o, pt, pl, grass_o]; save(sys.argv[1], everything)
 print({o.name: len(o.data.polygons) for o in everything}); print('path', [round(float(ground(x, 0.)), 3) for x in range(-6, 14, 2)])

@@ -4,6 +4,7 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var c: Camp3D = load("res://camp.tscn").instantiate(); root.add_child(c)
 	await process_frame
+	c.set_process(false); root.scaling_3d_scale = 1.0
 	for i in range(0, a.size() - 1, 5):
 		c._hero.position.x = float(a[i]); c._look.x = float(a[i]) + 1.1; c._orbit = float(a[i+2]); c._orbit_goal = c._orbit; c._near = float(a[i+3]); c._near_goal = c._near
 		RenderingServer.render_loop_enabled = false

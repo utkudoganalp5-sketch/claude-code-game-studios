@@ -166,6 +166,21 @@ def occlude(objects, casters, rays=40, far=1.6, strength=.85):
         col.data.foreach_set('color', c.ravel())
 
 
+def sunlit(objects, casters, sun, far=60.):
+    """Writes into each vertex colour's alpha whether the sun reaches it. Returns the tree of all casters."""
+    vs, fs = [], []
+    for o in casters:
+        b = len(vs); vs += [tuple(v.co) for v in o.data.vertices]; fs += [[b + i for i in p.vertices] for p in o.data.polygons]
+    tree = BVHTree.FromPolygons(vs, fs); sun = Vector(sun).normalized()
+    for o in objects:
+        me = o.data; col = me.color_attributes['Color']; c = np.zeros(len(me.vertices) * 4, 'f4'); col.data.foreach_get('color', c); c = c.reshape(-1, 4)
+        for i, v in enumerate(me.vertices):
+            n = v.normal if v.normal.dot(sun) > 0 else -v.normal
+            c[i, 3] = tree.ray_cast(v.co + n * .03 + sun * .05, sun, far)[3] is None
+        col.data.foreach_set('color', c.ravel())
+    return tree, sun
+
+
 def save(path, objects):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects: o.select_set(True)
