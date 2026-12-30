@@ -1,127 +1,282 @@
 class_name Hero3D
-extends Node3D
-## Walks the model: feet are planted where they land, the rest of the body follows from them.
+extends Figure3D
+## The hero: runs, jumps, rolls and strikes with a staff. The rules are the 2D game's, in metres.
 
-signal stepped(at: Vector3, left: bool, hard: float)
+signal sounded(cue: StringName)
+signal noise_made(at: float, reach: float)
+signal health_changed(share: float)
+signal died
+signal dusted(at: Vector3, hard: float)
 
-const BONE := 0.38
-const WALK := 1.15
-const RUN := 3.5
-const FEET: Array[String] = ["L", "R"]
-var want: float = 0.0 ## -1..1, the stick
-var velocity: float = 0.0
-var facing: float = 1.0
-var _yaw := 0.0
-var _phase := 0.0
-var _clock := 0.0
-var _down: Array[bool] = [true, true]
-var _bones: Skeleton3D
+enum State { FREE, ROLL, ATTACK, HURT, DEAD }
+
+@export var health_full: int = 3
+@export var acceleration: float = 24.0
+@export var friction: float = 30.0
+@export var jump_speed: float = 6.5
+@export var coyote_time: float = 0.12
+@export var buffer_time: float = 0.16
+@export var roll_speed: float = 6.6
+@export var roll_time: float = 0.46
+@export var roll_safe: float = 0.34
+@export var roll_wait: float = 0.22
+@export var attack_time: float = 0.46
+@export var attack_from: float = 0.13
+@export var attack_to: float = 0.28
+@export var attack_reach: float = 1.65
+@export var hurt_time: float = 0.42
+@export var safe_time: float = 1.3
+@export var heal_after: float = 5.0
+@export var hold_hit: float = 0.07
+
+var state := State.FREE
+var health: int = 3
+## Off while a scene or a track has the player.
+var awake: bool = true
+var foe: Husk3D
+
+var _time: float = 0.0
+var _coyote: float = 0.0
+var _buffer: float = 0.0
+var _wants_roll: float = 0.0
+var _wants_hit: float = 0.0
+var _cooldown: float = 0.0
+var _safe: float = 0.0
+var _unhurt: float = 0.0
+var _hold: float = 0.0
+var _hit_done: bool = false
+var _dust: float = 0.0
 var _staff: Node3D
 var _scarf := Scarf.new()
-var _poses: Dictionary[String, Transform3D] = {}
-var _bone: Dictionary[String, int] = {}
 
 
-func _ready() -> void:
-	_bones = find_children("*", "Skeleton3D", true, false)[0]
-	for i: int in _bones.get_bone_count():
-		_bone[_bones.get_bone_name(i)] = i
+func dress(grain: Texture2D) -> void:
+	super(grain)
+	health = health_full
 	_staff = find_child("Staff*", true, false)
 	_staff.top_level = true
 	add_child(_scarf)
-	_scarf.material_override = (load("res://src/camp.gd") as GDScript).call("painted", 0.85, 0.0)
+	var cloth := StandardMaterial3D.new()
+	cloth.vertex_color_use_as_albedo = true
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_scarf.material_override = cloth
+	stepped.connect(func(_at: Vector3, _left: bool, hard: float) -> void:
+		if hard > 0.5:
+			noise_made.emit(position.x, 5.5))
 
 
-func _physics_process(delta: float) -> void:
-	_clock += delta
-	var goal := want * (WALK if absf(want) < 0.6 else RUN)
-	velocity = move_toward(velocity, goal, delta * (5.0 if goal != 0.0 else 7.0))
-	if absf(velocity) > 0.05:
-		facing = signf(velocity)
-	global_position.x = clampf(global_position.x + velocity * delta, -11.0, 12.0)
-	_yaw = move_toward(_yaw, 0.0 if facing > 0.0 else -PI, delta * 9.0)
-	rotation.y = _yaw
-	_pose(delta)
-	var neck := _bones.global_transform * (_poses["chest"] * (_rest("chest").affine_inverse() * Vector3(-0.09, 1.37, 0.0)))
-	_scarf.root = neck
-	_scarf.side = global_basis.z
-	_scarf.drag = Vector3(-velocity * 1.1, 0, 0)
-	_scarf.step(delta)
+func landed(speed: float) -> void:
+	if speed > 2.0:
+		sounded.emit(&"land")
+		noise_made.emit(position.x, 4.2)
+		dusted.emit(position, 1.0)
 
 
-func _rest(bone: String) -> Transform3D:
-	return _bones.get_bone_global_rest(_bone[bone])
+func revive(at: Vector2) -> void:
+	position = Vector3(at.x, at.y, 0.0)
+	velocity = Vector2.ZERO
+	health = health_full
+	_go_to(State.FREE)
+	_safe = safe_time
+	tuck = 0.0
+	facing = 1.0
+	health_changed.emit(1.0)
 
 
-## Turns a bone by an angle in the walking plane, and hangs it on its parent.
-func _put(bone: String, angle: float, twist: float = 0.0, lift: Vector3 = Vector3.ZERO, out: float = 0.0) -> void:
-	var rest := _rest(bone)
-	var up := _bones.get_bone_parent(_bone[bone])
-	var at := rest.origin + lift
-	if up >= 0:
-		var parent := _bones.get_bone_name(up)
-		at = _poses[parent] * (_rest(parent).affine_inverse() * rest.origin) + lift
-	var turn := Basis(Vector3.UP, twist) * Basis(Vector3.BACK, angle) * Basis(Vector3.RIGHT, out)
-	_poses[bone] = Transform3D(turn * rest.basis, at)
-	_bones.set_bone_global_pose(_bone[bone], _poses[bone])
+func is_rolling_clear() -> bool:
+	return state == State.ROLL and _time < roll_safe
 
 
-func _pose(delta: float) -> void:
-	var speed := absf(velocity)
-	var go := smoothstep(0.0, 0.7, speed)
-	var run := smoothstep(WALK * 1.1, RUN * 0.92, speed)
-	var reach := lerpf(0.64, 0.92, run)
-	var stance := lerpf(0.61, 0.37, run)
-	_phase = fposmod(_phase + speed * delta / (reach / stance), 1.0)
-	var beat := cos(_phase * TAU * 2.0)
-	var breath := sin(_clock * 1.7)
-	var bob := lerpf(0.004 * breath - 0.006, lerpf(-0.046 - 0.016 * beat, -0.085 + 0.034 * cos(_phase * TAU * 2.0 - 2.4), run), go)
-	var sway := sin(_phase * TAU) * go
-	var lean := -lerpf(0.0, lerpf(0.055, 0.27, run), go)
-	_put("hips", lean * 0.35, 0.10 * sway, Vector3(0.0, bob, 0.0))
-	_put("spine", lean * 0.7 - 0.01 * breath * (1.0 - go), 0.02 * sway)
-	_put("chest", lean - 0.012 * breath * (1.0 - go), -lerpf(0.10, 0.2, run) * sway)
-	_put("head", lean * 0.25 - 0.04 + 0.02 * breath * (1.0 - go), -0.05 * sway)
-	for i: int in 2:
-		var s := FEET[i]
-		var p := fposmod(_phase + 0.5 * i, 1.0)
-		var foot := Vector2(0.0, 0.0)
-		var pitch := 0.0
-		if p < stance:
-			var k := p / stance
-			foot.x = reach * (0.5 - k)
-			var off := smoothstep(0.62, 1.0, k)
-			pitch = lerpf(0.22 * (1.0 - run), 0.0, smoothstep(0.0, 0.16, k)) - 0.62 * off
-			foot.y = 0.16 * sin(0.62 * off)
-		else:
-			var k := (p - stance) / (1.0 - stance)
-			foot.x = reach * (smoothstep(0.0, 1.0, k) - 0.5)
-			foot.y = 0.093 * (1.0 - k) * (1.0 - k) + lerpf(0.055, 0.27, run) * sin(PI * pow(k, lerpf(1.0, 0.75, run)))
-			pitch = lerpf(-0.62 - 0.5 * run, 0.22 * (1.0 - run), smoothstep(0.0, 0.85, k))
-		foot = Vector2(0.075 - 0.13 * i, 0.0).lerp(foot + Vector2(0.03 + 0.05 * run, 0.0), go)
-		pitch *= go
-		var hip := _poses["hips"] * (_rest("hips").affine_inverse() * _rest("thigh" + s).origin)
-		var way := foot + Vector2(0.0, 0.08) - Vector2(hip.x, hip.y)
-		var far := clampf(way.length(), 0.3, BONE * 2.0 - 0.004)
-		var one := atan2(way.x, -way.y) + acos(far / (2.0 * BONE))
-		var knee := Vector2(sin(one), -cos(one)) * BONE
-		var two := way.normalized() * far - knee
-		_put("thigh" + s, one)
-		_put("shin" + s, atan2(two.x, -two.y))
-		_put("foot" + s, pitch)
-		var down := p < stance * 0.7 or go < 0.3
-		if down and not _down[i]:
-			stepped.emit(global_transform * Vector3(foot.x, 0.0, _rest("foot" + s).origin.z), i == 0, run)
-		_down[i] = down
-	# the left arm swings against its leg; the right one carries the staff
-	var free := sin(_phase * TAU - 0.35) * go
-	_put("armL", 0.06 - free * lerpf(0.42, 0.85, run) + lean * 0.3, 0.0, Vector3.ZERO, -0.07)
-	_put("foreL", 0.24 - free * lerpf(0.4, 0.8, run) + 1.05 * run + 0.1 * go, 0.0, Vector3.ZERO, -0.03)
-	_put("handL", 0.3 + 1.0 * run - free * 0.4)
-	var held := sin(_phase * TAU + PI * 0.9) * go
-	_put("armR", 0.18 - held * lerpf(0.16, 0.5, run), 0.0, Vector3.ZERO, 0.10)
-	_put("foreR", 1.02 - held * lerpf(0.2, 0.5, run) + 0.15 * run, 0.0, Vector3.ZERO, 0.04)
-	_put("handR", 1.2)
+## A blow from a place. Returns whether it landed.
+func take_hit(from: float) -> bool:
+	if _safe > 0.0 or state == State.DEAD or is_rolling_clear() or not awake:
+		return false
+	health -= 1
+	_unhurt = 0.0
+	_safe = safe_time
+	_hold = hold_hit
+	health_changed.emit(health / float(health_full))
+	sounded.emit(&"hurt")
+	velocity = Vector2(signf(position.x - from) * 3.4, 2.6)
+	grounded = false
+	if health <= 0:
+		_go_to(State.DEAD)
+		sounded.emit(&"death")
+		died.emit()
+	else:
+		_go_to(State.HURT)
+	return true
+
+
+func _go_to(to: State) -> void:
+	state = to
+	_time = 0.0
+
+
+## One step of play.
+func play(delta: float) -> void:
+	_wants_roll = buffer_time if awake and Input.is_action_just_pressed(&"roll") else _wants_roll - delta
+	_wants_hit = buffer_time if awake and Input.is_action_just_pressed(&"attack") else _wants_hit - delta
+	_buffer = buffer_time if awake and Input.is_action_just_pressed(&"jump") else _buffer - delta
+	if _hold > 0.0:
+		_hold -= delta
+		return
+	_time += delta
+	_cooldown -= delta
+	_safe -= delta
+	_unhurt += delta
+	if health < health_full and state != State.DEAD and _unhurt > heal_after:
+		health += 1
+		_unhurt = 0.0
+		health_changed.emit(health / float(health_full))
+	_coyote = coyote_time if grounded else _coyote - delta
+	match state:
+		State.FREE:
+			_free(delta)
+		State.ROLL:
+			velocity.x = facing * roll_speed * (1.0 - 0.45 * minf(1.0, _time / roll_time))
+			_dust -= delta
+			if _dust < 0.0 and grounded:
+				_dust = 0.07
+				dusted.emit(position, 0.7)
+			if _time >= roll_time and not course.is_blocked(position.x, position.y, 1.5, HALF * 0.7):
+				_go_to(State.FREE)
+		State.ATTACK:
+			velocity.x = move_toward(velocity.x, 0.0, friction * 0.5 * delta)
+			_strike()
+			if _wants_roll > 0.0 and _time > attack_to:
+				_roll()
+			elif _time >= attack_time:
+				_go_to(State.FREE)
+		State.HURT:
+			velocity.x = move_toward(velocity.x, 0.0, 6.0 * delta)
+			if _time >= hurt_time:
+				_go_to(State.FREE)
+		State.DEAD:
+			velocity.x = move_toward(velocity.x, 0.0, 8.0 * delta)
+	tall = 0.72 if state == State.ROLL else 1.5
+	_meet_foe()
+	travel(delta)
+	tuck = 1.0 if state == State.ROLL else 0.0
+	spin = TAU * smoothstep(0.0, 1.0, minf(1.0, _time / roll_time)) if state == State.ROLL else 0.0
+	lean = move_toward(lean, 0.45 if state == State.HURT else -0.9 if state == State.DEAD else 0.0, delta * 6.0)
+	crouch = move_toward(crouch, 1.0 if state == State.DEAD else 0.0, delta * (3.0 if state == State.DEAD else 7.0))
+	show_body(delta)
+	skin.set_shader_parameter("burn", 0.0)
+	_hang_scarf(delta)
+
+
+func _free(delta: float) -> void:
+	var axis := Input.get_axis(&"move_left", &"move_right") if awake else 0.0
+	if Input.is_action_pressed(&"sneak"):
+		axis = clampf(axis, -0.5, 0.5)
+	var top := 0.0
+	if absf(axis) > 0.08:
+		facing = signf(axis)
+		top = walk_speed if absf(axis) < 0.62 else run_speed
+	velocity.x = move_toward(velocity.x, signf(axis) * top, (acceleration if top > 0.0 else friction) * (1.0 if grounded else 0.6) * delta)
+	if _buffer > 0.0 and _coyote > 0.0:
+		_buffer = 0.0
+		_coyote = 0.0
+		velocity.y = jump_speed
+		grounded = false
+		sounded.emit(&"jump")
+	if awake and Input.is_action_just_released(&"jump") and velocity.y > 0.0:
+		velocity.y *= 0.55
+	if _wants_roll > 0.0:
+		_roll()
+	if state == State.FREE and _wants_hit > 0.0:
+		_wants_hit = 0.0
+		_hit_done = false
+		_go_to(State.ATTACK)
+		velocity.x = facing * 1.9
+		sounded.emit(&"swing")
+		noise_made.emit(position.x, 4.8)
+
+
+func _roll() -> void:
+	if _cooldown > 0.0 or not grounded:
+		return
+	var axis := Input.get_axis(&"move_left", &"move_right")
+	if absf(axis) > 0.1:
+		facing = signf(axis)
+	_go_to(State.ROLL)
+	_cooldown = roll_time + roll_wait
+	_wants_roll = 0.0
+	sounded.emit(&"roll")
+
+
+func _strike() -> void:
+	if _hit_done or _time < attack_from or _time > attack_to or foe == null or not foe.can_be_hit():
+		return
+	var gap := foe.position.x - position.x
+	if gap * facing > -0.2 and absf(gap) < attack_reach and absf(foe.position.y - position.y) < 1.3:
+		_hit_done = true
+		foe.take_hit(position.x)
+		_hold = hold_hit
+
+
+## Nobody walks through a Husk; a roll that comes too early bounces off.
+func _meet_foe() -> void:
+	if foe == null or velocity.x == 0.0 or state in [State.HURT, State.DEAD]:
+		return
+	var gap := foe.position.x - position.x
+	if gap * velocity.x <= 0.0 or absf(gap) > 0.62 or not foe.bars_way(position.y, state == State.ROLL):
+		return
+	if state == State.ROLL:
+		_go_to(State.HURT)
+		velocity = Vector2(-signf(gap) * 2.8, 1.4)
+		sounded.emit(&"thud")
+		dusted.emit(position, 1.0)
+	else:
+		velocity.x = 0.0
+
+
+## The left arm swings against its leg; the right one carries the staff, and strikes with it.
+func _arms(tip: float) -> void:
+	var free := sin(_phase * TAU - 0.35) * _go
+	_put("armL", 0.06 - free * lerpf(0.42, 0.85, _run) + tip * 0.3 + 0.9 * _air, 0.0, Vector3.ZERO, -0.07 - 0.5 * _air)
+	_put("foreL", 0.24 - free * lerpf(0.4, 0.8, _run) + 1.05 * _run + 0.1 * _go + 0.6 * _air, 0.0, Vector3.ZERO, -0.03)
+	_put("handL", 0.3 + 1.0 * _run - free * 0.4)
+	var held := sin(_phase * TAU + PI * 0.9) * _go
+	var arm := 0.18 - held * lerpf(0.16, 0.5, _run) + 0.5 * _air
+	var fore := 1.02 - held * lerpf(0.2, 0.5, _run) + 0.15 * _run + 0.4 * _air
+	var tilt := lerpf(lerpf(0.05, lerpf(-0.10 + 0.10 * held, -0.95, _run), _go), -0.7, _air)
+	if state == State.ATTACK:
+		var up := smoothstep(0.0, 0.10, _time) * (1.0 - smoothstep(attack_from - 0.02, attack_from + 0.07, _time))
+		var out := smoothstep(attack_from - 0.02, attack_from + 0.07, _time) * (1.0 - smoothstep(attack_to + 0.03, attack_time, _time))
+		arm = lerpf(lerpf(arm, 2.5, up), 1.15, out)
+		fore = lerpf(lerpf(fore, 3.2, up), 1.35, out)
+		tilt = lerpf(lerpf(tilt, 1.0, up), -1.75, out)
+	_put("armR", arm, 0.0, Vector3.ZERO, 0.10)
+	_put("foreR", fore, 0.0, Vector3.ZERO, 0.04)
+	_put("handR", fore + 0.2)
+	_hold_staff(tilt)
+
+
+func _torso(tip: float, breath: float, sway: float) -> void:
+	var twist := -lerpf(0.10, 0.2, _run) * sway
+	if state == State.ATTACK:
+		var out := smoothstep(attack_from - 0.03, attack_from + 0.08, _time)
+		twist = lerpf(-0.6, 0.75, out) * (1.0 - smoothstep(attack_to, attack_time, _time))
+		tip -= 0.28 * out * (1.0 - smoothstep(attack_to, attack_time, _time))
+	_put("chest", tip - 0.012 * breath, twist)
+	_put("head", tip * 0.25 - 0.04 + 0.02 * breath, -0.05 * sway)
+
+
+func _ball() -> void:
+	super()
+	_hold_staff(-spin - 1.3)
+
+
+func _hold_staff(tilt: float) -> void:
 	var grip := _bones.global_transform * (_poses["handR"] * (_rest("handR").affine_inverse() * (_rest("handR").origin + Vector3(0.03, -0.05, 0.0))))
-	var tilt := lerpf(0.05, lerpf(-0.10 + 0.10 * held, -0.95, run), go)
 	_staff.global_transform = Transform3D(global_basis * Basis(Vector3.BACK, tilt) * Basis(Vector3.RIGHT, -0.05), grip)
+
+
+func _hang_scarf(delta: float) -> void:
+	_scarf.root = _bones.global_transform * (_poses["chest"] * (_rest("chest").affine_inverse() * Vector3(-0.09, 1.37, 0.0)))
+	_scarf.side = global_basis.z
+	_scarf.drag = Vector3(-velocity.x * 1.1, -velocity.y * 0.5, 0)
+	_scarf.step(delta)

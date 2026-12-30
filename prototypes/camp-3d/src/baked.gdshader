@@ -14,7 +14,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	float s = dot(n, SUN); float sun = max(s, 0.0) + max(-s, 0.0) * through;
 	vec3 c = COLOR.rgb;
-	lit = c * (SUN_LIGHT * sun * COLOR.a + AMBIENT + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(w, n, FIRE, 4.2) + vec3(1.0, 0.27, 0.04) * 1.7 * near_light(w, n, LAMP, 3.6));
+	lit = c * (SUN_LIGHT * sun * COLOR.a + AMBIENT * 1.4 + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(w, n, FIRE, 4.2) + vec3(1.0, 0.27, 0.04) * 1.7 * near_light(w, n, LAMP, 3.6));
 	vec3 a = abs(n); uv = (a.y > a.x && a.y > a.z ? w.xz : (a.x > a.z ? w.zy : w.xy)) * grain_scale;
 	if (amount > 0.0) {
 		float k = max(w.y - from_height, 0.0) * amount * (0.6 + 0.4 * sin(TIME * 0.5 + w.x * 0.15));

@@ -5,6 +5,7 @@ uniform sampler2D prints : filter_linear, repeat_disable, hint_default_white;
 uniform sampler2D shade : filter_linear, repeat_disable, hint_default_white;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform vec4 field = vec4(-12.0, -0.8, 40.0, 1.6); // where the prints lie: x, z, width, depth
+uniform vec4 told = vec4(0.0, 0.0, 0.0, 0.0); // tracks that shine: x from, x to, strength, unused
 varying vec3 at;
 varying vec3 up;
 void vertex() { at = VERTEX; up = NORMAL; }
@@ -24,5 +25,6 @@ void fragment() {
 	float sun = COLOR.a; if (m.x > 0.0 && m.x < 1.0 && m.y > 0.0 && m.y < 1.0) sun = textureLod(shade, vec2(m.x, m.y), 0.0).r;
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - at); // low sun glances off the grains
 	vec3 light = SUN_LIGHT * (max(dot(n, SUN), 0.0) * 1.15 + 0.55 * pow(max(dot(reflect(-SUN, n), eye), 0.0), 3.0)) * sun + AMBIENT + FILL_LIGHT * max(dot(n, FILL), 0.0) + vec3(0.42, 0.11, 0.02) * fire * near_light(at, n, FIRE, 4.2);
-	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.93 + 0.12 * r) * (1.0 - trod * 0.3));
+	float here = smoothstep(told.x - 0.3, told.x, p.x) * smoothstep(told.y + 0.3, told.y, p.x);
+	ALBEDO = film(COLOR.rgb * light * (0.80 + 0.28 * texture(grain, p * 1.7).r) * (0.93 + 0.12 * r) * (1.0 - trod * 0.3) + vec3(1.0, 0.56, 0.16) * here * trod * told.z);
 }

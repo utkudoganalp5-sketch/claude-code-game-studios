@@ -59,7 +59,7 @@ class Mesh:
         t /= np.linalg.norm(t, axis=1)[:, None]; up = np.array([0, 1., 0]) if abs(t[0][1]) < .9 else np.array([1., 0, 0])
         rows = []
         for p, d, q in zip(path, t, r):
-            a = np.cross(up, d); a /= np.linalg.norm(a); b = np.cross(d, a)
+            a = np.cross(up, d); a = a / np.linalg.norm(a) if np.linalg.norm(a) > 1e-3 or not rows else side; side = a; b = np.cross(d, a)
             th = np.arange(n) * 2 * math.pi / n
             rows.append(p + q * (np.cos(th)[:, None] * a + flat * np.sin(th)[:, None] * b))
         return s.grid(np.array(rows), color, weight, wrap=True, caps=True)

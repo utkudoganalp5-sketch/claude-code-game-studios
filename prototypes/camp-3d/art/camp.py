@@ -109,6 +109,7 @@ for lay in range(2):
         w = rng.uniform(.9, 1.6)
         for y in (-1.05, .15, 1.35): ruin.box((x + w / 2, y + rng.uniform(-.05, .05), lay * h + h / 2 - .12), (w * .985, 1.18, h * .985), STONE * rng.uniform(.82, 1.12), .035, rng.uniform(-.015, .015), 5, .09)
         x += w
+EDGE = x
 for k, (x, z, w) in enumerate(((12.75, 0, .9),)): ruin.box((x, .3, .16), (w, 1.7, .5), STONE * .95, .04, .1, 7, .1)
 def column(M, x, y, z, hgt, r, broken=True):
     k = 0; zz_ = z; M.box((x, y, zz_ + .12), (r * 2.9, r * 2.9, .28), STONE, .02, .1, 5, .1); zz_ += .25
@@ -117,6 +118,15 @@ def column(M, x, y, z, hgt, r, broken=True):
         b = -200; v = np.array(M.v[b:]); v[:, :2] += [x + rng.uniform(-.02, .02), y + rng.uniform(-.02, .02)]; M.v[b:] = v.tolist(); zz_ += d; k += 1
 column(ruin, 15.6, 2.7, .3, 3.4, .42); column(ruin, 18.6, 2.8, .3, 4.6, .42); column(ruin, 10.2, 5.2, .3, 1.5, .40)
 v0 = len(ruin.v); ruin.box((21, 3, 4.9), (5.4, 1.1, .6), STONE, .05, 0, 9, .08)
+# a broken wall that keeps part of the way in the dark, and a slab only a rolling body fits under
+for lay in range(8):
+    x = 15.9 + (.25 if lay % 2 else 0); end = 19.7 - max(0, lay - 5) * .55
+    if lay > 6: x += .7
+    while x < end:
+        w = min(rng.uniform(.6, 1.1), end - x + .05); ruin.box((x + w / 2, 2.12 + rng.uniform(-.03, .03), lay * .5 + .2), (w * .985, .46, .49), STONE * rng.uniform(.75, 1.05), .03, 0, 4, .1); x += w
+GATE = (24.6, 25.5, .82, 2.5)
+ruin.box((25.05, .55, 1.23), (.92, 2.7, .82), STONE * .98, .05, .02, 7, .1); ruin.box((25.02, .6, 2.05), (.84, 2.5, .84), STONE * .86, .05, -.04, 7, .1)
+ruin.box((25.05, 1.75, .35), (1.0, .8, .95), STONE * .9, .05, .1, 6, .1); ruin.box((25.9, 1.6, .2), (.6, .7, .5), STONE * .9, .05, .5, 5, .12); ruin.box((24.2, 1.9, .15), (.5, .5, .4), STONE, .05, .3, 5, .12)
 ruin.tinted(.32, 1.4); ruin_o = ruin.object('Stone'); near.append(ruin_o)
 # far ruins, on the dunes
 far = Mesh()
@@ -186,5 +196,11 @@ for jx, jy, jz in jit:
 px /= 3; k = np.array([1, 2, 1]) / 4
 for ax in (0, 1): px = np.apply_along_axis(lambda m: np.convolve(np.pad(m, 1, 'edge'), k, 'valid'), ax, px)
 img = bpy.data.images.new('shade', W, H); img.colorspace_settings.name = 'Non-Color'; img.pixels.foreach_set(np.repeat(px[:, :, None], 4, 2).astype('f4').ravel()); img.filepath_raw = sys.argv[1].replace('camp.glb', 'shade.png'); img.file_format = 'PNG'; img.save()
+import json
+solids = [[12.3, 0, 13.25, .41], [13.2, 0, round(EDGE, 2), 1.0], [GATE[0], GATE[2], GATE[1], GATE[3]]]   # x, from, x, to
+def lit(x):
+    top = max([0] + [s[3] for s in solids[:2] if s[0] <= x <= s[2]])
+    return round(sum(tree.ray_cast(Vector((x, 0, top + h)), sun, 40)[3] is None for h in (.4, .8, 1.2, 1.5)) / 4, 2)
+json.dump(dict(solids=solids, first=-12., step=.1, sun=[lit(x) for x in np.arange(-12, 30, .1)]), open(sys.argv[1].replace('camp.glb', 'path.json'), 'w'))
 everything = near + [sand_o, far_o, pt, pl, grass_o]; save(sys.argv[1], everything)
 print({o.name: len(o.data.polygons) for o in everything}); print('path', [round(float(ground(x, 0.)), 3) for x in range(-6, 14, 2)])

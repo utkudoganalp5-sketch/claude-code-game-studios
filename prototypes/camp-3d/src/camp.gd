@@ -1,7 +1,7 @@
 class_name Camp3D
 extends Node3D
-## PROTOTYPE - NOT FOR PRODUCTION. The camp in real 3D: light, sand that keeps tracks, wind and fire.
-## Drag to walk (far = run), arrow keys and shift. The button turns the camera round.
+## PROTOTYPE - NOT FOR PRODUCTION. The camp in real 3D: light, sand that keeps tracks, wind, fire and the camera.
+## What happens in it is in story.gd.
 
 const SUN := Vector3(-0.42, 0.36, -0.83)
 const SKY_SUN := Vector3(-0.235, 0.12, -0.965)
@@ -9,40 +9,36 @@ const FIRE := Vector3(4.6, 0.0, -0.95)
 const FIELD := Rect2(-12.0, -0.8, 40.0, 1.6)
 const PIXELS := Vector2i(2048, 82)
 
-## The tour the demo plays by itself: stick, where it ends (or seconds, when standing), orbit, nearness.
-const TOUR: Array[Vector4] = [
-	Vector4(0.0, 2.0, 0.0, 0.0), Vector4(0.5, 3.4, 0.0, 0.25), Vector4(0.0, 5.0, 0.65, 1.0), Vector4(0.5, 6.6, -0.7, 0.95),
-	Vector4(0.0, 2.5, -0.95, 1.0), Vector4(1.0, 11.4, 0.0, 0.1), Vector4(0.0, 2.5, 0.0, 0.0), Vector4(-0.5, 7.4, 0.8, 0.9),
-	Vector4(-1.0, -1.0, 0.0, 0.2)]
-
 static var grain: NoiseTexture2D
 var _prints := Image.create_empty(PIXELS.x, PIXELS.y, false, Image.FORMAT_R8)
 var _shown: ImageTexture
-var _glow := OmniLight3D.new()
-var _sun := DirectionalLight3D.new() ## lights only the hero; all else is baked
-var _shade: Image
 var _baked: Array[ShaderMaterial] = []
-var _cast: ShaderMaterial
 var _puffs: Array[CPUParticles3D] = []
 var _next_puff := 0
 var _pixels := 1.1e6 ## how many are drawn; it follows the frame rate
 var _frames := 0
 var _since := 0
-var _rate: Label
 var _clock := 0.0
-var _orbit := 0.0
-var _orbit_goal := 0.0
-var _near := 0.0
-var _near_goal := 0.0
-var _look := Vector3(-1.0, 0.0, 0.0)
-var _from := -1.0
-var _drag := 0.0
-var _step := -1 ## where the tour is; -1 while a player plays
 var _crackle: AudioStreamPlayer
-var _stood := 0.0
-var _play: Button
 var _flag := MeshInstance3D.new()
-@onready var _hero: Hero3D = $Hero
+
+## Shown by the story: the frame rate, and what the camera is told.
+var rate_text: String = ""
+var orbit_goal: float = 0.0
+var near_goal: float = 0.0
+## When set, the camera looks at this spot on the ground instead of the hero.
+var reading: float = INF
+var course := Course.new("res://models/path.json")
+var _told := 0.0
+var _orbit := 0.0
+var _near := 0.0
+var _read := 0.0
+var _read_at := 0.0
+var _look := Vector2(-2.6, 0.0)
+var _sand: ShaderMaterial
+@onready var hero: Hero3D = $Hero
+@onready var husk: Husk3D = $Husk
+@onready var echo: Echo3D = $Echo
 @onready var _camera: Camera3D = $Camera
 
 
@@ -83,21 +79,34 @@ func _ready() -> void:
 	_light()
 	_fire()
 	_air()
-	for i: int in range(0, 26): # Eli's tracks lead away east
+	for i: int in range(0, 29): # Eli's tracks lead away east
 		if i % 13 != 7:
-			_press(Vector3(-0.3 + i * 0.40, 0.0, 0.42 + (0.07 if i % 2 else -0.07) + 0.08 * sin(i * 0.5)), 1.0, 0.75)
+			press(Vector3(-0.1 + i * 0.40, 0.0, 0.30 + (0.07 if i % 2 else -0.07) + 0.08 * sin(i * 0.5)), 1.0, 0.75)
+	show_prints()
+	for body: Figure3D in [hero, husk, echo]:
+		body.course = course
+		body.dress(grain)
+	hero.foe = husk
+	husk.hero = hero
+	echo.hero = hero
+	hero.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void:
+		if hero.position.y < 0.05:
+			press(at, hero.facing, 0.8 + 0.2 * hard)
+			show_prints()
+		puff(at, hard))
+	echo.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void: puff(at, hard))
+	hero.dusted.connect(puff)
+	add_child(Story.new(self))
+
+
+func show_prints() -> void:
 	_shown.update(_prints)
-	_hero.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void:
-		_press(at, _hero.facing, 0.8 + 0.2 * hard)
-		_shown.update(_prints)
-		_puff(at, hard))
-	_hero.position.x = -1.0
-	if "film" in OS.get_cmdline_user_args():
-		_film(int(OS.get_cmdline_user_args()[1]))
-	else:
-		_buttons()
-		_sound("res://audio/wind.ogg", -8.0)
-		_crackle = _sound("res://audio/fire.ogg", -14.0)
+
+
+## Makes the tracks between two places shine; 0 lets them go dark.
+func tell(from: float, to: float, strength: float) -> void:
+	_told = strength
+	_sand.set_shader_parameter("told", Vector4(from, to, strength, 0.0))
 
 
 func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float = 0.0, amount: float = 0.0, from: float = 0.0) -> ShaderMaterial:
@@ -112,8 +121,8 @@ func _bake(look: String, scale_: float = 0.6, rough: float = 0.6, through: float
 func _dress() -> void:
 	_prints.fill(Color(0.5, 0, 0))
 	_shown = ImageTexture.create_from_image(_prints)
-	_shade = (load("res://models/shade.png") as Texture2D).get_image()
 	var sand := _bake("sand")
+	_sand = sand
 	sand.set_shader_parameter("prints", _shown)
 	sand.set_shader_parameter("shade", load("res://models/shade.png"))
 	sand.set_shader_parameter("field", Vector4(FIELD.position.x, FIELD.position.y, FIELD.size.x, FIELD.size.y))
@@ -125,22 +134,6 @@ func _dress() -> void:
 	for part: MeshInstance3D in $World.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = looks[String(part.name)]
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_cast = _bake("shadow")
-	for part: MeshInstance3D in _hero.find_children("*", "MeshInstance3D", true, false):
-		if not part is Scarf:
-			var m := painted(0.8, 0.0)
-			m.rim_enabled = true
-			m.rim = 1.0
-			m.rim_tint = 0.35
-			part.material_override = m
-			var flat := part.duplicate() as MeshInstance3D # its shadow on the sand
-			flat.material_override = _cast
-			flat.extra_cull_margin = 6.0
-			part.add_sibling(flat)
-			if part.name.begins_with("Staff"):
-				flat.top_level = false
-				flat.reparent(part)
-				flat.transform = Transform3D.IDENTITY
 	var cloth := PlaneMesh.new()
 	cloth.size = Vector2(1.5, 0.5)
 	cloth.subdivide_width = 24
@@ -156,15 +149,6 @@ func _dress() -> void:
 
 
 func _light() -> void:
-	add_child(_sun)
-	_sun.look_at_from_position(SUN * 10.0, Vector3.ZERO)
-	_sun.light_color = Color(1.0, 0.77, 0.50)
-	var fill := DirectionalLight3D.new()
-	add_child(fill)
-	fill.look_at_from_position(Vector3(5, 5, 9), Vector3.ZERO)
-	fill.light_color = Color(0.66, 0.60, 0.92)
-	fill.light_energy = 0.6
-	fill.light_specular = 0.0
 	var e := Environment.new()
 	var sky := Sky.new()
 	var look := ShaderMaterial.new()
@@ -249,10 +233,6 @@ func _fire() -> void:
 	halo.material_override = shine
 	halo.position = FIRE + Vector3(0, 0.4, 0.3)
 	add_child(halo)
-	_glow.position = FIRE + Vector3(0, 0.45, 0.25)
-	_glow.light_color = Color(1.0, 0.45, 0.14)
-	_glow.omni_range = 4.2
-	add_child(_glow)
 	var smoke := _specks(12, 6.0, 0.55, _soft(Color(0.42, 0.30, 0.33, 0.20), false))
 	smoke.position = FIRE + Vector3(0, 0.5, 0)
 	smoke.direction = Vector3(-0.35, 1, 0)
@@ -298,7 +278,7 @@ func _air() -> void:
 	add_child(veil)
 
 
-func _puff(at: Vector3, hard: float) -> void:
+func puff(at: Vector3, hard: float) -> void:
 	if _puffs.is_empty():
 		var look := _soft(Color(0.86, 0.60, 0.40, 0.20), false)
 		for i: int in 5:
@@ -315,7 +295,7 @@ func _puff(at: Vector3, hard: float) -> void:
 	var puff := _puffs[_next_puff]
 	_next_puff = (_next_puff + 1) % _puffs.size()
 	puff.position = at + Vector3(0, 0.04, 0)
-	puff.direction = Vector3(-_hero.facing, 0.8, 0)
+	puff.direction = Vector3(-hero.facing, 0.8, 0)
 	puff.initial_velocity_max = 0.5 + 0.9 * hard
 	puff.restart()
 
@@ -335,14 +315,13 @@ func _process(_delta: float) -> void:
 			_pixels = maxf(_pixels * (0.62 if rate < 35.0 else 0.82), 3.2e5)
 		elif rate > 58.0:
 			_pixels = minf(_pixels * 1.06, 2.0e6)
-		if _rate:
-			_rate.text = "%d fps  %%%d  %d ms" % [roundi(rate), roundi(get_viewport().scaling_3d_scale * 100.0), roundi(1000.0 * (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)))]
+		rate_text = "%d fps  %%%d  %d ms" % [roundi(rate), roundi(get_viewport().scaling_3d_scale * 100.0), roundi(1000.0 * (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)))]
 	var size := get_window().size
 	get_viewport().scaling_3d_scale = clampf(snappedf(sqrt(_pixels / maxf(1.0, size.x * size.y)), 0.05), 0.2, 1.0)
 
 
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.
-func _press(at: Vector3, way: float, deep: float) -> void:
+func press(at: Vector3, way: float, deep: float) -> void:
 	var middle := (Vector2(at.x + 0.045 * way, at.z) - FIELD.position) / FIELD.size * Vector2(PIXELS)
 	var per := Vector2(PIXELS) / FIELD.size
 	for y: int in range(-6, 7):
@@ -351,7 +330,7 @@ func _press(at: Vector3, way: float, deep: float) -> void:
 			if not Rect2i(Vector2i.ZERO, PIXELS).has_point(px):
 				continue
 			var d := Vector2(x / per.x * way, y / per.y)
-			var wide := 0.046 + 0.012 * smoothstep(-0.02, 0.08, d.x) - 0.012 * exp(-pow((d.x + 0.015) / 0.03, 2.0))
+			var wide := 0.046 + 0.012 * smoothstep(-0.02, 0.08, d.x) - 0.005 * exp(-pow((d.x + 0.015) / 0.04, 2.0))
 			var r := Vector2(d.x / 0.128, d.y / wide).length()
 			var h := -0.30 * deep * (1.0 - smoothstep(0.72, 1.0, r)) + 0.10 * deep * exp(-pow((r - 1.18) / 0.16, 2.0))
 			var old := _prints.get_pixelv(px).r
@@ -360,138 +339,33 @@ func _press(at: Vector3, way: float, deep: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
-	var light := _shade.get_pixel(clampi(int((_hero.position.x + 14.0) / 44.0 * _shade.get_width()), 0, _shade.get_width() - 1), int(_shade.get_height() * (1.0 - 9.0 / 22.0))).r
-	_sun.light_energy = lerpf(_sun.light_energy, 0.5 + 1.5 * light, 0.12)
-	_cast.set_shader_parameter("dark", _sun.light_energy * 0.32)
-	_glow.light_energy = 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0)
+	hero.play(delta)
+	husk.play(delta)
+	echo.play(delta)
+	var fire := 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0)
 	for m: ShaderMaterial in _baked:
-		m.set_shader_parameter("fire", _glow.light_energy)
-	var keys := Input.get_axis(&"ui_left", &"ui_right") * (1.0 if Input.is_key_pressed(KEY_SHIFT) else 0.5)
-	if "film" not in OS.get_cmdline_user_args():
-		if keys != 0.0:
-			_tour(-1)
-		if _step >= 0:
-			_guide(delta)
-		else:
-			_hero.want = keys if keys != 0.0 else _drag
-	if _crackle:
-		_crackle.volume_linear = 0.7 * exp(-absf(_hero.position.x - FIRE.x) * 0.4)
-	_look.x = lerpf(_look.x, _hero.position.x + 1.1 * _hero.facing * (1.0 - _near), 1.0 - exp(-delta * 1.9))
-	_orbit = lerpf(_orbit, _orbit_goal, 1.0 - exp(-delta * 1.1))
-	_near = lerpf(_near, _near_goal, 1.0 - exp(-delta * 1.1))
-	var away := lerpf(13.6, 5.4, _near)
+		m.set_shader_parameter("fire", fire)
+	for body: Figure3D in [hero, husk, echo]:
+		body.skin.set_shader_parameter("fire", fire)
+	_follow(delta)
+
+
+## Eases towards the hero, or down to the tracks being read.
+func _follow(delta: float) -> void:
+	var slow := 1.0 - exp(-delta * 2.2)
+	_look.x = lerpf(_look.x, hero.position.x + 1.5 * hero.facing * (1.0 - _near), slow)
+	_look.y = lerpf(_look.y, course.floor_at(hero.position.x, hero.position.y) * 0.8, slow)
+	_orbit = lerpf(_orbit, orbit_goal, 1.0 - exp(-delta * 1.1))
+	_near = lerpf(_near, near_goal, 1.0 - exp(-delta * 1.1))
+	_read = move_toward(_read, 0.0 if reading == INF else 1.0, delta * 0.9)
+	if reading != INF:
+		_read_at = reading
+	var away := lerpf(12.6, 5.4, _near)
 	var eye := Vector3(sin(_orbit), 0, cos(_orbit)) * away
-	_camera.position = Vector3(_look.x, lerpf(1.85, 1.35, _near), 0.0) + eye
-	_camera.look_at(Vector3(_look.x, lerpf(2.0, 1.12, _near), 0.0))
-
-
-func _buttons() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var b := Button.new()
-	b.text = "Kamerayı çevir"
-	b.add_theme_font_size_override(&"font_size", 24)
-	b.position = Vector2(24, 20)
-	b.custom_minimum_size = Vector2(210, 60)
-	b.focus_mode = Control.FOCUS_NONE
-	layer.add_child(b)
-	_rate = Label.new()
-	_rate.add_theme_font_size_override(&"font_size", 22)
-	_rate.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_rate.position += Vector2(-230, 20)
-	layer.add_child(_rate)
-	_play = Button.new()
-	_play.text = "Tanıtımı oynat"
-	_play.add_theme_font_size_override(&"font_size", 24)
-	_play.position = Vector2(250, 20)
-	_play.custom_minimum_size = Vector2(210, 60)
-	_play.focus_mode = Control.FOCUS_NONE
-	_play.pressed.connect(_tour.bind(0))
-	layer.add_child(_play)
-	_tour(0)
-	var views: Array[Vector2] = [Vector2(0, 0), Vector2(0, 0.55), Vector2(0.95, 1), Vector2(-0.8, 0.9)]
-	var at := [0]
-	b.pressed.connect(func() -> void:
-		_tour(-1)
-		at[0] = (at[0] + 1) % views.size()
-		_orbit_goal = views[at[0]].x
-		_near_goal = views[at[0]].y)
-
-
-## Starts the tour at a step, or gives the hero back to the player with -1.
-func _tour(step: int) -> void:
-	_step = step
-	_stood = 0.0
-	_play.visible = step < 0
-
-
-func _guide(delta: float) -> void:
-	var now := TOUR[_step]
-	_hero.want = now.x
-	_orbit_goal = now.z
-	_near_goal = now.w
-	_stood += delta
-	if (now.x == 0.0 and _stood > now.y) or (now.x != 0.0 and (_hero.position.x - now.y) * now.x > 0.0):
-		_tour((_step + 1) % TOUR.size())
-
-
-func _sound(file: String, loud: float) -> AudioStreamPlayer:
-	var stream := load(file) as AudioStreamOggVorbis
-	stream.loop = true
-	var player := AudioStreamPlayer.new()
-	player.stream = stream
-	player.volume_db = loud
-	player.autoplay = true
-	add_child(player)
-	return player
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch or event is InputEventMouseButton:
-		if event.pressed and _step >= 0:
-			_tour(-1)
-			_orbit_goal = 0.0
-			_near_goal = 0.0
-		_from = event.position.x if event.pressed else -1.0
-		_drag = 0.0
-	elif (event is InputEventScreenDrag or event is InputEventMouseMotion) and _from >= 0.0:
-		var pull: float = (event.position.x - _from) / get_viewport().get_visible_rect().size.x
-		_drag = 0.0 if absf(pull) < 0.015 else signf(pull) * (0.5 if absf(pull) < 0.11 else 1.0)
-
-
-func _wait(seconds: float) -> void:
-	for i: int in int(seconds * 60.0):
-		await get_tree().physics_frame
-
-
-## Films one of two scenes: 0 the walk seen from the side, 1 the camera going round.
-func _film(scene: int) -> void:
-	await _wait(0.8)
-	if scene == 1:
-		_hero.position.x = 8.6
-		_look.x = 8.6
-		await _wait(0.3)
-	print("ACTION %d" % Engine.get_process_frames())
-	if scene == 0:
-		await _wait(1.6)
-		_hero.want = 0.5
-		while _hero.position.x < 3.5:
-			await get_tree().physics_frame
-		_hero.want = 0.0
-		await _wait(0.8)
-		_hero.want = 1.0
-		while _hero.position.x < 9.4:
-			await get_tree().physics_frame
-		_hero.want = 0.0
-		await _wait(1.0)
-	else:
-		_hero.want = -0.5
-		_near_goal = 1.0
-		_orbit_goal = 0.75
-		while _hero.position.x > 5.9:
-			await get_tree().physics_frame
-		_hero.want = 0.0
-		_orbit_goal = -0.75
-		await _wait(4.0)
-	print("CUT %d" % Engine.get_process_frames())
-	get_tree().quit()
+	var from := Vector3(_look.x, _look.y + lerpf(1.9, 1.35, _near), 0.0) + eye
+	var to := Vector3(_look.x, _look.y + lerpf(1.75, 1.12, _near), 0.0)
+	var k := smoothstep(0.0, 1.0, _read)
+	from = from.lerp(Vector3(_read_at + 0.1, 3.5, 4.3), k)
+	to = to.lerp(Vector3(_read_at + 0.1, 0.0, 0.42), k)
+	_camera.position = from
+	_camera.look_at(to)
