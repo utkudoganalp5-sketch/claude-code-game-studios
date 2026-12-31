@@ -32,6 +32,9 @@ func _draw() -> void:
 				var y := -7.0 + i * 7.0
 				draw_line(at + Vector2(-13, y), at + Vector2(5 + 3 * (i % 2), y), ink, 2.4, true)
 				draw_arc(at + Vector2(5 + 3 * (i % 2), y - 3.0), 3.0, -2.4, PI * 0.5, 10, ink, 2.2, true)
+		"bell":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-3, -12), at + Vector2(3, -12), at + Vector2(7, -6), at + Vector2(8, 4), at + Vector2(12, 9), at + Vector2(-12, 9), at + Vector2(-8, 4), at + Vector2(-7, -6)]), ink)
+			draw_circle(at + Vector2(0, 12), 2.8, ink)
 		"quiet":
 			for i: int in 3:
 				draw_arc(at + Vector2(-7, 0), 5.0 + i * 5.0, -0.8, 0.8, 12, Color(ink, 1.0 - i * 0.28), 2.4, true)

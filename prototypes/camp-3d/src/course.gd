@@ -17,6 +17,9 @@ class Block:
 var solids: Array[Rect2] = [] ## y upwards, from the foot of each block
 var blocks: Array[Block] = []
 var gaps: Array[Vector2] = []
+## What stands only in the memory, and what stands only now.
+var then: Array[Block] = []
+var today: Array[Block] = []
 var first: float
 var last: float
 var laid: Vector2 ## where the picture of the shade lies: its left end and its width
@@ -33,6 +36,9 @@ func _init(file: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	for s: Array in data["solids"]:
 		solids.append(Rect2(s[0], s[1], s[2] - s[0], s[3] - s[1]))
+	for e: Array in data.get("eras", []):
+		var b := add(Rect2(e[0], e[1], e[2] - e[0], e[3] - e[1]), e[4] < 0.5)
+		(then if e[4] > 0.5 else today).append(b)
 	for g: Array in data.get("gaps", []):
 		gaps.append(Vector2(g[0], g[1]))
 	_sun = data["sun"]

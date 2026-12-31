@@ -11,6 +11,7 @@ uniform float gone : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 edge : source_color = vec3(1.0, 0.62, 0.34);
 uniform vec4 sand : source_color = vec4(1.0, 0.72, 0.36, 0.0); // alpha: how much the body is made of sand
 uniform vec4 dye : source_color = vec4(0.0); // another colour for the scarf round the neck
+uniform vec3 wear = vec3(1.0); // what the clothes are dyed in
 varying vec3 at;
 varying vec3 near;
 varying vec3 way;
@@ -25,7 +26,7 @@ void fragment() {
 	vec3 v = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float side = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.6);
 	vec3 paint = COLOR.g > COLOR.r * 2.2 ? mix(COLOR.rgb, dye.rgb, dye.a) : COLOR.rgb;
-	vec3 c = paint * 1.45 * (0.78 + 0.44 * g);
+	vec3 c = paint * wear * 1.45 * (0.78 + 0.44 * g);
 	vec3 light = mix(SUN_LIGHT * max(dot(n, SUN), 0.0), POOL_LIGHT * 0.9 * max(dot(n, vec3(-0.2, 0.75, 0.63)), 0.0), night) * sun + sky_light(n, at.y) * 1.25 + near;
 	vec3 lit = c * light + mix(vec3(0.50, 0.46, 0.86), mix(edge * 1.25, vec3(0.62, 0.86, 1.35), night), sun) * side * (0.46 + 0.14 * clamp(n.y, 0.0, 1.0));
 	lit = mix(lit, vec3(1.0, 0.36, 0.07) * (0.35 + 1.4 * side) * (0.7 + 0.6 * g), burn * 0.55);

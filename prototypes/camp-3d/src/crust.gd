@@ -8,6 +8,8 @@ const BACK := 2.6
 
 var camp: Camp3D
 var sounds: Sounds
+## Only what is here can break.
+var here: bool = true
 var _block: Course.Block
 var _part: MeshInstance3D
 var _x: float
@@ -25,13 +27,20 @@ func _init(of: Camp3D, noise: Sounds, x: float) -> void:
 
 func reset() -> void:
 	_time = -1.0
-	_block.solid = true
+	_block.solid = here
 	_part.position = Vector3(_x, 0, 0)
 	_part.rotation = Vector3.ZERO
-	_part.visible = true
+	_part.visible = here
+
+
+func stand(on: bool) -> void:
+	here = on
+	reset()
 
 
 func tick(delta: float) -> void:
+	if not here:
+		return
 	var hero := camp.hero
 	if _time < 0.0:
 		if hero.grounded and absf(hero.position.x - _x) < WIDE * 0.5 + Figure3D.HALF * 0.8 and absf(hero.position.y) < 0.1:

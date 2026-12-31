@@ -107,12 +107,23 @@ requestAnimationFrame(blow);
 const sizes = __SIZES__, got = {}, say = document.getElementById('say');
 const total = Object.values(sizes).reduce((a, s) => a + s[1], 0), plain = window.fetch.bind(window);
 const fail = e => { console.error(e); say.textContent = 'The game could not start: ' + (e && e.message || e); };
-// The engine asks for index.wasm and index.pck; both are stored gzipped and unpacked here.
+// The engine asks for index.wasm and index.pck; both are stored gzipped, in parts, and joined and unpacked here.
 window.fetch = async (what, how) => {
   const name = String(what.url || what).split('/').pop().split('?')[0];
   if (!sizes[name]) return plain(what, how);
-  const reply = await plain(name.replace('.', '-') + '.bin');
-  if (!reply.ok) throw new Error(name + ' ' + reply.status);
+  const parts = await Promise.all(Array.from({ length: sizes[name][2] }, async (_, i) => {
+    const reply = await plain(name.replace('.', '-') + '-' + (i + 1) + '.bin');
+    if (!reply.ok) throw new Error(name + ' ' + reply.status);
+    return reply.body.getReader();
+  }));
+  const whole = new ReadableStream({ async pull(out) {
+    while (parts.length) {
+      const { done, value } = await parts[0].read();
+      if (!done) return out.enqueue(value);
+      parts.shift();
+    }
+    out.close();
+  } });
   const count = new TransformStream({ transform(part, out) {
     got[name] = (got[name] || 0) + part.length;
     const share = Object.values(got).reduce((a, b) => a + b, 0) / total;
@@ -121,7 +132,7 @@ window.fetch = async (what, how) => {
     out.enqueue(part);
   } });
   const type = name.endsWith('wasm') ? 'application/wasm' : 'application/octet-stream';
-  return new Response(reply.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
+  return new Response(whole.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } });
 };
 try {
   const engine = new Engine({ canvas: document.getElementById('canvas'), executable: 'index', mainPack: 'index.pck', canvasResizePolicy: 2, focusCanvas: true, args: [], experimentalVK: false,

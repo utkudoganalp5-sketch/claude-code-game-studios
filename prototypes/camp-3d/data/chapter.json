@@ -269,6 +269,131 @@
    "guide": [],
    "shafts": []
   },
+  "bottom": {
+   "goal": "Find the voice in the well",
+   "start": [
+    -7.0,
+    0
+   ],
+   "end": 42.6,
+   "next": "street",
+   "back": [
+    [
+     -7.0,
+     0
+    ],
+    [
+     7.0,
+     0
+    ],
+    [
+     20.2,
+     0
+    ],
+    [
+     28.4,
+     0
+    ],
+    [
+     38.0,
+     0
+    ]
+   ],
+   "guide": [
+    [
+     25.0,
+     "era"
+    ]
+   ],
+   "shafts": []
+  },
+  "street": {
+   "goal": "Get past the ones who were neighbors",
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 45.0,
+   "next": "lid",
+   "back": [
+    [
+     -7.4,
+     0
+    ],
+    [
+     -1.0,
+     0
+    ],
+    [
+     22.6,
+     0
+    ],
+    [
+     36.0,
+     3.2
+    ]
+   ],
+   "guide": [],
+   "shafts": []
+  },
+  "lid": {
+   "goal": "Follow the memory to its end",
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 50.4,
+   "next": "voice",
+   "back": [
+    [
+     -7.4,
+     0
+    ],
+    [
+     15.4,
+     0
+    ],
+    [
+     31.4,
+     0
+    ],
+    [
+     37.0,
+     0
+    ],
+    [
+     47.4,
+     0
+    ]
+   ],
+   "guide": [],
+   "shafts": []
+  },
+  "voice": {
+   "goal": "Silence the voice",
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 39.4,
+   "next": "",
+   "back": [
+    [
+     -7.4,
+     0
+    ],
+    [
+     -3.0,
+     0
+    ],
+    [
+     25.4,
+     0
+    ]
+   ],
+   "guide": [],
+   "shafts": []
+  },
   "court": {
    "goal": "Follow the caravan",
    "start": [
@@ -1317,9 +1442,532 @@
    ],
    "wall": 35.4,
    "memory": true
+  },
+  "hide": {
+   "place": "bottom",
+   "x": 0.6,
+   "title": "Two pairs of small feet",
+   "options": [
+    "They were running from each other",
+    "They were playing hide and seek",
+    "They were carrying water"
+   ],
+   "correct": 1,
+   "no": [
+    "The big feet stand still and face a post. He's counting.",
+    "",
+    "No jar marks, no spilled water. Just feet."
+   ],
+   "truth": "Two brothers played hide and seek here. Eli counted. The little one who hid was you.",
+   "marks": [
+    [
+     -1.25,
+     0.34,
+     180,
+     0,
+     0
+    ],
+    [
+     -1.25,
+     0.52,
+     180,
+     0,
+     1
+    ],
+    [
+     -0.55,
+     0.3,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.31000000000000005,
+     0.4,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.07000000000000006,
+     0.3,
+     0,
+     0,
+     0
+    ],
+    [
+     0.16999999999999993,
+     0.4,
+     0,
+     0,
+     1
+    ],
+    [
+     0.4099999999999999,
+     0.3,
+     0,
+     0,
+     0
+    ],
+    [
+     1.0,
+     0.34,
+     0,
+     1,
+     0
+    ],
+    [
+     1.0,
+     0.5,
+     0,
+     1,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     -1.25,
+     0.43,
+     "Big feet, facing the post: he's counting"
+    ],
+    [
+     -0.1,
+     0.36,
+     "Tiny feet, on tiptoe"
+    ],
+    [
+     1.0,
+     0.42,
+     "Somebody small, curled up behind a jar"
+    ]
+   ],
+   "wall": 3.6,
+   "memory": true
+  },
+  "lesson": {
+   "place": "bottom",
+   "x": 21.4,
+   "title": "Shapes drawn in the sand",
+   "options": [
+    "The older one was teaching the little one to track",
+    "They drew a map and buried it",
+    "They were fighting with sticks"
+   ],
+   "correct": 0,
+   "no": [
+    "",
+    "These aren't roads. They're footprints, each a little deeper.",
+    "They were sitting side by side."
+   ],
+   "truth": "Eli drew footprints and taught you to read them. Everything you know about tracks, you learned here, from him.",
+   "marks": [
+    [
+     -0.7,
+     0.62,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0.62,
+     0,
+     0,
+     1
+    ],
+    [
+     0.7,
+     0.62,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.5,
+     0.22,
+     180,
+     1,
+     0
+    ],
+    [
+     -0.32,
+     0.22,
+     180,
+     1,
+     1
+    ],
+    [
+     0.42,
+     0.24,
+     180,
+     1,
+     0
+    ],
+    [
+     0.56,
+     0.24,
+     180,
+     1,
+     1
+    ]
+   ],
+   "clues": [
+    [
+     0,
+     0.7,
+     "The same foot: light, tired, carrying a load"
+    ],
+    [
+     -0.62,
+     0.22,
+     "Somebody big sat here"
+    ],
+    [
+     0.62,
+     0.22,
+     "And somebody small, beside him"
+    ]
+   ],
+   "wall": 23.6,
+   "memory": true
+  },
+  "storm": {
+   "place": "street",
+   "x": 24.4,
+   "title": "Tracks, half blown away",
+   "options": [
+    "He knew the way and walked straight",
+    "He took shelter from the storm",
+    "He was searching for someone"
+   ],
+   "correct": 2,
+   "no": [
+    "He turned back five times. He didn't know the way.",
+    "He never stops moving. He isn't taking shelter.",
+    ""
+   ],
+   "truth": "A sandstorm came, and you were lost in it. Eli ran back and forth, ringing the bell and calling your name.",
+   "marks": [
+    [
+     -1.3,
+     0.36,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.85,
+     0.52,
+     20,
+     0,
+     1
+    ],
+    [
+     -0.45,
+     0.34,
+     160,
+     0,
+     0
+    ],
+    [
+     -0.8,
+     0.24,
+     190,
+     0,
+     1
+    ],
+    [
+     -0.3,
+     0.6,
+     30,
+     0,
+     0
+    ],
+    [
+     0.15,
+     0.42,
+     0,
+     0,
+     1
+    ],
+    [
+     0.5,
+     0.26,
+     140,
+     0,
+     0
+    ],
+    [
+     0.1,
+     0.22,
+     200,
+     0,
+     1
+    ],
+    [
+     0.9,
+     0.55,
+     -10,
+     0,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.5,
+     0.3,
+     "He turned back here"
+    ],
+    [
+     0.45,
+     0.24,
+     "And here. And here again"
+    ],
+    [
+     1.0,
+     0.55,
+     "The wind was already covering it"
+    ]
+   ],
+   "wall": 26.8,
+   "memory": true
+  },
+  "fall": {
+   "place": "lid",
+   "x": 33.0,
+   "title": "The broken boards",
+   "options": [
+    "They threw stones down the well",
+    "The little one fell in",
+    "They closed the lid"
+   ],
+   "correct": 1,
+   "no": [
+    "Stones don't leave footprints.",
+    "",
+    "The boards are broken. Nobody closed this."
+   ],
+   "truth": "You were hiding on the well's old lid. The boards broke, and you fell into the dark.",
+   "marks": [
+    [
+     -1.4,
+     0.42,
+     0,
+     0,
+     0
+    ],
+    [
+     -1.16,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.9199999999999999,
+     0.42,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.6799999999999999,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     -0.43999999999999995,
+     0.42,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.19999999999999996,
+     0.52,
+     0,
+     0,
+     1
+    ],
+    [
+     0.040000000000000036,
+     0.42,
+     0,
+     0,
+     0
+    ],
+    [
+     0.55,
+     0.72,
+     12,
+     5,
+     0
+    ],
+    [
+     0.8,
+     0.55,
+     -8,
+     5,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -0.7,
+     0.47,
+     "Small feet, right up to the boards"
+    ],
+    [
+     0.7,
+     0.68,
+     "The boards broke inward"
+    ]
+   ],
+   "wall": 36.2,
+   "memory": true
+  },
+  "climb": {
+   "place": "voice",
+   "x": 28.2,
+   "title": "At the foot of the wall",
+   "options": [
+    "The little one climbed out by himself",
+    "They both waited there to be found",
+    "Eli came down alone and carried him up"
+   ],
+   "correct": 2,
+   "no": [
+    "Only the first hollow is small. Nothing small ever left it on foot.",
+    "The deep steps go straight to the wall. Nobody waited.",
+    ""
+   ],
+   "truth": "Eli climbed down alone, found you, and carried you all the way up on his back.",
+   "marks": [
+    [
+     -1.1,
+     0.42,
+     0,
+     1,
+     0
+    ],
+    [
+     -1.1,
+     0.56,
+     0,
+     1,
+     1
+    ],
+    [
+     -0.6,
+     0.29,
+     0,
+     0,
+     0
+    ],
+    [
+     -0.26,
+     0.43,
+     0,
+     0,
+     1
+    ],
+    [
+     0.08,
+     0.29,
+     0,
+     0,
+     0
+    ],
+    [
+     0.75,
+     0.36,
+     180,
+     0,
+     0
+    ],
+    [
+     0.78,
+     0.54,
+     180,
+     0,
+     1
+    ],
+    [
+     0.75,
+     0.36,
+     180,
+     3,
+     0
+    ]
+   ],
+   "clues": [
+    [
+     -1.1,
+     0.5,
+     "First somebody small lay here"
+    ],
+    [
+     -0.3,
+     0.36,
+     "Then Eli came down. Light steps"
+    ],
+    [
+     0.76,
+     0.45,
+     "Back to the wall, far too deep for one boy"
+    ]
+   ],
+   "wall": 30.6,
+   "memory": true
   }
  },
  "hints": {
+  "era": [
+   "bell",
+   "Some things stand only in the memory. Some stand only now. Ring the bell to change between them."
+  ],
+  "planks": [
+   "bell",
+   "While the well remembers, the old bridge stands. Cross it."
+  ],
+  "people": [
+   "bell",
+   "Ring the bell, and they remember who they were. Get past before the ringing fades."
+  ],
+  "raft": [
+   "bell",
+   "He will ring the bell for you. Get on the raft and let the water lift you."
+  ],
+  "then_stone": [
+   "bell",
+   "The stone moves only in the memory. The wall up there stands only then, too."
+  ],
+  "half": [
+   "bell",
+   "The planks stand only in the memory. The crust beyond them stands only now."
+  ],
+  "day_bridge": [
+   "bell",
+   "Sand only carries you in the light. Ring the bell, and the sun rises."
+  ],
+  "voice": [
+   "bell",
+   "Ring the bell to bring the daylight. Only then can the Echo be hurt."
+  ],
+  "echo_dark": [
+   "bell",
+   "It is stronger than you in the dark. Ring the bell first, then strike."
+  ],
+  "heap_gone": [
+   "move",
+   "The way is free. Go on."
+  ],
+  "bell": [
+   "attack",
+   "Strike the bell with your staff. The well will remember."
+  ],
   "move": [
    "move",
    "Left thumb: walk. Push further to run."

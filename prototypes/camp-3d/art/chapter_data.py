@@ -2,6 +2,8 @@ import json,hashlib,shutil,os
 R='/home/user/claude-code-game-studios/'; src=json.load(open(R+'assets/data/chapter_1.json')); T={t['id']:t for t in src['traces']}
 F,K,C,H,B,W,P,N=0,1,2,3,4,5,6,7 # foot, knee, claw, hem, bottle, wheel, pan, hand
 T.update({t['id']:t for t in json.load(open(R+'assets/data/chapter_2.json'))['traces']})
+T.update({t['id']:t for t in json.load(open(R+'assets/data/chapter_3.json'))['traces']})
+T['climb'].update(options=['The little one climbed out by himself','They both waited there to be found','Eli came down alone and carried him up'],correct=2,no=['Only the first hollow is small. Nothing small ever left it on foot.','The deep steps go straight to the wall. Nobody waited.',''])
 T['trail'].update(options=['He ran ahead of the caravan','He fell, and they put him on a cart','He turned back towards home'],correct=1,no=['He was on his knees. He could not have run another step.','','If he turned back, where are the tracks leading home?'])
 def steps(x0,z0,n,dx,ang=0,wide=.08,kind=F,first=0): return [[round(x0+i*dx,2),round(z0+(wide if (i+first)%2 else -wide),2),ang,kind,(i+first)%2] for i in range(n)]
 def read(id,place,x,marks,clues,wall=None):
@@ -21,8 +23,18 @@ R1.update({
  'scales':read('scales','market',31.0,[[-.75,.42,0,P,0],[.75,.42,0,P,0],[-.78,.34,0,F,0],[-.74,.52,0,F,1],[1.15,.42,180,H,0]],[[-.75,.42,'Two feet, pressed deep into the pan'],[.75,.42,'The other pan stayed light'],[1.15,.42,'The merchant leaned in to read it']],33.2),
  'decoy':read('decoy','guard',-1.2,[[0,.36,0,F,0],[0,.52,0,F,1],[-1.0,.30,40,H,0],[1.0,.30,-40,H,0],[-.75,.72,20,H,0],[.75,.72,-20,H,0]],[[0,.44,'He stood in the brightest spot'],[.95,.62,'The Collector circled him, and never came closer']]),
  'mouth':read('mouth','weigh',32.6,steps(-1.5,.42,4,.42)+[[.3,.34,0,K,0],[.3,.52,0,K,1],[.62,.30,0,N,0],[.62,.54,0,N,1]],[[-.9,.42,'Calm, even steps'],[.3,.43,'He knelt at the rim'],[.75,.42,'Hands on the stone. Nobody else was here']],35.4)})
+R1.update({
+ 'hide':read('hide','bottom',.6,[[-1.25,.34,180,F,0],[-1.25,.52,180,F,1]]+[[-.55+i*.24,.30+(.10 if i%2 else 0),0,F,i%2] for i in range(5)]+[[1.0,.34,0,K,0],[1.0,.50,0,K,1]],[[-1.25,.43,"Big feet, facing the post: he's counting"],[-.1,.36,'Tiny feet, on tiptoe'],[1.0,.42,'Somebody small, curled up behind a jar']],3.6),
+ 'lesson':read('lesson','bottom',21.4,[[-.7,.62,0,F,0],[0,.62,0,F,1],[.7,.62,0,F,0],[-.5,.22,180,K,0],[-.32,.22,180,K,1],[.42,.24,180,K,0],[.56,.24,180,K,1]],[[0,.70,'The same foot: light, tired, carrying a load'],[-.62,.22,'Somebody big sat here'],[.62,.22,'And somebody small, beside him']],23.6),
+ 'storm':read('storm','street',24.4,[[-1.3,.36,0,F,0],[-.85,.52,20,F,1],[-.45,.34,160,F,0],[-.8,.24,190,F,1],[-.3,.60,30,F,0],[.15,.42,0,F,1],[.5,.26,140,F,0],[.1,.22,200,F,1],[.9,.55,-10,F,0]],[[-.5,.30,'He turned back here'],[.45,.24,'And here. And here again'],[1.0,.55,'The wind was already covering it']],26.8),
+ 'fall':read('fall','lid',33.0,[[-1.4+i*.24,.42+(.10 if i%2 else 0),0,F,i%2] for i in range(7)]+[[.55,.72,12,W,0],[.8,.55,-8,W,0]],[[-.7,.47,'Small feet, right up to the boards'],[.7,.68,'The boards broke inward']],36.2),
+ 'climb':read('climb','voice',28.2,[[-1.1,.42,0,K,0],[-1.1,.56,0,K,1]]+steps(-.6,.36,3,.34,0,.07)+[[.75,.36,180,F,0],[.78,.54,180,F,1],[.75,.36,180,H,0]],[[-1.1,.5,'First somebody small lay here'],[-.3,.36,'Then Eli came down. Light steps'],[.76,.45,'Back to the wall, far too deep for one boy']],30.6)})
 hint={
- 'move':['move','Left thumb: walk. Push further to run.'],'near':['interact','Tap the footprint to read the tracks.'],'unread':['interact','There are tracks here you have not read yet.'],
+ 'era':['bell','Some things stand only in the memory. Some stand only now. Ring the bell to change between them.'],'planks':['bell','While the well remembers, the old bridge stands. Cross it.'],
+ 'people':['bell','Ring the bell, and they remember who they were. Get past before the ringing fades.'],'raft':['bell','He will ring the bell for you. Get on the raft and let the water lift you.'],
+ 'then_stone':['bell','The stone moves only in the memory. The wall up there stands only then, too.'],'half':['bell','The planks stand only in the memory. The crust beyond them stands only now.'],
+ 'day_bridge':['bell','Sand only carries you in the light. Ring the bell, and the sun rises.'],'voice':['bell','Ring the bell to bring the daylight. Only then can the Echo be hurt.'],'echo_dark':['bell','It is stronger than you in the dark. Ring the bell first, then strike.'],'heap_gone':['move','The way is free. Go on.'],
+ 'bell':['attack','Strike the bell with your staff. The well will remember.'],'move':['move','Left thumb: walk. Push further to run.'],'near':['interact','Tap the footprint to read the tracks.'],'unread':['interact','There are tracks here you have not read yet.'],
  'jump':['jump','The arrow jumps. Hold it to jump higher.'],'quiet':['quiet','Walk softly. It can hear you.'],'fight':['sun',"It won't fall in the dark. Lure it into the light, then strike."],
  'through':['roll','Arms up? Roll through it, then strike.'],'counter':['attack','It stumbles! Strike now.'],'roll':['roll','Too low to walk under. Roll.'],
  'stone':['move','The stone with the eye can be moved. Push it, and climb.'],'slab':['jump',"Dry crust won't hold you for long. Keep moving."],'light':['sun','Sand only carries you in the light. Let the shadow pass, then cross.'],
@@ -40,6 +52,10 @@ places=dict(
  market=dict(goal='Search the market',start=[-7.6,0],end=49.6,next='guard',back=[[-7.6,0],[-1.2,0],[16.0,0],[34.0,0]],guide=[],shafts=[]),
  guard=dict(goal='Slip past the one who waits',start=[-7.6,0],end=45.2,next='weigh',back=[[-7.6,0],[-2.6,0],[13.4,0],[22.4,0]],guide=[[16.2,'slab'],[38.6,'roll']],shafts=[]),
  weigh=dict(goal='Find the one who weighs shadows',start=[-7.4,0],end=37.4,next='',back=[[-7.4,0],[-3.0,0],[25.6,0]],guide=[],shafts=[]),
+ bottom=dict(goal='Find the voice in the well',start=[-7.0,0],end=42.6,next='street',back=[[-7.0,0],[7.0,0],[20.2,0],[28.4,0],[38.0,0]],guide=[[25.0,'era']],shafts=[]),
+ street=dict(goal='Get past the ones who were neighbors',start=[-7.4,0],end=45.0,next='lid',back=[[-7.4,0],[-1.0,0],[22.6,0],[36.0,3.2]],guide=[],shafts=[]),
+ lid=dict(goal='Follow the memory to its end',start=[-7.4,0],end=50.4,next='voice',back=[[-7.4,0],[15.4,0],[31.4,0],[37.0,0],[47.4,0]],guide=[],shafts=[]),
+ voice=dict(goal='Silence the voice',start=[-7.4,0],end=39.4,next='',back=[[-7.4,0],[-3.0,0],[25.4,0]],guide=[],shafts=[]),
  court=dict(goal='Follow the caravan',start=[-6.8,0],end=34.2,next='',back=[[-6.8,0],[-3.0,0],[26.0,2.0]],guide=[],shafts=[-1,3,10,17.4,28,36]))
-for k in ('bedside','well','caravan','trail','scales','mouth'): R1[k]['memory'] = True # the hero steps back and watches
+for k in ('bedside','well','caravan','trail','scales','mouth','hide','lesson','storm','fall','climb'): R1[k]['memory'] = True # the hero steps back and watches
 json.dump(dict(places=places,readings=R1,hints=hint),open('data/chapter.json','w'),ensure_ascii=False,indent=1)

@@ -1,10 +1,9 @@
 class_name Mirror3D
-extends Node3D
+extends Struck3D
 ## A brass mirror on a post. A staff turns it; it throws the moonlight to the next of its spots.
 
 const TURN := 0.45
 
-var x: float
 ## Which spot it shines on. The first is where it rests.
 var aim: int = 0
 var power: float = 0.0

@@ -4,8 +4,13 @@ extends Node
 
 const SAVE := "user://camp3d.cfg"
 const PLACES: Dictionary[String, GDScript] = {"camp": preload("res://src/place_camp.gd"), "well": preload("res://src/place_well.gd"), "rest": preload("res://src/place_rest.gd"), "court": preload("res://src/place_court.gd"),
-	"road": preload("res://src/place_road.gd"), "market": preload("res://src/place_market.gd"), "guard": preload("res://src/place_guard.gd"), "weigh": preload("res://src/place_weigh.gd")}
+	"road": preload("res://src/place_road.gd"), "market": preload("res://src/place_market.gd"), "guard": preload("res://src/place_guard.gd"), "weigh": preload("res://src/place_weigh.gd"),
+	"bottom": preload("res://src/place_bottom.gd"), "street": preload("res://src/place_street.gd"), "lid": preload("res://src/place_lid.gd"), "voice": preload("res://src/place_voice.gd")}
 const NIGHT: Array[String] = ["road", "market", "guard", "weigh"]
+## The first well: dark too, but under another sky.
+const WELL: Array[String] = ["bottom", "street", "lid", "voice"]
+## The places a chapter opens in, with a scene of their own.
+const OPENING: Array[String] = ["camp", "road", "bottom"]
 ## Seconds without getting further before the last hint comes back.
 const STUCK := 15.0
 
@@ -70,7 +75,7 @@ func title() -> void:
 		return
 	var first := OS.has_feature("web") and _run == 1 # the page has shown the name already
 	screen.fade(0.0, 0.05 if first else 2.2)
-	var entries: Array[Array] = [[&"play", "Play"], [&"next", "Chapter 2"], [&"watch", "Watch it play"]]
+	var entries: Array[Array] = [[&"play", "Play"], [&"next", "Chapter 2"], [&"third", "Chapter 3"], [&"watch", "Watch it play"]]
 	if _saved() != "camp":
 		entries[0][1] = "Start over"
 		entries.push_front([&"go_on", "Continue"])
@@ -94,6 +99,8 @@ func _picked(what: StringName) -> void:
 			title()
 		&"next":
 			go("road")
+		&"third":
+			go("bottom")
 		&"go_on":
 			go(_saved())
 		_:
@@ -127,7 +134,7 @@ func go(to: String) -> void:
 		var file := ConfigFile.new()
 		file.set_value("chapter", "place", to)
 		file.save(SAVE)
-	if to in ["camp", "road"]:
+	if to in OPENING:
 		await place.enter()
 	else:
 		scene(false)
@@ -173,8 +180,8 @@ func _load(to: String) -> void:
 	screen.close_reading()
 	sounds.storm(0.0)
 	sounds.end_theme()
-	camp.load_place(to, about["shafts"], to in NIGHT)
-	sounds.nightfall(to in NIGHT)
+	camp.load_place(to, about["shafts"], to in NIGHT or to in WELL, to in WELL)
+	sounds.nightfall(to in NIGHT or to in WELL)
 	camp.set_cloud(-999.0, 0.0)
 	var start := Vector2(about["start"][0], about["start"][1])
 	camp.course.solids.append(Rect2(start.x - 2.4, 0, 0.5, 9))
@@ -206,7 +213,7 @@ func meet(foe: Husk3D) -> Husk3D:
 			return
 		sounds.cue(what)
 		if what == &"thud" and once("dark"):
-			hint("fight")
+			hint("echo_dark" if place is PlaceVoice else "fight")
 		elif what == &"growl" and foe.bait == null and once("arm"):
 			hint("through"))
 	foe.slipped.connect(func() -> void: hint("counter"))
@@ -420,16 +427,18 @@ func finish() -> void:
 	over = true
 	stop_robot()
 	var file := ConfigFile.new()
-	var first := place_name == "court"
-	file.set_value("chapter", "place", "road" if first else "camp")
+	file.set_value("chapter", "place", {"court": "road", "weigh": "bottom"}.get(place_name, "camp"))
 	file.save(SAVE)
 	screen.bars(false)
 	screen.play_mode(false)
-	if first:
+	if place_name == "court":
 		screen.card("End of chapter 1", "He sold his shadow for you. Now you know what it cost.")
 		screen.menu([[&"next", "On to chapter 2"], [&"title", "Title screen"]])
-	else:
+	elif place_name == "weigh":
 		screen.card("End of chapter 2", "The voice that called him was yours.")
+		screen.menu([[&"third", "On to chapter 3"], [&"title", "Title screen"]])
+	else:
+		screen.card("End of chapter 3", "He promised to find your tracks before the wind did. Now you read his.")
 		screen.menu([[&"title", "Title screen"], [&"play", "Play again"]])
 
 

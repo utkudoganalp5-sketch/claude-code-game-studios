@@ -35,7 +35,7 @@ var health: int = 3
 var awake: bool = true
 var foes: Array[Husk3D] = []
 ## Things a staff can turn: they have struck(from).
-var things: Array[Mirror3D] = []
+var things: Array[Struck3D] = []
 ## The share of its speed left while something pulls at its shadow.
 var drag: float = 1.0
 ## Bends down to a track.
@@ -252,7 +252,7 @@ func _strike() -> void:
 			foe.take_hit(position.x)
 			_hold = hold_hit
 			return
-	for thing: Mirror3D in things:
+	for thing: Struck3D in things:
 		var off := thing.x - position.x
 		if off * facing > -0.45 and absf(off) < attack_reach * 0.9 and position.y < 0.6:
 			_hit_done = true

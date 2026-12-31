@@ -8,6 +8,8 @@ const TOP := 1.35
 var camp: Camp3D
 var sounds: Sounds
 var speed: float = 0.0
+## Sunk in the sand: it does not move.
+var held: bool = false
 var _home: float
 var _span: Vector2
 var _block: Course.Block
@@ -47,7 +49,7 @@ func tick(delta: float) -> void:
 	var hero := camp.hero
 	var axis := Input.get_axis(&"move_left", &"move_right") if hero.awake else 0.0
 	var gap := (_part.position.x - hero.position.x) * signf(axis) - SIDE * 0.5 - Figure3D.HALF
-	var leaning := absf(axis) > 0.1 and hero.grounded and hero.state == Hero3D.State.FREE and hero.position.y < 0.2 and gap > -0.12 and gap < 0.09
+	var leaning := not held and absf(axis) > 0.1 and hero.grounded and hero.state == Hero3D.State.FREE and hero.position.y < 0.2 and gap > -0.12 and gap < 0.09
 	_lean = _lean + delta if leaning else 0.0
 	speed = move_toward(speed, signf(axis) * TOP if _lean > 0.16 else 0.0, delta * (3.7 if _lean > 0.16 else 7.0))
 	hero.stone = self if leaning else null

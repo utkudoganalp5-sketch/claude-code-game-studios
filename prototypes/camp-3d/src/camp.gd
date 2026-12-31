@@ -45,7 +45,10 @@ var place: String = ""
 ## Everything that belongs to the present place, thrown away with it.
 var here: Node3D
 var foes: Array[Husk3D] = []
+## More figures of sand, or of a memory, beside the one called echo.
+var others: Array[Echo3D] = []
 var _world: Node3D
+var _eras: Array[MeshInstance3D] = []
 var _dust_box: CPUParticles3D
 var _veil: CPUParticles3D
 var _sky: ShaderMaterial
@@ -124,18 +127,23 @@ func _ready() -> void:
 
 
 ## Puts another place round the hero.
-func load_place(what: String, shafts: Array, at_night: bool = false) -> void:
+func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bool = false) -> void:
 	if _world:
 		_world.free()
 		here.free()
 	foes.clear()
+	others.clear()
 	hero.foes = foes
 	hero.things.clear()
 	_baked.clear()
 	place = what
 	course = Course.new("res://models/%s.json" % what)
 	course.night = at_night
-	_nightfall(at_night)
+	_sky.set_shader_parameter("mouth", 1.0 if in_well else 0.0)
+	_sky.set_shader_parameter("moon_dir", Vector3(-0.20, 0.215, -0.955) if in_well else Vector3(-0.30, 0.235, -0.925))
+	RenderingServer.global_shader_parameter_set("well_deep", 1.0 if in_well else 0.0)
+	set_pools([])
+	set_night(1.0 if at_night else 0.0)
 	hero.course = course
 	echo.course = course
 	here = Node3D.new()
@@ -155,15 +163,40 @@ func load_place(what: String, shafts: Array, at_night: bool = false) -> void:
 		body.skin.set_shader_parameter("lamp", 1.0 if at_camp else 0.0)
 
 
-func _nightfall(on: bool) -> void:
-	RenderingServer.global_shader_parameter_set("night", 1.0 if on else 0.0)
-	set_pools([])
-	_sky.set_shader_parameter("dark", 1.0 if on else 0.0)
-	_sky.set_shader_parameter("sun_dir", Vector3(-0.30, 0.235, -0.925) if on else SKY_SUN)
-	_air_look.fog_light_color = Color(0.13, 0.19, 0.34) if on else Color(0.80, 0.52, 0.52)
-	_air_look.fog_density = 0.0085 if on else 0.0065
-	(_dust_box.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(0.45, 0.65, 1.0, 0.5) if on else Color(1.0, 0.72, 0.42, 0.55)
-	(_veil.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(0.30, 0.42, 0.72, 0.07) if on else Color(0.95, 0.56, 0.33, 0.09)
+## How much it is night: 0 day, 1 night, and all that lies between.
+func set_night(k: float) -> void:
+	RenderingServer.global_shader_parameter_set("night", k)
+	_sky.set_shader_parameter("dark", k)
+	_air_look.fog_light_color = Color(0.80, 0.52, 0.52).lerp(Color(0.13, 0.19, 0.34), k)
+	_air_look.fog_density = lerpf(0.0065, 0.0085, k)
+	(_dust_box.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(1.0, 0.72, 0.42, 0.55).lerp(Color(0.45, 0.65, 1.0, 0.5), k)
+	(_veil.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = Color(0.95, 0.56, 0.33, 0.09).lerp(Color(0.30, 0.42, 0.72, 0.07), k)
+
+
+## Shows what stands in the memory (1) or now (0), and what is just falling apart.
+func set_memory(k: float) -> void:
+	for part: MeshInstance3D in _eras:
+		var gone := 1.0 - k if String(part.name).begins_with("Then") else k
+		part.visible = gone < 1.0
+		(part.material_override as ShaderMaterial).set_shader_parameter("gone", gone)
+
+
+## Another figure of sand, as big as asked. It leaves with the place.
+func add_figure(size: float) -> Echo3D:
+	var who := Echo3D.new()
+	var model := (load("res://models/hero.glb") as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * size
+	who.add_child(model)
+	who.walk_speed = 1.2 * size
+	who.run_speed = 3.2 * size
+	here.add_child(who)
+	who.course = course
+	who.hero = hero
+	who.dress(grain)
+	who.skin.set_shader_parameter("lamp", 0.0)
+	who.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void: puff(at, hard))
+	others.append(who)
+	return who
 
 
 ## Where light lies by night: [middle, half width, strength] each.
@@ -195,7 +228,7 @@ func add_foe(at: Vector2, giant: bool = false, who: Husk3D = null) -> Husk3D:
 func prop(what: String, sand: bool = false) -> MeshInstance3D:
 	if _props == null:
 		_props = Node.new()
-		for file: String in ["props", "props_night"]:
+		for file: String in ["props", "props_night", "props_well"]:
 			_props.add_child((load("res://models/%s.glb" % file) as PackedScene).instantiate())
 	var part := MeshInstance3D.new()
 	part.mesh = (_props.find_child(what, true, false) as MeshInstance3D).mesh
@@ -298,6 +331,7 @@ func _dress() -> void:
 	sand.set_shader_parameter("laid", course.laid)
 	var stone := _tinted(_bake("baked", Vector2(0.42, 0.42), 1.0, 0.6), Vector3(1.32, 1.46, 1.68))
 	stone.set_shader_parameter("dusty", 0.85)
+	_eras.clear()
 	var looks: Dictionary[String, Material] = {
 		"Sand": sand, "Stone": stone, "Rocks": stone,
 		"Fabric": _bake("baked", Vector2(1.6, 1.6), 0.5, 0.35, true, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", Vector2(2.0, 2.0), 0.6, 0.4, true),
@@ -308,7 +342,21 @@ func _dress() -> void:
 		"Leaves": _tinted(_bake("baked", Vector2(1.5, 1.5), 0.3, 0.3, true, 0.7, 0.012, 2.5), Vector3(0.75, 1.75, 0.95)),
 		"Grass": _tinted(_bake("baked", Vector2(1.5, 1.5), 0.2, 0.2, true, 0.6, 0.12), Vector3(0.95, 1.2, 0.8))}
 	for part: MeshInstance3D in _world.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = looks[String(part.name)]
+		var called := String(part.name)
+		if called.begins_with("Then") or called.begins_with("Now"):
+			var like := called.trim_prefix("Then").trim_prefix("Now")
+			var m := (looks[like] as ShaderMaterial).duplicate() as ShaderMaterial
+			m.shader = load("res://src/era.gdshader")
+			if called == "ThenStone": # clay, not the grey of old stone
+				m.set_shader_parameter("tint", Vector3(1.75, 1.95, 1.90))
+				m.set_shader_parameter("dusty", 0.5)
+				m.set_shader_parameter("worn", 0.22)
+				m.set_shader_parameter("bump", 0.45)
+			part.material_override = m
+			_baked.append(m)
+			_eras.append(part)
+		else:
+			part.material_override = looks[called]
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -704,6 +752,8 @@ func _physics_process(delta: float) -> void:
 	for foe: Husk3D in foes:
 		foe.play(delta)
 	echo.play(delta)
+	for who: Echo3D in others:
+		who.play(delta)
 	var fire := 2.2 + 0.7 * sin(_clock * 11.0) * sin(_clock * 7.3) + 0.4 * sin(_clock * 23.0) if place == "camp" else 0.0
 	if place == "camp":
 		tell_all("fire", fire)

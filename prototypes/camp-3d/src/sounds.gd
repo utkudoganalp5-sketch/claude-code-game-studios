@@ -16,6 +16,9 @@ var _fire: AudioStreamPlayer
 var _wind: AudioStreamPlayer
 var _dark: bool = false
 var _fear: float = 0.0
+var _village: AudioStreamPlayer
+## 1 while the well remembers: voices of the village, and no wind.
+var memory: float = 0.0
 var _storm: AudioStreamPlayer
 var _theme: AudioStreamPlayer
 var _lines: Dictionary = {} ## the sounds of each place; "": of all
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_calm = _loop("music_calm", -16.0)
 	_danger = _loop("music_danger", -60.0)
 	_storm = _loop("storm", -60.0)
+	_village = _loop("village", -60.0)
 
 
 func _loop(file: String, loud: float) -> AudioStreamPlayer:
@@ -118,6 +122,8 @@ func theme() -> void:
 ## danger 0..1; from_fire in metres.
 func mood(danger: float, from_fire: float, delta: float) -> void:
 	_fear = move_toward(_fear, danger, delta * 0.6)
-	_calm.volume_linear = 0.17 * (1.0 - _fear) * (0.0 if is_instance_valid(_theme) else 1.0)
+	_calm.volume_linear = 0.17 * (1.0 - _fear) * (1.0 - 0.45 * memory) * (0.0 if is_instance_valid(_theme) else 1.0)
 	_danger.volume_linear = 0.30 * _fear
+	_village.volume_linear = 0.55 * memory
+	_wind.volume_linear = 0.31 * (1.0 - 0.85 * memory)
 	_fire.volume_linear = 0.7 * exp(-from_fire * 0.4)

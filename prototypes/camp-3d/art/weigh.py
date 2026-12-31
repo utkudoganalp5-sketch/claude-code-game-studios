@@ -21,7 +21,8 @@ for lay in range(3):
 p.parts['Logs'].ball((wx, 1.75, .55), (.78, .68, .03), lin('050508'), 20, 6)
 for x in (wx - 1.2, wx + 1.2): p.pole(x, 1.75, 2.5, .07)
 p.parts['Wood'].tube([(wx - 1.4, 1.75, 2.4), (wx, 1.75, 2.44), (wx + 1.4, 1.75, 2.4)], .065, WOOD, 9); p.parts['Rope'].tube([(wx, 1.66, 2.45), (wx + .01, 1.66, 1.5), (wx, 1.66, .5)], .016, ROPE, 6)
-p.parts['Fabric'].tube([(wx - 1.2, 1.67, 1.25), (wx - 1.28, 1.6, 1.0), (wx - 1.18, 1.58, .7)], .03, lin('e0301c'), 6)
+t = np.linspace(0, 1, 14); edge = np.stack([wx - 1.22 - .10 * t + .035 * np.sin(t * 5), 1.62 - .10 * t, 1.42 - .85 * t], 1)   # a strip torn from his scarf
+p.parts['Fabric'].grid(np.stack([edge + [w * (1 - .35 * k), .02 * w, 0] for w in (-.055, 0, .055) for k in (.5,)], 1), lin('e0301c'))
 p.jar(35.4, 1.6, .5, '9c5a38', 1.45)
 for x, y, r in ((-8, 2, .6), (26.4, 2.0, .5), (30.0, 2.3, .4), (37.6, 2.0, .55), (28, -2.7, .3), (36, -2.7, .33), (-7, -2.7, .3)): p.rock(x, y, r, x * 3)
 far_view(p, 9)
