@@ -13,6 +13,9 @@ const PER_METRE := 51.2
 static var grain: NoiseTexture2D
 var _field := Rect2(-12.0, -0.8, 40.0, 1.6) ## where the sand keeps prints: x and z
 var _prints: Image
+var _per: float = PER_METRE
+var _sand: ShaderMaterial
+var _glow: float = 0.0
 var _shown: ImageTexture
 var _baked: Array[ShaderMaterial] = []
 var _puffs: Array[CPUParticles3D] = []
@@ -127,7 +130,7 @@ func _ready() -> void:
 
 
 ## Puts another place round the hero.
-func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bool = false) -> void:
+func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bool = false, page: float = INF) -> void:
 	if _world:
 		_world.free()
 		here.free()
@@ -151,6 +154,10 @@ func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bo
 	_world = (load("res://models/%s.glb" % what) as PackedScene).instantiate()
 	add_child(_world)
 	_field = Rect2(course.first, -0.8, course.last - course.first, 1.6)
+	_per = PER_METRE
+	if page != INF: # finer sand, to write on
+		_field = Rect2(page - 6.5, -0.8, 11.0, 1.6)
+		_per = PER_METRE * 3.0
 	_dress()
 	_birds(course.first + 20.0)
 	_shafts(shafts)
@@ -321,10 +328,11 @@ func _tinted(m: ShaderMaterial, tint: Vector3) -> ShaderMaterial:
 
 
 func _dress() -> void:
-	_prints = Image.create_empty(int(_field.size.x * PER_METRE), 82, false, Image.FORMAT_R8)
+	_prints = Image.create_empty(int(_field.size.x * _per), roundi(1.6 * _per), false, Image.FORMAT_R8)
 	_prints.fill(Color(0.5, 0, 0))
 	_shown = ImageTexture.create_from_image(_prints)
 	var sand := _bake("sand")
+	_sand = sand
 	sand.set_shader_parameter("prints", _shown)
 	sand.set_shader_parameter("shade", load("res://models/%s_shade.png" % place))
 	sand.set_shader_parameter("field", Vector4(_field.position.x, _field.position.y, _field.size.x, _field.size.y))
@@ -729,12 +737,55 @@ func _suit(rate: float) -> void:
 			fit_sharpness() # one stumble now is better than a slow place
 
 
+## A groove in the sand from one spot to another (x, z), as a finger draws it.
+func engrave(a: Vector2, b: Vector2, wide: float) -> void:
+	var low := ((a.min(b) - Vector2.ONE * wide * 2.0) - _field.position) * _per
+	var high := ((a.max(b) + Vector2.ONE * wide * 2.0) - _field.position) * _per
+	var area := Rect2i(Vector2i(low), Vector2i(high - low) + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, _prints.get_size()))
+	var way := b - a
+	var long := maxf(way.length_squared(), 1e-9)
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			var p := _field.position + Vector2(x + 0.5, y + 0.5) / _per
+			var r := p.distance_to(a + way * clampf((p - a).dot(way) / long, 0.0, 1.0)) / wide
+			if r > 2.0:
+				continue
+			var old := _prints.get_pixel(x, y).r
+			var h := 0.5 - 0.34 * (1.0 - smoothstep(0.25, 1.0, r))
+			if r > 0.95 and old >= 0.495: # the lip, where nothing is drawn yet
+				h = maxf(old, 0.5 + 0.09 * exp(-pow((r - 1.35) / 0.28, 2.0)))
+			_prints.set_pixel(x, y, Color(h if r > 0.95 and old >= 0.495 else minf(old, h), 0, 0))
+	show_prints()
+
+
+## Smooth sand again between two places.
+func smooth_prints(from: float, to: float) -> void:
+	var size := _prints.get_size()
+	var a := int(clampf((from - _field.position.x) * _per, 0, size.x))
+	var b := int(clampf((to - _field.position.x) * _per, 0, size.x))
+	_prints.fill_rect(Rect2i(a, 0, b - a, size.y), Color(0.5, 0, 0))
+	show_prints()
+
+
+## The wind has filled everything right of the front.
+func blow_prints(front: float) -> void:
+	_sand.set_shader_parameter("front", minf(front, 1e5))
+
+
+## Lets what is drawn in the sand glow.
+func glow_prints(to: float, seconds: float) -> void:
+	var from: float = _glow
+	_glow = to
+	create_tween().tween_method(func(k: float) -> void: _sand.set_shader_parameter("ink", k), from, to, seconds)
+
+
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.
 func press(at: Vector3, way: float, deep: float) -> void:
 	var middle := (Vector2(at.x + 0.045 * way, at.z) - _field.position) / _field.size * Vector2(_prints.get_size())
 	var per := Vector2(_prints.get_size()) / _field.size
-	for y: int in range(-6, 7):
-		for x: int in range(-11, 12):
+	var fine := roundi(_per / PER_METRE)
+	for y: int in range(-6 * fine, 6 * fine + 1):
+		for x: int in range(-11 * fine, 11 * fine + 1):
 			var px := Vector2i(int(middle.x) + x, int(middle.y) + y)
 			if not Rect2i(Vector2i.ZERO, _prints.get_size()).has_point(px):
 				continue

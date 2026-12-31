@@ -86,6 +86,18 @@ func become_eli(ground: float) -> void:
 		add_child(_scarf)
 
 
+## Himself, close by and with his shadow: how it was before.
+func at_home(x: float, lane: float) -> void:
+	_base = INF
+	dark = 1.0
+	halt()
+	facing = 1.0
+	velocity = Vector2.ZERO
+	position = Vector3(x, 0.0, lane)
+	visible = true
+	_leaving = false
+
+
 func become_sand() -> void:
 	_base = INF
 	visible = false

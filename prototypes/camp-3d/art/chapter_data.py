@@ -52,6 +52,7 @@ places=dict(
  market=dict(goal='Search the market',start=[-7.6,0],end=49.6,next='guard',back=[[-7.6,0],[-1.2,0],[16.0,0],[34.0,0]],guide=[],shafts=[]),
  guard=dict(goal='Slip past the one who waits',start=[-7.6,0],end=45.2,next='weigh',back=[[-7.6,0],[-2.6,0],[13.4,0],[22.4,0]],guide=[[16.2,'slab'],[38.6,'roll']],shafts=[]),
  weigh=dict(goal='Find the one who weighs shadows',start=[-7.4,0],end=37.4,next='',back=[[-7.4,0],[-3.0,0],[25.6,0]],guide=[],shafts=[]),
+ evening=dict(goal='',world='well',page=-1.5,start=[-7.4,0],end=30,next='',back=[[-7.4,0]],guide=[],shafts=[-4]),
  bottom=dict(goal='Find the voice in the well',start=[-7.0,0],end=42.6,next='street',back=[[-7.0,0],[7.0,0],[20.2,0],[28.4,0],[38.0,0]],guide=[[25.0,'era']],shafts=[]),
  street=dict(goal='Get past the ones who were neighbors',start=[-7.4,0],end=45.0,next='lid',back=[[-7.4,0],[-1.0,0],[22.6,0],[36.0,3.2]],guide=[],shafts=[]),
  lid=dict(goal='Follow the memory to its end',start=[-7.4,0],end=50.4,next='voice',back=[[-7.4,0],[15.4,0],[31.4,0],[37.0,0],[47.4,0]],guide=[],shafts=[]),

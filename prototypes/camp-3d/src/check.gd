@@ -139,6 +139,56 @@ func _initialize() -> void:
 			await w(0.3)
 			await hold("move_right", 1.5)
 			say("the slab stops whoever stands (x=%.1f)" % c.hero.position.x, c.hero.position.x < 40.4)
+		"evening":
+			DirAccess.remove_absolute(SandPage.SAVE)
+			var early := s.place as PlaceEvening
+			for i: int in 2000: # taps move the talk on
+				if early.page.is_open():
+					break
+				s.screen._skip = true
+				await physics_frame
+			await w(1.8)
+			var eye := root.get_camera_3d()
+			var touch := func(x: float, z: float, down: bool) -> void:
+				var e := InputEventScreenTouch.new()
+				e.index = 0
+				e.pressed = down
+				e.position = eye.unproject_position(Vector3(x, 0.02, z))
+				early.page._input(e)
+			var drag := func(x: float, z: float) -> void:
+				var e := InputEventScreenDrag.new()
+				e.index = 0
+				e.position = eye.unproject_position(Vector3(x, 0.02, z))
+				early.page._input(e)
+			say("both have walked up (%.1f %.1f)" % [c.hero.position.x, c.echo.position.x], absf(c.hero.position.x - PlaceEvening.YOU) < 0.2 and absf(c.echo.position.x - PlaceEvening.HIM) < 0.2)
+			say("the sand asks for a name", early.page.is_open() and s.screen.choices[1].disabled)
+			s.choose(1)
+			early.page._chosen(1)
+			await w(0.3)
+			say("nothing written, nothing done", early.page.is_open())
+			touch.call(-1.9, -0.2, true)
+			for i: int in 20:
+				drag.call(-1.9 + i * 0.04, -0.2 + 0.02 * i)
+			touch.call(-1.1, 0.2, false)
+			var px := Vector2i(((Vector2(-1.5, 0.0) - c._field.position) * c._per))
+			say("a finger draws where it points (%.2f)" % c._prints.get_pixelv(px).r, c._prints.get_pixelv(px).r < 0.3 and not s.screen.choices[1].disabled)
+			early.page._chosen(0)
+			say("smoothing takes it away", absf(c._prints.get_pixelv(px).r - 0.5) < 0.01 and s.screen.choices[1].disabled and early.page.name_now.strokes.is_empty())
+			touch.call(-1.9, 0.1, true)
+			for i: int in 20:
+				drag.call(-1.9 + i * 0.05, 0.1)
+			touch.call(-1.0, 0.1, false)
+			early.page._chosen(1)
+			var kept := ConfigFile.new()
+			kept.load(SandPage.SAVE)
+			say("the name is kept", SandName.from_data(kept.get_value("name", "strokes", [])).is_written())
+			await w(5.0)
+			say("the wind takes it from the sand", absf(c._prints.get_pixelv(px).r - 0.5) < 0.01)
+			s._picked(&"skip")
+			await w(2.0)
+			say("skip leads to the camp (%s)" % s.place_name, s.place_name == "camp" and not s.screen._leave.visible and c.hero.scale == Vector3.ONE and not c.echo.visible)
+			await w(30.0)
+			say("and play begins there", not s.busy)
 		"bottom":
 			s.go("bottom")
 			await w(28.0)

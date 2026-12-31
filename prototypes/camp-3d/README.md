@@ -19,4 +19,4 @@ Question: do chapters 1 to 3 look and play better with real 3D models and light,
   memory, `Now*` only now (`era.gdshader`, `eras` in the place's `.json`), and night and day fade into each other.
 - After a new place: `art/smooth_shade.py` on its shade picture (once), `art/voice_list.py` for the sounds to unpack
   ahead, and `create_shadow_meshes=false` in the model's import. `Camp3D.warm()` draws everything once behind black.
-- Left out against the 2D chapter: the opening where the player writes the name in the sand.
+- The opening evening (`place_evening.gd`) stands in the well's world with finer sand; `sand_page.gd` lets a finger write in it and keeps the name in `user://name.cfg`, for later chapters. The robot writes SAM and keeps nothing.

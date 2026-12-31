@@ -38,6 +38,7 @@ var _head := PanelContainer.new()
 var _head_title := Label.new()
 var _head_sub := Label.new()
 var _pause := Button.new()
+var _leave := Button.new()
 var _clues: Array[Clue] = []
 var _hint_tween: Tween
 var _line_tween: Tween
@@ -105,6 +106,13 @@ func _ready() -> void:
 	_pause.visible = false
 	_pause.pressed.connect(_toggle_pause)
 	add_child(_pause)
+	_dress(_leave, "Skip", Vector2(96, 50), 20)
+	_leave.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_leave.offset_top = 16.0
+	_leave.offset_bottom = 66.0
+	_leave.visible = false
+	_leave.pressed.connect(func() -> void: picked.emit(&"skip"))
+	add_child(_leave)
 	rate.theme = _theme
 	rate.modulate.a = 0.4
 	rate.add_theme_font_size_override(&"font_size", 16)
@@ -135,6 +143,8 @@ func fit() -> void:
 	controls.inset = Vector3(edge.x, edge.z, edge.w * 0.5)
 	_pause.offset_left = -78.0 - edge.z
 	_pause.offset_right = -20.0 - edge.z
+	_leave.offset_left = -116.0 - edge.z
+	_leave.offset_right = -20.0 - edge.z
 	rate.position.x = 16.0 + edge.x
 	_row.offset_left = maxf(0.0, edge.x)
 	_row.offset_right = -maxf(0.0, edge.z)
@@ -193,6 +203,15 @@ func say(text: String, who: String = "", rest: float = 0.35) -> void:
 		_line_tween.tween_property(_line, "modulate:a", 0.0, 0.3)
 		_line_tween.tween_property(_band, "modulate:a", 0.0, 0.4)
 		_who.text = ""
+
+
+## Ends the line that is being said.
+func quiet() -> void:
+	_line_id += 1
+	_who.text = ""
+	_line.modulate.a = 0.0
+	_band.modulate.a = 0.0
+	sounds.hush()
 
 
 ## A hint with the picture of its button.
@@ -424,8 +443,24 @@ func add_clue(at: Vector2, text: String) -> void:
 		edge = c.position.x + c.size.x + 16.0
 
 
+## A question with buttons under it, on the plaque of the tracks.
+func ask(title: String, more: String, options: Array) -> void:
+	open_reading(title)
+	_head_sub.text = more
+	offer(options)
+
+
+func is_on_choice(at: Vector2) -> bool:
+	return choices.any(func(b: Button) -> bool: return b.visible and b.get_global_rect().has_point(at))
+
+
+## The button that leaves the opening out.
+func skip(on: bool) -> void:
+	_leave.visible = on
+
+
 func offer(options: Array) -> void:
-	for i: int in choices.size():
+	for i: int in options.size():
 		choices[i].text = options[i]
 		choices[i].visible = true
 		choices[i].disabled = false

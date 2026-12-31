@@ -5,12 +5,12 @@ extends Node
 const SAVE := "user://camp3d.cfg"
 const PLACES: Dictionary[String, GDScript] = {"camp": preload("res://src/place_camp.gd"), "well": preload("res://src/place_well.gd"), "rest": preload("res://src/place_rest.gd"), "court": preload("res://src/place_court.gd"),
 	"road": preload("res://src/place_road.gd"), "market": preload("res://src/place_market.gd"), "guard": preload("res://src/place_guard.gd"), "weigh": preload("res://src/place_weigh.gd"),
-	"bottom": preload("res://src/place_bottom.gd"), "street": preload("res://src/place_street.gd"), "lid": preload("res://src/place_lid.gd"), "voice": preload("res://src/place_voice.gd")}
+	"evening": preload("res://src/place_evening.gd"), "bottom": preload("res://src/place_bottom.gd"), "street": preload("res://src/place_street.gd"), "lid": preload("res://src/place_lid.gd"), "voice": preload("res://src/place_voice.gd")}
 const NIGHT: Array[String] = ["road", "market", "guard", "weigh"]
 ## The first well: dark too, but under another sky.
 const WELL: Array[String] = ["bottom", "street", "lid", "voice"]
 ## The places a chapter opens in, with a scene of their own.
-const OPENING: Array[String] = ["camp", "road", "bottom"]
+const OPENING: Array[String] = ["evening", "camp", "road", "bottom"]
 ## Seconds without getting further before the last hint comes back.
 const STUCK := 15.0
 
@@ -93,10 +93,15 @@ func _picked(what: StringName) -> void:
 		screen.close_pause()
 	screen.card("", "")
 	screen.menu([])
-	stop_robot()
+	if what != &"skip":
+		stop_robot()
 	match what:
 		&"title":
 			title()
+		&"skip":
+			screen.quiet()
+			screen.close_reading()
+			go("camp")
 		&"next":
 			go("road")
 		&"third":
@@ -107,7 +112,7 @@ func _picked(what: StringName) -> void:
 			if what == &"watch":
 				pilot = Pilot.new(self)
 				add_child(pilot)
-			go("camp")
+			go("evening")
 
 
 ## Starts play, for the tools that watch it.
@@ -130,7 +135,7 @@ func go(to: String) -> void:
 	if mine != _run:
 		return
 	camp.may_change = false
-	if pilot == null and to != "camp":
+	if pilot == null and to not in ["evening", "camp"]:
 		var file := ConfigFile.new()
 		file.set_value("chapter", "place", to)
 		file.save(SAVE)
@@ -180,7 +185,7 @@ func _load(to: String) -> void:
 	screen.close_reading()
 	sounds.storm(0.0)
 	sounds.end_theme()
-	camp.load_place(to, about["shafts"], to in NIGHT or to in WELL, to in WELL)
+	camp.load_place(about.get("world", to), about["shafts"], to in NIGHT or to in WELL, to in WELL, about.get("page", INF))
 	sounds.nightfall(to in NIGHT or to in WELL)
 	camp.set_cloud(-999.0, 0.0)
 	var start := Vector2(about["start"][0], about["start"][1])

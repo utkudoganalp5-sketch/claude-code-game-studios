@@ -15,7 +15,7 @@ func _initialize() -> void:
 		await create_timer(8.0).timeout
 		quit()
 		return
-	if only == "camp":
+	if only == "evening":
 		await create_timer(2.0).timeout
 		story.start(true)
 	else:

@@ -269,6 +269,27 @@
    "guide": [],
    "shafts": []
   },
+  "evening": {
+   "goal": "",
+   "world": "well",
+   "page": -1.5,
+   "start": [
+    -7.4,
+    0
+   ],
+   "end": 30,
+   "next": "",
+   "back": [
+    [
+     -7.4,
+     0
+    ]
+   ],
+   "guide": [],
+   "shafts": [
+    -4
+   ]
+  },
   "bottom": {
    "goal": "Find the voice in the well",
    "start": [

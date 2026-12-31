@@ -17,7 +17,7 @@ func _initialize() -> void:
 	var t := 0
 	var was := ""
 	story.start(true)
-	if a[1] != "camp":
+	if a[1] != "evening":
 		await create_timer(1.0, false, true).timeout
 		story.go(a[1])
 	while t < 60 * 260 and not story.over and not (a[0] == "-" and t > 200 and was != a[1] and was != ""):
