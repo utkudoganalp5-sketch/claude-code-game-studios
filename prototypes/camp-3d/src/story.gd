@@ -64,12 +64,20 @@ func title() -> void:
 	_load("court")
 	scene(true, false)
 	(place as PlaceCourt).pose()
-	screen.fade(0.0, 2.2)
+	var mine := _run
+	await _ready_behind_black()
+	if mine != _run:
+		return
+	var first := OS.has_feature("web") and _run == 1 # the page has shown the name already
+	screen.fade(0.0, 0.05 if first else 2.2)
 	var entries: Array[Array] = [[&"play", "Play"], [&"next", "Chapter 2"], [&"watch", "Watch it play"]]
 	if _saved() != "camp":
 		entries[0][1] = "Start over"
 		entries.push_front([&"go_on", "Continue"])
-	screen.title(entries)
+	screen.title(entries, first)
+	if first: # the page's own picture goes when this one is there
+		await _wait(0.25)
+		JavaScriptBridge.eval("window.gameReady && window.gameReady()")
 
 
 func _picked(what: StringName) -> void:
@@ -111,6 +119,10 @@ func go(to: String) -> void:
 	if mine != _run:
 		return
 	_load(to)
+	await _ready_behind_black()
+	if mine != _run:
+		return
+	camp.may_change = false
 	if pilot == null and to != "camp":
 		var file := ConfigFile.new()
 		file.set_value("chapter", "place", to)
@@ -122,6 +134,15 @@ func go(to: String) -> void:
 		place.enter()
 	if mine == _run:
 		screen.goal(data["places"][to]["goal"])
+
+
+## Everything that costs time once: sounds unpacked, looks compiled, letters drawn.
+func _ready_behind_black() -> void:
+	var mine := _run
+	await screen.warm()
+	await sounds.warm(place_name)
+	if mine == _run:
+		await camp.warm()
 
 
 func _saved() -> String:
@@ -308,6 +329,8 @@ func _died() -> void:
 	await _wait(0.6)
 	if mine != _run:
 		return
+	camp.may_change = true
+	camp.fit_sharpness()
 	var at: Array = data["places"][place_name]["back"][_back]
 	for foe: Husk3D in camp.foes:
 		if foe.can_be_hit():
@@ -315,6 +338,9 @@ func _died() -> void:
 	camp.hero.revive(Vector2(at[0], at[1]))
 	place.restore(at[0])
 	camp.settle()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	camp.may_change = false
 	screen.fade(0.0, 0.5)
 
 

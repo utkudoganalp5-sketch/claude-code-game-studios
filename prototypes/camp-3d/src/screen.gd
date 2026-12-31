@@ -44,6 +44,7 @@ var _line_tween: Tween
 var _goal_tween: Tween
 var _line_id: int = 0
 var _skip: bool = false
+var _warm: bool = false
 
 
 func _ready() -> void:
@@ -144,6 +145,27 @@ func _input(event: InputEvent) -> void:
 		_skip = true # a tap moves a scene on
 
 
+## Draws all letters once in every size, under the black.
+func warm() -> void:
+	if _warm:
+		return
+	_warm = true
+	var all := ""
+	for i: int in range(33, 127):
+		all += char(i)
+	for size: int in [16, 21, 22, 24, 25, 26, 30, 40, 56]:
+		for edge: int in [0, 7]:
+			var l := Label.new()
+			_letters(l, size)
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.add_theme_constant_override(&"outline_size", edge)
+			l.text = all + "—’"
+			add_child(l)
+			move_child(l, 0)
+			get_tree().create_timer(0.2, true).timeout.connect(l.queue_free)
+	await get_tree().process_frame
+
+
 # --- words
 
 ## Shows and speaks a line, and waits until it is said or tapped away.
@@ -226,7 +248,7 @@ func card(title: String, sub: String) -> void:
 # --- the title
 
 ## The name written by the wind, and a menu without boxes.
-func title(entries: Array[Array]) -> void:
+func title(entries: Array[Array], written: bool = false) -> void:
 	card("", "")
 	menu(entries, true)
 	_name.visible = true
@@ -236,13 +258,13 @@ func title(entries: Array[Array]) -> void:
 	_stop_title()
 	var t := create_tween()
 	_title_tweens = [t]
-	t.tween_method(func(k: float) -> void: look.set_shader_parameter("written", k), 0.0, 1.0, 3.4)
+	t.tween_method(func(k: float) -> void: look.set_shader_parameter("written", k), 0.0, 1.0, 0.05 if written else 3.4)
 	_menu.modulate.a = 0.0
 	_motto.modulate.a = 0.0
 	_rule.modulate.a = 0.0
 	var u := create_tween()
 	_title_tweens.append(u)
-	u.tween_interval(1.5)
+	u.tween_interval(0.9 if written else 1.5)
 	u.tween_property(_rule, "modulate:a", 1.0, 1.0)
 	u.parallel().tween_property(_motto, "modulate:a", 1.0, 1.4)
 	u.parallel().tween_property(_menu, "modulate:a", 1.0, 1.4)

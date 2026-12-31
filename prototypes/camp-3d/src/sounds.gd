@@ -18,6 +18,8 @@ var _dark: bool = false
 var _fear: float = 0.0
 var _storm: AudioStreamPlayer
 var _theme: AudioStreamPlayer
+var _lines: Dictionary = {} ## the sounds of each place; "": of all
+var _kept: Array[AudioStream] = []
 
 
 func _ready() -> void:
@@ -54,6 +56,25 @@ func nightfall(on: bool) -> void:
 		stream.loop = true
 		pair[0].stream = stream
 		pair[0].play()
+
+
+## A browser unpacks a whole sound when it is first played, and the picture stands still. So: before play.
+func warm(place: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	if _lines.is_empty():
+		_lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/voices.json"))
+	var files: Array = _lines[""] + _lines.get(place, [])
+	var since := Time.get_ticks_msec()
+	for file: String in files:
+		var stream := load("res://audio/%s.ogg" % file) as AudioStream
+		if AudioServer.is_stream_registered_as_sample(stream):
+			continue
+		AudioServer.register_stream_as_sample(stream)
+		_kept.append(stream)
+		if Time.get_ticks_msec() - since > 60:
+			await get_tree().process_frame
+			since = Time.get_ticks_msec()
 
 
 func cue(what: StringName) -> void:

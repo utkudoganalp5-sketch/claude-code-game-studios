@@ -17,10 +17,17 @@ var _shown: ImageTexture
 var _baked: Array[ShaderMaterial] = []
 var _puffs: Array[CPUParticles3D] = []
 var _next_puff := 0
-var _pixels := 1.1e6 ## how many are drawn; it follows the frame rate
-var _was_rate: float = 0.0
-var _no_help: int = 0
-var _held_sharp: int = 0
+## How many points are drawn, sharpest first. A change makes a hitch, so it waits for a black picture.
+const SHARP: Array[float] = [4.4e6, 3.0e6, 2.1e6, 1.5e6, 1.1e6, 8.0e5]
+var sharp: int = 0
+## The picture may change now: the title, or black between places.
+var may_change: bool = true
+var _wish: int = 0
+var _before: Array[float] = [] ## the frame rate at each step down
+var _slow: int = 0
+var _good: int = 0
+var _too_much: int = -1 ## the sharpest step that was too slow
+var _settled: bool = false ## fewer points do not help this device
 var _frames := 0
 var _since := 0
 var _clock := 0.0
@@ -108,6 +115,11 @@ func _ready() -> void:
 		puff(at, hard))
 	echo.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void: puff(at, hard))
 	hero.dusted.connect(puff)
+	var file := ConfigFile.new()
+	if file.load("user://look.cfg") == OK:
+		_wish = clampi(int(file.get_value("look", "sharp", 0)), 0, SHARP.size() - 1)
+		sharp = _wish
+	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(Story.new(self))
 
 
@@ -326,6 +338,7 @@ func _light() -> void:
 	_sky = look
 	_air_look = e
 	sky.sky_material = look
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -569,47 +582,103 @@ func puff(at: Vector3, hard: float) -> void:
 	puff.restart()
 
 
-## Keeps the picture smooth: draws fewer pixels when frames come late, more when there is time.
+## Draws every kind of thing once, behind black: whatever is first seen in play would make it stumble.
+func warm() -> void:
+	may_change = true
+	fit_sharpness()
+	var extras := Node3D.new()
+	add_child(extras)
+	var margins: Dictionary[GeometryInstance3D, float] = {}
+	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if part.is_visible_in_tree():
+			margins[part] = part.extra_cull_margin
+			part.extra_cull_margin = 9000.0
+		elif part is MeshInstance3D and part.mesh:
+			var twin := MeshInstance3D.new()
+			twin.mesh = part.mesh
+			twin.material_override = part.material_override
+			twin.extra_cull_margin = 9000.0
+			extras.add_child(twin)
+		elif part is MultiMeshInstance3D:
+			var many := MultiMeshInstance3D.new()
+			many.multimesh = part.multimesh
+			many.material_override = part.material_override
+			many.extra_cull_margin = 9000.0
+			extras.add_child(many)
+	puff(hero.position, 1.0)
+	for i: int in 3:
+		await get_tree().process_frame
+	for part: GeometryInstance3D in margins:
+		if is_instance_valid(part):
+			part.extra_cull_margin = margins[part]
+	extras.queue_free()
+	_since = 0
+
+
+## Watches how smooth the picture is.
 func _process(_delta: float) -> void:
 	_frames += 1
 	var now := Time.get_ticks_msec()
 	if _since == 0:
-		_since = now + 1500 # loading does not count
+		_since = now + 700 # loading does not count
 		_frames = 0
-	elif now - _since >= 1000 and not OS.has_feature("movie"):
-		var rate := _frames * 1000.0 / (now - _since)
+	elif now - _since >= 1000:
+		var span := now - _since
+		var rate := _frames * 1000.0 / span
 		_since = now
 		_frames = 0
-		_suit(rate)
+		if not OS.has_feature("movie") and span < 1500: # longer: the page was away
+			_suit(rate)
 		rate_text = "%d fps  %%%d  %d ms" % [roundi(rate), roundi(get_viewport().scaling_3d_scale * 100.0), roundi(1000.0 * (Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)))]
+		if may_change:
+			fit_sharpness()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_READY:
+		get_window().size_changed.connect(fit_sharpness)
+
+
+## Draws as many points as was wished for.
+func fit_sharpness() -> void:
+	if sharp != _wish: # the next time it starts where it ended
+		var file := ConfigFile.new()
+		file.set_value("look", "sharp", _wish)
+		file.save("user://look.cfg")
+	sharp = _wish
 	var size := get_window().size
-	get_viewport().scaling_3d_scale = clampf(snappedf(sqrt(_pixels / maxf(1.0, size.x * size.y)), 0.05), 0.2, 1.0)
+	var share := clampf(snappedf(sqrt(SHARP[sharp] / maxf(1.0, size.x * size.y)), 0.01), 0.25, 1.0)
+	if not is_equal_approx(share, get_viewport().scaling_3d_scale):
+		get_viewport().scaling_3d_scale = share
 
 
-## Draws fewer points when the picture is slow, and more when there is room. A device that saves power
-## draws 30 a second whatever it is given: if fewer points do not help, the sharpness comes back.
+## Wishes for fewer points when the picture is slow, and for more after a long smooth while. A device
+## that saves power draws 30 a second whatever it is given: if fewer do not help, the sharpness comes back.
 func _suit(rate: float) -> void:
-	if _held_sharp > 0:
-		_held_sharp -= 1
+	if _settled or _wish != sharp:
 		return
-	if rate < 52.0:
-		if _was_rate > 0.0 and rate < _was_rate * 1.08:
-			_no_help += 1
-		else:
-			_no_help = 0
-		_was_rate = rate
-		if _no_help >= 3:
-			_pixels = maxf(_pixels, 1.1e6)
-			_held_sharp = 60
-			_no_help = 0
-			_was_rate = 0.0
-			return
-		_pixels = maxf(_pixels * (0.62 if rate < 35.0 else 0.82), 3.2e5)
-	else:
-		_was_rate = 0.0
-		_no_help = 0
-		if rate > 58.0:
-			_pixels = minf(_pixels * 1.06, 2.4e6)
+	if rate >= 52.0:
+		_slow = 0
+		_good += 1
+		if _good > 45 and _wish > 0 and _wish - 1 != _too_much:
+			_wish -= 1
+			_good = 0
+		return
+	_good = 0
+	_slow += 1
+	if _slow < (2 if may_change else 4):
+		return
+	_slow = 0
+	if _before.size() >= 2 and rate < _before[-2] * 1.08:
+		_wish = 0
+		_settled = true
+		return
+	if _wish < SHARP.size() - 1:
+		_before.append(rate)
+		_too_much = _wish
+		_wish += 2 if rate < 34.0 and _wish < SHARP.size() - 2 else 1
+		if rate < 50.0:
+			fit_sharpness() # one stumble now is better than a slow place
 
 
 ## Presses a bare foot into the sand: sole, heel, and the rim it pushes up.

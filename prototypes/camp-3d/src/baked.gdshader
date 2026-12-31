@@ -3,7 +3,7 @@ render_mode unshaded, cull_disabled;
 // Everything that stands still. The sun's reach is baked into the colour's alpha; what the surface does
 // with the light is worked out per pixel, so that stone has pits, layers and edges the low sun catches.
 #include "res://src/light.gdshaderinc"
-uniform sampler2D skin : filter_linear_mipmap, repeat_enable; // red, green: lean; blue: height
+uniform sampler2D skin : filter_linear_mipmap_anisotropic, repeat_enable; // red, green: lean; blue: height
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform vec2 skin_scale = vec2(0.45);
 uniform float bump = 1.0;
