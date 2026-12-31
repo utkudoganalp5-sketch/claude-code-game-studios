@@ -28,23 +28,37 @@ canvas{position:fixed;inset:0;display:block;outline:0;touch-action:none}
 <div id="way"></div><div id="say">Following the tracks</div></div>
 <div id="turn">Turn your device sideways to play.</div>
 <script>{
-// An iPad on silent mutes web audio unless the page says it plays media. Older ones learn it
-// from a silent media element. Safari also wants a finished tap before it lets sound start.
+// An iPad on silent mutes web audio unless the page also plays media. Safari has a setting for it, but
+// ignores it, without a word, in a page inside another page, as here. So a silent sound is always played
+// beside the game, from the first finished tap (Safari lets nothing sound before that).
 try { navigator.audioSession.type = 'playback'; } catch (e) {}
-const made = [], Real = window.AudioContext || window.webkitAudioContext;
+const made = [], clocks = new Map(), Real = window.AudioContext || window.webkitAudioContext;
 if (Real) window.AudioContext = window.webkitAudioContext = class extends Real { constructor(...a) { super(...a); made.push(this); } };
-const quiet = document.createElement('audio');
+const quiet = document.createElement('audio'), long = 80000;
 quiet.loop = true; quiet.setAttribute('playsinline', '');
-const wav = new Uint8Array(44 + 8000), view = new DataView(wav.buffer), put = (at, s) => [...s].forEach((c, i) => wav[at + i] = c.charCodeAt(0));
-put(0, 'RIFF'); view.setUint32(4, 8036, true); put(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); put(36, 'data'); view.setUint32(40, 8000, true); wav.fill(128, 44);
-quiet.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+const wav = new Uint8Array(44 + long), view = new DataView(wav.buffer), put = (at, s) => [...s].forEach((c, i) => wav[at + i] = c.charCodeAt(0));
+put(0, 'RIFF'); view.setUint32(4, 36 + long, true); put(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); put(36, 'data'); view.setUint32(40, long, true); wav.fill(128, 44);
+// A host may forbid one kind of address for media; then the next tap tries the other.
+const ways = [() => URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })), () => 'data:audio/wav;base64,' + btoa(Array.from(wav, c => String.fromCharCode(c)).join(''))];
+let way = 0;
+const other = () => { if (++way < ways.length) quiet.src = ways[way](); };
+quiet.addEventListener('error', other);
+quiet.src = ways[0]();
 const wake = () => {
-  for (const c of made) if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
-  if (!navigator.audioSession && quiet.paused) quiet.play().catch(() => {});
+  if (quiet.paused && way < ways.length) quiet.play().catch(() => {});
+  for (const c of made) {
+    if (c.state === 'closed') continue;
+    // After a call Safari can say "running" while its clock stands still; only a restart helps.
+    const now = performance.now(), last = clocks.get(c);
+    if (c.state !== 'running') c.resume().catch(() => {});
+    else if (last && now - last[0] > 700 && c.currentTime === last[1]) c.suspend().then(() => c.resume()).catch(() => {});
+    if (!last || now - last[0] > 700) clocks.set(c, [now, c.currentTime]);
+  }
 };
 for (const on of ['touchend', 'pointerup', 'click', 'keydown']) window.addEventListener(on, wake, { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => document.hidden ? quiet.pause() : wake());
+document.addEventListener('visibilitychange', () => { clocks.clear(); document.hidden ? quiet.pause() : wake(); });
+window.soundCheck = () => ({ quiet: !quiet.paused, way, game: made.map(c => c.state) });
 }</script>
 <script>{
 // Sharpness follows the device: full to begin with, up to 2 pixels a point. When the picture
