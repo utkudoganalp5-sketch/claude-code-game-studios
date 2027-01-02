@@ -132,13 +132,13 @@ class Place:
             if ok(x, y): s.tuft(x, y, rng.uniform(.18, .42))
 
     def bake(s, out, name):
-        tints = dict(Stone=(.32, 1.4), FarStone=(.2, .5), Rocks=(.3, 3), Trunk=(.35, 5), Leaves=(.35, 3), Wood=(.4, 8), Goods=(.3, 7), Fabric=(.28, 1.8), Logs=(.5, 9)); o = {}
+        tints = dict(Stone=(.32, 1.4), FarStone=(.2, .5), Rocks=(.3, 3), Trunk=(.35, 5), Leaves=(.35, 3), Wood=(.4, 8), Goods=(.3, 7), Fabric=(.28, 1.8), Logs=(.5, 9), Clay=(.22, 1.1)); o = {}
         for k, m in s.parts.items():
             if m.v:
                 like = k[4:] if k[:4] == 'Then' else k[3:] if k[:3] == 'Now' else k
                 if like in tints: m.tinted(*tints[like])
                 o[k] = m.object(k)
-        sand = s.sand(); near = [o[k] for k in ('Stone', 'Rocks', 'Wood', 'Rope', 'Goods', 'Fabric', 'Logs') if k in o] + [o[k] for k in o if k[:4] == 'Then']; tree_ = [o[k] for k in ('Trunk', 'Leaves') if k in o]
+        sand = s.sand(); near = [o[k] for k in ('Stone', 'Clay', 'Rocks', 'Wood', 'Rope', 'Goods', 'Fabric', 'Logs') if k in o] + [o[k] for k in o if k[:4] == 'Then']; tree_ = [o[k] for k in ('Trunk', 'Leaves') if k in o]
         occlude(near + [sand], near + [sand] + tree_[:1], 18, 1.3, .85)
         now = [o[k] for k in o if k[:3] == 'Now']
         if now: occlude(now, now + [sand], 14, 1.3, .85)
@@ -155,7 +155,7 @@ class Place:
         def lit(x):
             top = max([0] + [q[3] for q in s.solids if q[0] <= x <= q[2] and q[1] == 0])
             return round(sum(tree.ray_cast(Vector((x, 0, top + h)), sun, 40)[3] is None for h in (.4, .8, 1.2, 1.5)) / 4, 2)
-        json.dump(dict(solids=s.solids, eras=s.eras, gaps=[list(g) for g in s.gaps], first=s.first, last=s.last, step=.1, laid=[x0, wide], sun=[lit(x) for x in np.arange(s.first, s.last + .1, .1)]), open(f'{out}/{name}.json', 'w'))
+        json.dump(dict(solids=s.solids, eras=s.eras, gaps=[list(g) for g in list(s.gaps) + getattr(s, 'streets', [])], first=s.first, last=s.last, step=.1, laid=[x0, wide], sun=[lit(x) for x in np.arange(s.first, s.last + .1, .1)]), open(f'{out}/{name}.json', 'w'))
         save(f'{out}/{name}.glb', every); print(name, {q.name: len(q.data.polygons) for q in every}, 'sum', sum(len(q.data.polygons) for q in every))
 
 

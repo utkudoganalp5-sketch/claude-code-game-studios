@@ -73,14 +73,14 @@ func _ready() -> void:
 	_full(controls)
 	controls.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_label(_line, 30, 1.0, -132.0)
-	_line.anchor_left = 0.24
-	_line.anchor_right = 0.74
+	_line.anchor_left = 0.11
+	_line.anchor_right = 0.89
 	_line.offset_bottom = -28.0
 	_line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_line.modulate.a = 0.0
 	_label(_who, 21, 1.0, -164.0)
-	_who.anchor_left = 0.24
-	_who.anchor_right = 0.74
+	_who.anchor_left = 0.11
+	_who.anchor_right = 0.89
 	_make_hint()
 	_label(_goal, 24, 0.0, 26.0)
 	_goal.modulate = Color(GOLD, 0.0)

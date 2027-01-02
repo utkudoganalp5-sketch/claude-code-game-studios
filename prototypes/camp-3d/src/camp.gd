@@ -42,6 +42,8 @@ var _props: Node
 var rate_text: String = ""
 var orbit_goal: float = 0.0
 var near_goal: float = 0.0
+## How far before the hero the camera looks.
+var ahead: float = 1.5
 ## When set, the camera looks at this spot on the ground instead of the hero.
 var reading: float = INF
 var course: Course
@@ -116,7 +118,7 @@ func _ready() -> void:
 		body.dress(grain)
 	echo.hero = hero
 	hero.stepped.connect(func(at: Vector3, _left: bool, hard: float) -> void:
-		if hero.position.y < 0.05:
+		if absf(hero.position.y) < 0.05:
 			press(at, hero.facing, 0.8 + 0.2 * hard)
 			show_prints()
 		puff(at, hard))
@@ -131,7 +133,7 @@ func _ready() -> void:
 
 
 ## Puts another place round the hero.
-func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bool = false, page: float = INF) -> void:
+func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bool = false, page: float = INF, fine: float = 1.0) -> void:
 	if _world:
 		_world.free()
 		here.free()
@@ -155,7 +157,7 @@ func load_place(what: String, shafts: Array, at_night: bool = false, in_well: bo
 	_world = (load("res://models/%s.glb" % what) as PackedScene).instantiate()
 	add_child(_world)
 	_field = Rect2(course.first, -0.8, course.last - course.first, 1.6)
-	_per = PER_METRE
+	_per = PER_METRE * fine
 	if page != INF: # finer sand, to write on
 		_field = Rect2(page - 6.5, -0.8, 11.0, 1.6)
 		_per = PER_METRE * 3.0
@@ -236,7 +238,7 @@ func add_foe(at: Vector2, giant: bool = false, who: Husk3D = null) -> Husk3D:
 func prop(what: String, sand: bool = false) -> MeshInstance3D:
 	if _props == null:
 		_props = Node.new()
-		for file: String in ["props", "props_night", "props_well"]:
+		for file: String in ["props", "props_night", "props_well", "props_city"]:
 			_props.add_child((load("res://models/%s.glb" % file) as PackedScene).instantiate())
 	var part := MeshInstance3D.new()
 	part.mesh = (_props.find_child(what, true, false) as MeshInstance3D).mesh
@@ -345,6 +347,7 @@ func _dress() -> void:
 		"Sand": sand, "Stone": stone, "Rocks": stone,
 		"Fabric": _bake("baked", Vector2(1.6, 1.6), 0.5, 0.35, true, 0.55, 0.010, 0.4), "Fabric2": _bake("baked", Vector2(2.0, 2.0), 0.6, 0.4, true),
 		"FarStone": _tinted(_bake("baked", Vector2(0.10, 0.10), 0.8, 0.4), Vector3(1.15, 1.22, 1.4)),
+		"Clay": _tinted(_bake("baked", Vector2(0.42, 0.42), 0.55, 0.25), Vector3(1.6, 1.75, 1.75)), "Mirror": _bake("mirror"),
 		"Goods": _tinted(_bake("baked", Vector2(1.1, 1.1), 0.5, 0.35), Vector3(1.5, 1.4, 1.4)),
 		"Logs": _bake("baked", Vector2(0.5, 2.6), 0.9, 0.6), "Wood": _tinted(_bake("baked", Vector2(2.6, 0.5), 0.8, 0.5), Vector3(1.4, 1.3, 1.25)),
 		"Rope": _bake("baked", Vector2(3.0, 3.0), 0.5, 0.4), "Trunk": _tinted(_bake("baked", Vector2(0.9, 1.5), 1.0, 0.6), Vector3(1.35, 1.25, 1.2)),
@@ -645,10 +648,12 @@ func warm() -> void:
 	fit_sharpness()
 	var extras := Node3D.new()
 	add_child(extras)
-	var margins: Dictionary[GeometryInstance3D, float] = {}
+	var parts: Array = []
+	var margins: Array[float] = []
 	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		if part.is_visible_in_tree():
-			margins[part] = part.extra_cull_margin
+			parts.append(part)
+			margins.append(part.extra_cull_margin)
 			part.extra_cull_margin = 9000.0
 		elif part is MeshInstance3D and part.mesh:
 			var twin := MeshInstance3D.new()
@@ -665,9 +670,9 @@ func warm() -> void:
 	puff(hero.position, 1.0)
 	for i: int in 3:
 		await get_tree().process_frame
-	for part: GeometryInstance3D in margins:
-		if is_instance_valid(part):
-			part.extra_cull_margin = margins[part]
+	for i: int in parts.size():
+		if is_instance_valid(parts[i]):
+			(parts[i] as GeometryInstance3D).extra_cull_margin = margins[i]
 	extras.queue_free()
 	_since = 0
 
@@ -821,7 +826,7 @@ func _physics_process(delta: float) -> void:
 ## Eases towards the hero, down to the tracks being read, or along a shot.
 func _follow(delta: float) -> void:
 	var slow := 1.0 - exp(-delta * 2.2)
-	_look.x = lerpf(_look.x, hero.position.x + 1.5 * hero.facing * (1.0 - _near), slow)
+	_look.x = lerpf(_look.x, hero.position.x + ahead * hero.facing * (1.0 - _near), slow)
 	_look.y = lerpf(_look.y, maxf(-1.5, course.floor_at(hero.position.x, hero.position.y)) * 0.8, slow)
 	_orbit = lerpf(_orbit, orbit_goal, 1.0 - exp(-delta * 1.1))
 	_near = lerpf(_near, near_goal, 1.0 - exp(-delta * 1.1))

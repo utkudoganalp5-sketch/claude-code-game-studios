@@ -139,6 +139,132 @@ func _initialize() -> void:
 			await w(0.3)
 			await hold("move_right", 1.5)
 			say("the slab stops whoever stands (x=%.1f)" % c.hero.position.x, c.hero.position.x < 40.4)
+		"gale":
+			s.go("gale")
+			await w(30.0)
+			await hold("move_right", 5.0)
+			say("cannot pass the doors unread (x=%.1f)" % c.hero.position.x, c.hero.position.x < 3.7)
+			s._told["wind"] = true
+			var gale := s.place as PlaceGale
+			gale.clock = PlaceGale.CALM
+			at(10.0)
+			await w(1.0)
+			say("the wind pushes you back (x=%.1f)" % c.hero.position.x, c.hero.position.x < 9.6)
+			at(15.2)
+			gale.clock = PlaceGale.CALM
+			await w(2.4)
+			say("and hurts whoever stays in it (hp=%d)" % c.hero.health, c.hero.health < 3)
+			await w(3.5)
+			c.hero.health = 3
+			at(17.2)
+			gale.clock = PlaceGale.CALM
+			await w(2.5)
+			say("behind a wall it is still (x=%.1f hp=%d)" % [c.hero.position.x, c.hero.health], absf(c.hero.position.x - 17.2) < 0.1 and c.hero.health == 3 and c.hero.kneel)
+			gale.clock = 0.0
+			await w(0.5)
+			say("then you stand up", not c.hero.kneel)
+		"line":
+			s.go("line")
+			await w(2.0)
+			s._told["sleepers"] = true
+			at(7.6)
+			await w(0.3)
+			Input.action_press("move_right", 0.5)
+			await w(8.0)
+			Input.action_release("move_right")
+			say("softly past the sleepers (x=%.1f)" % c.hero.position.x, c.hero.position.x > 12.5 and c.foes.all(func(f: Husk3D) -> bool: return f.brain.state == SusuzBrain.State.DORMANT))
+			await hold("move_right", 1.0)
+			say("running wakes them", c.foes.any(func(f: Husk3D) -> bool: return f.brain.state != SusuzBrain.State.DORMANT))
+			at(28.0)
+			await w(1.5)
+			say("outside the street they lose you %s" % str(c.foes.map(func(f: Husk3D) -> int: return f.brain.state)), c.foes.all(func(f: Husk3D) -> bool: return f.brain.state == SusuzBrain.State.DORMANT))
+			var gone: Array[bool] = [false]
+			c.hero.died.connect(func() -> void: gone[0] = true)
+			at(31.0)
+			await hold("move_right", 2.5)
+			await w(1.0)
+			say("running wakes the one under the square", gone[0])
+			await w(3.0)
+			at(44.4)
+			await hold("move_right", 1.0)
+			say("the low gate stops walking (x=%.1f)" % c.hero.position.x, c.hero.position.x < 45.7)
+		"roofs":
+			s.go("roofs")
+			await w(2.0)
+			await hold("move_right", 6.0)
+			say("no way up without the wind (x=%.1f y=%.1f)" % [c.hero.position.x, c.hero.position.y], c.hero.position.y < -2.0 and c.hero.position.x < 4.2)
+			var roofs := s.place as PlaceRoofs
+			at(2.9, -2.4)
+			roofs.first.struck()
+			await w(1.6)
+			say("the wind lifts you (y=%.1f)" % c.hero.position.y, c.hero.position.y > 0.0)
+			await w(7.5)
+			say("and sets you down when it shuts (y=%.1f hp=%d)" % [c.hero.position.y, c.hero.health], c.hero.position.y < -2.3 and c.hero.health == 3)
+			s._told["timed"] = true
+			s._read["name"] = true
+			s._walls["name"].solid = false
+			at(14.6)
+			await w(0.3)
+			await hold("move_right", 0.9)
+			await w(3.5)
+			say("without the wind you fall, and come back (x=%.1f hp=%d)" % [c.hero.position.x, c.hero.health], c.hero.position.x < 15.0 and c.hero.health == 3)
+			await hold("interact", 0.1)
+			at(30.6)
+			await w(0.3)
+			await hold("interact", 0.1)
+			await w(8.0)
+			s.choose(1)
+			await w(0.3)
+			say("a wrong answer keeps the question open", s._open == "roof" and s.screen.choices[1].disabled)
+		"windgate":
+			s.go("windgate")
+			await w(2.0)
+			var wg := s.place as PlaceWindgate
+			at(4.25)
+			await hold("attack", 0.1)
+			await w(0.35)
+			say("your blow opens it", wg.held.openness > 0.5)
+			await hold("move_right", 0.9)
+			await w(1.5)
+			say("but not for long enough (y=%.1f x=%.1f)" % [c.hero.position.y, c.hero.position.x], c.hero.position.y < 1.0)
+			await read("shutter")
+			await w(12.0)
+			say("Eli holds it", wg.held.is_held() and wg.held.is_open())
+			at(7.4)
+			await w(2.0)
+			say("and the wind carries you (y=%.1f)" % c.hero.position.y, c.hero.position.y > 3.2)
+			at(10.0, 3.2)
+			await w(0.3)
+			c.hero.lose()
+			await w(3.2)
+			say("after a fall he holds it again (x=%.1f)" % c.hero.position.x, c.hero.health == 3)
+			at(26.0)
+			await hold("move_right", 2.0)
+			say("cannot pass the gate unread (x=%.1f)" % c.hero.position.x, c.hero.position.x < 28.3)
+		"storm":
+			s.go("storm")
+			await w(8.0)
+			var run := s.place as PlaceStorm
+			var lost: Array[bool] = [c.hero.state == Hero3D.State.DEAD or run.front.position.x > c.hero.position.x - 7.0]
+			c.hero.died.connect(func() -> void: lost[0] = true)
+			await w(7.0)
+			say("whoever stands still is taken", lost[0])
+			for i: int in 60:
+				await w(0.1)
+				if c.hero.state != Hero3D.State.DEAD and c.hero.health == 3: break
+			say("and runs again (hp=%d gap=%.1f)" % [c.hero.health, c.hero.position.x - run.front.position.x], c.hero.health == 3 and not run._shut)
+			at(24.9)
+			run.front.start(8.0)
+			await w(3.6)
+			say("the gap drops you, and you come back (x=%.1f)" % c.hero.position.x, c.hero.position.x < 24.0)
+			at(39.0, 0.1)
+			run.front.start(20.0, false)
+			await w(3.5)
+			for i: int in 60:
+				if c.hero.state != Hero3D.State.DEAD and c.hero.health == 3: break
+				await w(0.1)
+			say("the crust breaks under you (x=%.1f hp=%d)" % [c.hero.position.x, c.hero.health], c.hero.position.x < 37.0 and c.hero.health == 3)
+			say("and is whole again", run._crusts.all(func(k: Crust3D) -> bool: return k._part.visible))
 		"evening":
 			DirAccess.remove_absolute(SandPage.SAVE)
 			var early := s.place as PlaceEvening

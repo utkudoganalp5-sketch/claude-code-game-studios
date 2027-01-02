@@ -1,0 +1,17 @@
+"""The wheel that opens a wind shaft, its frame and its leaves. Run: python props_city.py <out.glb>"""
+from memory import *
+begin(); out = []; BR = lin('c98a3c')
+def make(name, m, tint=.25, scale=3.): m.tinted(tint, scale, len(out)); out.append(m.object(name))
+m = Mesh(); m.box((0, 0, .12), (.62, .5, .26), STONE, .02, 0, 5, .1); m.tube([(0, 0, .2), (0, 0, .8), (0, 0, 1.32)], [.10, .075, .085], WOOD * 1.1, 9); m.tube([(0, .1, 1.3), (0, -.16, 1.3)], .07, BR * .6, 9); make('WheelPost', m)
+m = Mesh(); t = np.linspace(0, 2 * math.pi, 37); m.tube(np.stack([.40 * np.cos(t), np.zeros(37), .40 * np.sin(t)], 1), .036, BR, 8)
+for k in range(4): a = k * math.pi / 4; m.tube([(-.54 * math.cos(a), 0, -.54 * math.sin(a)), (.54 * math.cos(a), 0, .54 * math.sin(a))], .024, BR * .85, 6)
+m.ball((0, -.02, 0), (.09, .07, .09), BR, 12, 8); make('Wheel', m, .3, 6)
+m = Mesh()
+for x in (-.5, .5): m.box((x, 0, .03), (.16, 1.9, .14), STONE * 1.1, .015, 0, 6, .1)
+for y in (-.95, .95): m.box((0, y, .03), (1.16, .16, .14), STONE * 1.1, .015, 0, 5, .1)
+make('ShaftFrame', m)
+m = Mesh()
+for k in range(3): m.box((.085 + k * .16, 0, 0), (.15, 1.72, .05), WOOD * 1.5, .008, 0, 4, .1)
+for y in (-.6, .6): m.box((.25, y, .035), (.46, .09, .03), BR * .5, .005, 0, 2, .1)
+make('Leaf', m, .3, 6)
+save(sys.argv[1], out); print({o.name: len(o.data.polygons) for o in out})

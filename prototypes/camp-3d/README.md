@@ -1,6 +1,6 @@
 # Camp 3D (prototype, not for production)
 
-Question: do chapters 1 to 3 look and play better with real 3D models and light, seen from the side?
+Question: do chapters 1 to 4 look and play better with real 3D models and light, seen from the side?
 
 - Twelve places, loaded one at a time so the picture stays light: camp, well, rest, court by day; road, market, guard,
   weigh by night; bottom, street, lid, voice in the first well. At night only pools of moonlight count (`place_night.gd`), and brass mirrors (`mirror.gd`) move them.
@@ -20,3 +20,4 @@ Question: do chapters 1 to 3 look and play better with real 3D models and light,
 - After a new place: `art/smooth_shade.py` on its shade picture (once), `art/voice_list.py` for the sounds to unpack
   ahead, and `create_shadow_meshes=false` in the model's import. `Camp3D.warm()` draws everything once behind black.
 - The opening evening (`place_evening.gd`) stands in the well's world with finer sand; `sand_page.gd` lets a finger write in it and keeps the name in `user://name.cfg`, for later chapters. The robot writes SAM and keeps nothing.
+- Chapter 4 (`place_gale`, `place_line`, `place_roofs`, `place_windgate`, `place_storm`) shares `place_city.gd`. `art/city.py` builds the buried city; `wind_shutter.gd` is the wind that lifts, `storm_front.gd` the wall that chases (it waits until the hero runs again after a fall).
