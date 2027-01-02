@@ -62,6 +62,7 @@ var _scarf := Scarf.new()
 
 func dress(grain: Texture2D) -> void:
 	super(grain)
+	look = 0.5
 	health = health_full
 	_staff = find_child("Staff*", true, false)
 	_staff.top_level = true
@@ -314,7 +315,7 @@ func _torso(tip: float, breath: float, sway: float) -> void:
 		twist = lerpf(-0.6, 0.75, out) * (1.0 - smoothstep(attack_to, attack_time, _time))
 		tip -= 0.28 * out * (1.0 - smoothstep(attack_to, attack_time, _time))
 	_put("chest", tip - 0.012 * breath, twist)
-	_put("head", tip * 0.25 - 0.04 + 0.02 * breath, -0.05 * sway)
+	_put("head", tip * 0.25 - 0.04 + 0.02 * breath, -0.05 * sway - look * cos(_yaw))
 
 
 func _ball() -> void:

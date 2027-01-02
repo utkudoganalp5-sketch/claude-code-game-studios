@@ -23,6 +23,8 @@ var crouch: float = 0.0
 var tuck: float = 0.0
 var spin: float = 0.0
 var lean: float = 0.0
+## How far the face turns out of the walking direction, to where it is seen.
+var look: float = 0.0
 var skin: ShaderMaterial
 
 var _yaw: float = 0.0
@@ -47,6 +49,7 @@ func dress(grain: Texture2D) -> void:
 	skin = ShaderMaterial.new()
 	skin.shader = load("res://src/figure.gdshader")
 	skin.set_shader_parameter("grain", grain)
+	skin.set_shader_parameter("weave", load("res://models/cloth.png"))
 	_shadow = ShaderMaterial.new()
 	_shadow.shader = load("res://src/shadow.gdshader")
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -173,7 +176,7 @@ func _pose() -> void:
 
 func _torso(tip: float, breath: float, sway: float) -> void:
 	_put("chest", tip - 0.012 * breath, -lerpf(0.10, 0.2, _run) * sway)
-	_put("head", tip * 0.25 - 0.04 + 0.02 * breath, -0.05 * sway)
+	_put("head", tip * 0.25 - 0.04 + 0.02 * breath, -0.05 * sway - look * cos(_yaw))
 
 
 func _leg(i: int, reach: float, stance: float) -> void:

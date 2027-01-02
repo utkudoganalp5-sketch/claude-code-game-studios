@@ -2,6 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from shapes import *
+from head import head, loop
 bpy.ops.wm.read_factory_settings(use_empty=True)
 COAT, DARK, SKIN, TEAL, WRAP, LEATHER, INNER = (lin(h) for h in ('5b4a4c', '3a3036', 'a8714f', '1fa98c', '8a7660', '6b4327', '1a1420'))
 BONES = dict(hips=((0, 0, .86), (0, 0, 1.0), None), spine=((0, 0, 1.0), (0, 0, 1.18), 'hips'), chest=((0, 0, 1.18), (0, 0, 1.36), 'spine'),
@@ -74,20 +75,6 @@ a = np.linspace(0, 1, 18); strap = np.stack([.15 * np.sin(a * math.pi) , np.inte
 for sg in (1, -1): body.tube(strap * [sg, 1, 1], .013, LEATHER, 6, torso, .5)
 # head: face within the hood
 H = np.array((.012, 0, 1.485))
-def face(d, p):
-    x, y, z = d.T; p = p.copy()
-    p[:, 0] += .016 * np.exp(-((y / .22) ** 2 + ((z + .12) / .22) ** 2)) * (x > 0) * 1.6   # nose
-    p[:, 0] -= .010 * np.exp(-(((np.abs(y) - .36) / .16) ** 2 + ((z - .1) / .12) ** 2)) * (x > 0)   # eye hollows
-    p[:, 0] += .006 * np.exp(-((y / .5) ** 2 + ((z - .27) / .1) ** 2)) * (x > 0)   # brow
-    p[:, 1] *= 1 - .28 * np.clip(-z - .2, 0, 1); p[:, 0] += .012 * np.clip(-z - .5, 0, 1) * (x > 0); return p
-body.ball(H, (.092, .082, .115), SKIN, 40, 28, only('head'), face)
-for y in (1, -1):
-    body.ball(H + [.0775, .031 * y, .013], (.011, .015, .0085), lin('f0e6d8'), 12, 8, only('head'))
-    body.ball(H + [.0855, .030 * y, .013], (.005, .0072, .0075), lin('1c0f08'), 10, 6, only('head'))
-    body.tube([H + [.082, .012 * y, .036], H + [.084, .032 * y, .041], H + [.071, .05 * y, .034]], [.0035, .005, .003], lin('1f130f'), 6, only('head'))
-body.tube([H + [.083, -.02, -.055], H + [.0895, 0, -.0535], H + [.083, .02, -.055]], [.002, .0045, .002], lin('7a3d33'), 6, only('head'))
-for k in range(9):   # fringe
-    y = (k - 4) * .015; body.tube([H + [.045, y * 1.2, .108], H + [.09, y * 1.15, .082], H + [.098, y + .007 * math.sin(k * 2.3), .05 + .008 * math.sin(k * 1.7)]], [.016, .012, .002], lin('1b1212'), 6, only('head'))
 def hood(d, p):
     x, y, z = d.T; p = p.copy(); back = np.clip(-x, 0, 1)
     p[:, 0] -= .12 * back ** 2 * np.clip(z + .35, 0, 1); p[:, 2] += .05 * np.clip(.35 - x, 0, 1) * np.clip(z, 0, 1) ** 2 - .035 * np.clip(-z, 0, 1)
@@ -98,21 +85,20 @@ keep = [q for q in h.f if np.mean([h.v[i][0] for i in q]) < .062 - .35 * max(0, 
 hv = np.array(h.v) + H + [-.004, 0, .004]
 cl.add(hv, keep, lin('77625f'), only('head'))
 cl.add(hv + (H - hv) * .07, [q[::-1] for q in keep], INNER, only('head'))
-rim = []   # the hood's rolled edge
-for t in np.linspace(0, 2 * math.pi, 41):
-    rim.append(H + [.066 - .05 * max(0, -math.cos(t)) , .113 * math.sin(t) * (1 if math.cos(t) > -.4 else .93), .139 * math.cos(t) + .012])
-cl.tube(rim, .0125, lin('94796c'), 8, only('head'))
+t = np.linspace(0, 2 * math.pi, 65)[:-1]   # the hood's rolled edge
+loop(cl, [H + [.062 - .05 * max(0, -math.cos(q)), .113 * math.sin(q) * (1 if math.cos(q) > -.4 else .93), .139 * math.cos(q) + .012] for q in t], .0105, (1, 0, 0), lin('94796c'), only('head'))
 # scarf round the neck; its tail flies in the engine
 sc = Mesh()
-for k, (z, r) in enumerate(((1.352, .104), (1.378, .097), (1.40, .088))):
-    t = np.linspace(0, 2 * math.pi, 40); sc.tube(np.stack([.018 + r * np.cos(t) * 1.05, r * np.sin(t) * 1.08, z - .012 * np.cos(t) + .006 * np.sin(t * 3 + k)], 1), .024 + .003 * np.sin(t * 5 + k * 2), TEAL, 10, lambda p: {'chest': .6, 'head': .4})
+for k, (z, r) in enumerate(((1.361, .111), (1.381, .099), (1.40, .088))):
+    t = np.linspace(0, 2 * math.pi, 73)[:-1]
+    loop(sc, np.stack([.018 + r * np.cos(t) * 1.05, r * np.sin(t) * 1.08, z - .012 * np.cos(t) + .006 * np.sin(t * 3 + k)], 1), .024 + .003 * np.sin(t * 5 + k * 2) + .0015 * np.sin(t * 13 + k), (0, 0, 1), TEAL, lambda p: {'chest': .6, 'head': .4}, 16)
 arm = bpy.data.armatures.new('Rig'); rig = bpy.data.objects.new('Rig', arm); bpy.context.scene.collection.objects.link(rig)
 bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode='EDIT')
 for n, (a, b, p) in BONES.items():
     e = arm.edit_bones.new(n); e.head, e.tail = a, b; e.parent = arm.edit_bones[p] if p else None
 bpy.ops.object.mode_set(mode='OBJECT')
-body.tinted(.18, 14); cl.tinted(.22, 9, 3); sc.tinted(.2, 20)
-parts = [body.object('Body'), cl.object('Cloth'), sc.object('Scarf')]
+body.tinted(.18, 14); f = head(H, only('head')); cl.tinted(.22, 9, 3); sc.tinted(.2, 20)
+parts = [body.object('Body'), f.object('Face'), cl.object('Cloth'), sc.object('Scarf')]
 occlude(parts, parts, 36, .22, .75)
 for o in parts: o.parent = rig; m = o.modifiers.new('Rig', 'ARMATURE'); m.object = rig
 # staff: the hand holds it at the origin

@@ -111,6 +111,9 @@ class Mesh:
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         m = bpy.data.materials.new(name); me.materials.append(m)
         me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons))
+        if any(s.w) and name != 'Face':   # cloth and leather carry a weave; the near side sees x and z
+            uv = me.uv_layers.new(name='Weave'); v = np.array(s.v); k = np.zeros(len(me.loops), 'i4'); me.loops.foreach_get('vertex_index', k)
+            uv.data.foreach_set('uv', np.stack([v[k, 0] + .6 * v[k, 1] + 2, v[k, 2] + 2], 1).astype('f4').ravel())
         if any(s.w):
             for b in {k for w in s.w for k in w}: o.vertex_groups.new(name=b)
             for i, w in enumerate(s.w):

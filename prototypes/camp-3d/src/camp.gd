@@ -21,7 +21,8 @@ var _baked: Array[ShaderMaterial] = []
 var _puffs: Array[CPUParticles3D] = []
 var _next_puff := 0
 ## How many points are drawn, sharpest first. A change makes a hitch, so it waits for a black picture.
-const SHARP: Array[float] = [4.4e6, 3.0e6, 2.1e6, 1.5e6, 1.1e6, 8.0e5]
+## The first step only smooths edges less; the last is still clear on a large tablet, and it never goes below.
+const SHARP: Array[float] = [4.4e6, 4.4e6, 3.2e6, 2.4e6]
 var sharp: int = 0
 ## The picture may change now: the title, or black between places.
 var may_change: bool = true
@@ -123,7 +124,7 @@ func _ready() -> void:
 	hero.dusted.connect(puff)
 	var file := ConfigFile.new()
 	if file.load("user://look.cfg") == OK:
-		_wish = clampi(int(file.get_value("look", "sharp", 0)), 0, SHARP.size() - 1)
+		_wish = clampi(int(file.get_value("look", "clear", 0)), 0, SHARP.size() - 1)
 		sharp = _wish
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(Story.new(self))
@@ -699,9 +700,12 @@ func _notification(what: int) -> void:
 func fit_sharpness() -> void:
 	if sharp != _wish: # the next time it starts where it ended
 		var file := ConfigFile.new()
-		file.set_value("look", "sharp", _wish)
+		file.set_value("look", "clear", _wish)
 		file.save("user://look.cfg")
 	sharp = _wish
+	var edges := Viewport.MSAA_4X if sharp == 0 else Viewport.MSAA_2X
+	if get_viewport().msaa_3d != edges:
+		get_viewport().msaa_3d = edges
 	var size := get_window().size
 	var share := clampf(snappedf(sqrt(SHARP[sharp] / maxf(1.0, size.x * size.y)), 0.01), 0.25, 1.0)
 	if not is_equal_approx(share, get_viewport().scaling_3d_scale):

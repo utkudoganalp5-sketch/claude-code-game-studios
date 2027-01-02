@@ -25,6 +25,7 @@ var _scarf: Scarf
 
 func dress(grain: Texture2D) -> void:
 	super(grain)
+	look = 0.5
 	for part: Node in find_children("Staff*", "MeshInstance3D", true, false):
 		(part as MeshInstance3D).visible = false
 	skin.set_shader_parameter("sand", SAND)
